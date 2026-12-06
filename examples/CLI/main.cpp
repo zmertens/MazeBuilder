@@ -91,7 +91,7 @@ namespace
                 "\t-c, --columns      columns [max: " +
                 std::to_string(mazes::configurator::MAX_COLUMNS) + "]\n"
                 "\t-d, --distances    count cells with optional [start, end] inclusive\n"
-                "\t                     example: '-d [0:10]'\n"
+                "\t                     example: '-d [0:10]' or '-d[1:]'\n"
                 "\t-h, --help         display this help message\n"
                 "\t-j, --json         run with arguments in JSON format\n"
                 "\t-l, --levels       levels [max: " +

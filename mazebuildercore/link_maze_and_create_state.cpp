@@ -37,8 +37,8 @@ void link_maze_and_create_state::draw() const noexcept
 }
 
 std::string link_maze_and_create_state::run_link_algorithm(
-const std::function < bool(grid_operations &) > &link_algorithm)
-noexcept
+    const std::function<bool(grid_operations&)>& link_algorithm)
+    noexcept
 {
     if (!grid_mapper)
     {
@@ -47,7 +47,7 @@ noexcept
 
     try
     {
-        auto &grid_ref = grid_mapper->get(current_grid_id);
+        auto& grid_ref = grid_mapper->get(current_grid_id);
         if (!link_algorithm(grid_ref.operations()))
         {
             return {};
@@ -55,9 +55,9 @@ noexcept
 
         if (m_use_distances)
         {
-            if (auto *distances = dynamic_cast<distance_grid *>(&grid_ref))
+            if (auto* distances = dynamic_cast<distance_grid*>(&grid_ref))
             {
-                distances->calculate_distances(m_distances_start, m_distances_end);
+                distances->calculate_distances(m_distances_start, m_distances_end, m_mask_source);
             }
         }
         return "Maze generated";
@@ -78,6 +78,7 @@ bool link_maze_and_create_state::update(randomizer& rng, [[maybe_unused]] double
     m_use_distances = cfg.distances();
     m_distances_start = cfg.distances_start();
     m_distances_end = cfg.distances_end();
+    m_mask_source = cfg.mask_source();
     current_grid_id = m_use_distances ? grid_identifier::DISTANCE : grid_identifier::BASIC;
 
     state_utils::check_before_resize(&grid_mapper->get(current_grid_id).operations(), cfg.rows(), cfg.columns(),

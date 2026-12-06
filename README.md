@@ -115,7 +115,7 @@ mazebuildercli -m mask1.txt -o output.jpg --seed=1
 
 ![mask output](scripts/mask_output.jpg)
 
-**With distances (cell counter includes blocked cells):**
+**With distances (masked grids index linkable cells, skipping blocked cells):**
 ```sh
 mazebuildercli -m mask1.txt -d[40:] -o output2.jpg --seed=1
 ```

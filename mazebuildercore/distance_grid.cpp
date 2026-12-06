@@ -5,6 +5,7 @@
 #include <MazeBuilder/distances.h>
 #include <MazeBuilder/grid.h>
 #include <MazeBuilder/grid_operations.h>
+#include <MazeBuilder/mask.h>
 
 #include <algorithm>
 #include <deque>
@@ -56,11 +57,71 @@ std::uint32_t distance_grid::background_color_for(std::shared_ptr<cell> const& c
 /// @param end_index The difference from start_index caps the distance in each level; -1 is unlimited.
 void distance_grid::calculate_distances(const int start_index, const int end_index) noexcept
 {
+    calculate_distances(start_index, end_index, {});
+}
+
+void distance_grid::calculate_distances(const int start_index, const int end_index,
+                                        std::string_view mask_source) noexcept
+{
     try
     {
         const auto& grid_ops = m_grid->operations();
 
-        const auto start_cell = grid_ops.search(start_index);
+        int resolved_start = start_index;
+        int resolved_end = end_index;
+        int mask_distance = -1;
+        if (!mask_source.empty())
+        {
+            const auto mask = mask::from_source(mask_source);
+            if (end_index != -1)
+            {
+                mask_distance = end_index - start_index;
+            }
+            int ordinal = 0;
+            resolved_start = -1;
+            resolved_end = -1;
+            for (unsigned int row = 0; row < mask.rows() && resolved_start < 0; ++row)
+            {
+                for (unsigned int col = 0; col < mask.columns(); ++col)
+                {
+                    if (!mask(row, col))
+                    {
+                        continue;
+                    }
+                    if (ordinal == start_index)
+                    {
+                        resolved_start = static_cast<int>(row * mask.columns() + col);
+                    }
+                    ++ordinal;
+                }
+            }
+            if (end_index != -1)
+            {
+                ordinal = 0;
+                for (unsigned int row = 0; row < mask.rows(); ++row)
+                {
+                    for (unsigned int col = 0; col < mask.columns(); ++col)
+                    {
+                        if (!mask(row, col))
+                        {
+                            continue;
+                        }
+                        if (ordinal == end_index)
+                        {
+                            resolved_end = static_cast<int>(row * mask.columns() + col);
+                            break;
+                        }
+                        ++ordinal;
+                    }
+                    if (resolved_end >= 0)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+
+        const auto start_cell = grid_ops.search(resolved_start);
         if (!start_cell)
         {
             throw std::runtime_error("Invalid start cell index.");
@@ -78,12 +139,14 @@ void distance_grid::calculate_distances(const int start_index, const int end_ind
         std::vector<std::uint8_t> visited(static_cast<std::size_t>(num_cells), 0u);
         std::deque<std::int32_t> queue;
 
-        const auto max_distance = (end_index != -1)
-                                      ? (static_cast<std::int64_t>(end_index) - start_index)
+        const auto max_distance = (mask_distance != -1)
+                                      ? static_cast<std::int64_t>(mask_distance)
+                                      : (resolved_end != -1)
+                                      ? (static_cast<std::int64_t>(resolved_end) - resolved_start)
                                       : std::numeric_limits<int>::max();
 
         // The levels are disconnected, so each needs its own BFS root.
-        const int start_offset = start_index % cells_per_level;
+        const int start_offset = resolved_start % cells_per_level;
         for (int level = 0; level < levels; ++level)
         {
             const int root = level * cells_per_level + start_offset;

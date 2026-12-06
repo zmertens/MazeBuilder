@@ -57,6 +57,42 @@ namespace
 
         settings.enabled = args.find(mazes::args::DISTANCES_WORD_STR) != args.cend();
 
+        if (settings.enabled)
+        {
+            if (const auto it = args.find(mazes::args::DISTANCES_WORD_STR); it != args.cend())
+            {
+                std::string range = it->second;
+                if (range.starts_with('='))
+                {
+                    range.erase(range.begin());
+                }
+                if (range.size() >= 3 && range.front() == '[' && range.back() == ']')
+                {
+                    range = range.substr(1, range.size() - 2);
+                    const auto colon = range.find(':');
+                    if (colon != std::string::npos)
+                    {
+                        const auto start_text = range.substr(0, colon);
+                        const auto end_text = range.substr(colon + 1);
+                        try
+                        {
+                            if (!start_text.empty())
+                            {
+                                settings.start = std::stoi(start_text);
+                            }
+                            if (!end_text.empty())
+                            {
+                                settings.end = std::stoi(end_text);
+                            }
+                        }
+                        catch (...)
+                        {
+                        }
+                    }
+                }
+            }
+        }
+
         if (const auto it = args.find(mazes::args::DISTANCES_START_VAL_STR); it != args.cend())
         {
             try

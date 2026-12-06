@@ -2,6 +2,8 @@
 #define DISTANCE_GRID_H
 
 #include <MazeBuilder/grid_interface.h>
+#include <string>
+#include <string_view>
 #include <MazeBuilder/grid_operations.h>
 
 #include <memory>
@@ -54,6 +56,9 @@ namespace mazes
         /// @param start_index The starting index of the range (inclusive).
         /// @param end_index The ending index of the range (exclusive).
         void calculate_distances(int start_index, int end_index) noexcept;
+
+        /// @param mask_source Optional mask used to interpret start/end as linkable-cell ordinals.
+        void calculate_distances(int start_index, int end_index, std::string_view mask_source) noexcept;
 
         /// @brief Get the distances object
         /// @return A shared pointer to the distances object

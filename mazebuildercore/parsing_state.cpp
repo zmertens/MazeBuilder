@@ -56,7 +56,8 @@ namespace
             make_pattern(args::OUTPUT_ID_FLAG_STR, args::OUTPUT_ID_OPTION_STR, args::OUTPUT_ID_WORD_STR),
             make_pattern(args::BASE64_FLAG_STR, args::BASE64_OPTION_STR, args::BASE64_WORD_STR),
             make_pattern(args::SEED_FLAG_STR, args::SEED_OPTION_STR, args::SEED_WORD_STR),
-            make_pattern(args::DISTANCES_FLAG_STR, args::DISTANCES_OPTION_STR, args::DISTANCES_WORD_STR),
+            key_pattern{std::regex{R"(^(-d|--distances|distances)(\[[^\]]*\]|=[^\]]*\])?$)"},
+                        args::DISTANCES_WORD_STR},
             make_pattern(args::MASK_FLAG_STR, args::MASK_OPTION_STR, args::MASK_WORD_STR),
             make_pattern(args::JSON_FLAG_STR, args::JSON_OPTION_STR, args::JSON_WORD_STR),
         };
@@ -257,6 +258,21 @@ namespace
 
             const std::string key{it->word};
             const bool has_value = i + 1 < tokens.size() && !is_option(tokens[i + 1]);
+            if (key == args::DISTANCES_WORD_STR)
+            {
+                const auto bracket = tokens[i].find('[');
+                const auto equals = tokens[i].find('=');
+                if (bracket != std::string::npos)
+                {
+                    map[key] = tokens[i].substr(bracket);
+                    continue;
+                }
+                if (equals != std::string::npos)
+                {
+                    map[key] = tokens[i].substr(equals + 1);
+                    continue;
+                }
+            }
             if (has_value)
             {
                 std::string value{tokens[++i]};

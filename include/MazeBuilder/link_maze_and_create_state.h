@@ -67,6 +67,7 @@ namespace mazes
         bool m_use_distances;
         int m_distances_start;
         int m_distances_end;
+        std::string m_mask_source;
         std::string m_result;
     };
 } // namespace mazes

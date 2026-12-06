@@ -194,6 +194,18 @@ TEST_CASE (
         REQUIRE(f.parsed().front().at(args::DISTANCES_WORD_STR) == "[0:10]");
     }
 
+    SECTION("Distances accepts an attached slice")
+    {
+        REQUIRE(f.run("-d[1:]"));
+        REQUIRE(f.parsed().front().at(args::DISTANCES_WORD_STR) == "[1:]");
+    }
+
+    SECTION("Distances accepts an equals slice")
+    {
+        REQUIRE(f.run("--distances=[0:2]"));
+        REQUIRE(f.parsed().front().at(args::DISTANCES_WORD_STR) == "[0:2]");
+    }
+
     SECTION("Raw input is consumed")
     {
         REQUIRE(f.run("-r 3"));
