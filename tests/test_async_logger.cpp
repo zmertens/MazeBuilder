@@ -12,7 +12,11 @@
 
 using namespace mazes;
 
-TEST_CASE("async_logger delivers queued messages", "[async_logger]")
+TEST_CASE (
+"async_logger delivers queued messages"
+,
+"[async_logger]"
+)
 {
     std::mutex mtx;
     std::condition_variable cv;

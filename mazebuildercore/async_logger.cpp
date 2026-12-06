@@ -85,7 +85,9 @@ public:
         std::unique_lock lock(mutex);
 
         drained.wait(lock, [this]
-                     { return queue.empty() && active == 0; });
+        {
+            return queue.empty() && active == 0;
+        });
 
 #endif
     }
@@ -128,7 +130,9 @@ private:
                 std::unique_lock lock(mutex);
 
                 condition.wait(lock, [this]
-                               { return stopped || !queue.empty(); });
+                {
+                    return stopped || !queue.empty();
+                });
 
                 // Finish queued messages before stopping.
                 if (queue.empty())

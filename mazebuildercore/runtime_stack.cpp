@@ -6,9 +6,9 @@
 #include <functional>
 #include <ranges>
 
-namespace 
+namespace
 {
-    void rotate(std::vector<std::unique_ptr<mazes::state>> &states) noexcept
+    void rotate(std::vector<std::unique_ptr<mazes::state>>& states) noexcept
     {
         if (!states.empty())
         {
@@ -18,7 +18,7 @@ namespace
 }
 
 // Fully qualify runtime_stack to avoid ambiguity
-mazes::runtime_stack::runtime_stack(const mazes::runtime_app::context &ctx)
+mazes::runtime_stack::runtime_stack(const mazes::runtime_app::context& ctx)
     : runtime_context(ctx)
 {
 }
@@ -45,7 +45,7 @@ void mazes::runtime_stack::rotate() noexcept
 
 void mazes::runtime_stack::apply_pending_changes() noexcept
 {
-    for (const auto &change : m_pending)
+    for (const auto& change : m_pending)
     {
         switch (change.action)
         {
@@ -88,13 +88,13 @@ std::size_t mazes::runtime_stack::count() const noexcept
     return m_states.size();
 }
 
-void mazes::runtime_stack::visit_states(randomizer &rng, double elapsed) noexcept
+void mazes::runtime_stack::visit_states(randomizer& rng, double elapsed) noexcept
 {
     apply_pending_changes();
 
     while (!m_states.empty())
     {
-        auto *top_state = m_states.back().get();
+        auto* top_state = m_states.back().get();
         if (top_state == nullptr)
         {
             m_states.pop_back();

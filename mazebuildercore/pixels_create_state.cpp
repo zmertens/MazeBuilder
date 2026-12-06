@@ -33,7 +33,8 @@ namespace
     std::uint8_t lerp_u8(const std::uint8_t from, const std::uint8_t to, const float t) noexcept
     {
         const float clamped = std::clamp(t, 0.0f, 1.0f);
-        return static_cast<std::uint8_t>(static_cast<float>(from) + (static_cast<float>(to) - static_cast<float>(from)) * clamped);
+        return static_cast<std::uint8_t>(static_cast<float>(from) + (static_cast<float>(to) - static_cast<float>(from))
+            * clamped);
     }
 
     rgba_t hsv_to_rgba(const float hue, const float saturation, const float value) noexcept
@@ -92,34 +93,33 @@ namespace
     }
 }
 
-pixels_create_state::pixels_create_state(const runtime_app::context &ctx, runtime_stack *stack)
+pixels_create_state::pixels_create_state(const runtime_app::context& ctx, runtime_stack* stack)
     : write_to_output_state(ctx, stack)
 {
 }
 
-bool pixels_create_state::write_output(const std::string &output_target, [[maybe_unused]] const std::string &output_content) noexcept
+bool pixels_create_state::write_output(const std::string& output_target,
+                                       [[maybe_unused]] const std::string& output_content) noexcept
 {
     try
     {
-        auto &grid_ref = grid_mapper->get(current_grid_id);
+        auto& grid_ref = grid_mapper->get(current_grid_id);
         const auto pixels = grid_ref.operations().get_pixels();
 
         if (!pixels.empty() && m_image_width > 0 && m_image_height > 0)
         {
-            std::string ext = "";
+            std::string ext;
             if (const auto e{std::filesystem::path(output_target).extension().string()}; !e.empty())
             {
                 ext = e.substr(1);
             }
-            const auto out = to_output_format_from_sv(ext);
-            switch (out)
+            switch (to_output_format_from_sv(ext))
             {
             case output_format::PNG:
                 return io_utils::write_png(output_target, pixels, m_image_width, m_image_height);
             case output_format::JPG:
                 return io_utils::write_jpg(output_target, pixels, m_image_width, m_image_height);
-            case output_format::BMP:
-                return io_utils::write_bmp(output_target, pixels, m_image_width, m_image_height);
+            case output_format::BMP: [[fallthrough]];
             default:
                 return io_utils::write_bmp(output_target, pixels, m_image_width, m_image_height);
             };
@@ -132,7 +132,7 @@ bool pixels_create_state::write_output(const std::string &output_target, [[maybe
     return true;
 }
 
-std::any pixels_create_state::create(const args &a, randomizer &rng) noexcept
+std::any pixels_create_state::create(const args& a, randomizer& rng) noexcept
 {
     const auto config = make_config(a);
 
@@ -143,24 +143,28 @@ std::any pixels_create_state::create(const args &a, randomizer &rng) noexcept
 
     try
     {
-        auto &grid_ref = grid_mapper->get(current_grid_id);
-        auto &grid_ops = grid_ref.operations();
+        auto& grid_ref = grid_mapper->get(current_grid_id);
+        auto& grid_ops = grid_ref.operations();
 
-        m_image_width = static_cast<int>(config.columns()) * cell_size_px + (static_cast<int>(config.columns()) + 1) * wall_size_px;
-        m_image_height = static_cast<int>(config.rows()) * cell_size_px + (static_cast<int>(config.rows()) + 1) * wall_size_px;
+        m_image_width = static_cast<int>(config.columns()) * cell_size_px + (static_cast<int>(config.columns()) + 1) *
+            wall_size_px;
+        m_image_height = static_cast<int>(config.rows()) * cell_size_px + (static_cast<int>(config.rows()) + 1) *
+            wall_size_px;
 
-        std::vector<std::uint8_t> pixels(static_cast<std::size_t>(m_image_width) * static_cast<std::size_t>(m_image_height) * 4u, 0u);
+        std::vector<std::uint8_t> pixels(
+            static_cast<std::size_t>(m_image_width) * static_cast<std::size_t>(m_image_height) * 4u, 0u);
 
-        auto set_pixel = [&](const int x, const int y, const rgba_t &rgba)
+        auto set_pixel = [&](const int x, const int y, const rgba_t& rgba)
         {
-            const std::size_t offset = (static_cast<std::size_t>(y) * static_cast<std::size_t>(m_image_width) + static_cast<std::size_t>(x)) * 4u;
+            const std::size_t offset = (static_cast<std::size_t>(y) * static_cast<std::size_t>(m_image_width) +
+                static_cast<std::size_t>(x)) * 4u;
             pixels[offset + 0u] = rgba[0];
             pixels[offset + 1u] = rgba[1];
             pixels[offset + 2u] = rgba[2];
             pixels[offset + 3u] = rgba[3];
         };
 
-        auto fill_rect = [&](const int x0, const int y0, const int width, const int height, const rgba_t &rgba)
+        auto fill_rect = [&](const int x0, const int y0, const int width, const int height, const rgba_t& rgba)
         {
             for (int y = y0; y < y0 + height; ++y)
             {
@@ -172,7 +176,7 @@ std::any pixels_create_state::create(const args &a, randomizer &rng) noexcept
         };
 
         randomizer deterministic_palette_rng{};
-        randomizer *palette_rng = &rng;
+        randomizer* palette_rng = &rng;
         if (m_palette_seed.has_value())
         {
             deterministic_palette_rng.seed(*m_palette_seed);
@@ -204,7 +208,7 @@ std::any pixels_create_state::create(const args &a, randomizer &rng) noexcept
             }
         }
 
-        const auto *distance_grid_ref = dynamic_cast<const distance_grid *>(&grid_ref);
+        const auto* distance_grid_ref = dynamic_cast<const distance_grid*>(&grid_ref);
         const auto distance_map = distance_grid_ref ? distance_grid_ref->get_distances() : std::shared_ptr<distances>{};
         const auto max_distance = distance_map ? distance_map->max().second : 0;
 
@@ -222,12 +226,15 @@ std::any pixels_create_state::create(const args &a, randomizer &rng) noexcept
                 rgba_t floor_color = base_floor_color;
                 if (distance_map && distance_map->contains(index))
                 {
-                    const float t = max_distance > 0 ? static_cast<float>((*distance_map)[index]) / static_cast<float>(max_distance) : 0.0f;
+                    const float t = max_distance > 0
+                                        ? static_cast<float>((*distance_map)[index]) / static_cast<float>(max_distance)
+                                        : 0.0f;
                     floor_color = {
                         lerp_u8(distance_near_color[0], distance_far_color[0], t),
                         lerp_u8(distance_near_color[1], distance_far_color[1], t),
                         lerp_u8(distance_near_color[2], distance_far_color[2], t),
-                        255u};
+                        255u
+                    };
                 }
 
                 const int px = wall_size_px + static_cast<int>(col) * (cell_size_px + wall_size_px);

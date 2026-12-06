@@ -21,7 +21,7 @@ namespace mazes
         /// @return A string representing the base64 encoded input
         static std::string encode(std::string_view sv) noexcept;
 
-        /// @brief Transform an input string from from base64 characters
+        /// @brief Transform an input string from base64 characters
         /// @param sv The base64 encoded string to decode
         /// @return A string representing the decoded input
         static std::string decode(std::string_view sv) noexcept;
@@ -29,17 +29,22 @@ namespace mazes
         /// @brief Transform a vector of bytes into a string_view
         /// @param bytes The vector of bytes to transform
         /// @return A string_view representing the bytes
-        static std::string_view bytes_to_string(const std::vector<std::uint8_t> &bytes) noexcept;
+        static std::string_view bytes_to_string(const std::vector<std::uint8_t>& bytes) noexcept;
 
         /// @brief Transform a string_view into a vector of bytes
         /// @param sv The string_view to transform
         /// @return A vector of bytes representing the string_view
-        static std::vector<std::uint8_t> string_to_bytes(std::string_view sv) noexcept;
+        static std::vector<std::uint8_t> to_bytes(std::string_view sv) noexcept;
 
-        /// @brief Convert an 32-bit integer value to a base36 string
+        /// @brief Convert a 32-bit integer value to a base36 string
         /// @param value The 32-bit integer value to convert
         /// @return A string representing the value in base36
-        static std::string to_base36(std::uint32_t value) noexcept;
+        static std::string to_base36_str(std::uint32_t value) noexcept;
+
+        /// @brief Convert a base36 string to a 64-bit integer value
+        /// @param sv The base36 string to convert
+        /// @return A 64-bit integer representing the value of the base36 string
+        static std::uint32_t from_base36_str(std::string_view sv) noexcept;
     }; // class
 } // namespace
 

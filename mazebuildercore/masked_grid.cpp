@@ -8,15 +8,14 @@
 using namespace mazes;
 
 masked_grid::masked_grid(
-    unsigned int width,
-    unsigned int length,
-    unsigned int height
-) : grid(width, length, height), m_mask(width, length)
+    std::uint8_t width,
+    std::uint8_t length,
+    std::uint8_t height) : grid(width, length, height), m_mask(width, length)
 {
 }
 
 masked_grid::masked_grid(mask m)
-    : grid(m.rows(), m.columns()),
+    : grid(static_cast<std::uint8_t>(m.rows()), static_cast<std::uint8_t>(m.columns())),
       m_mask(std::move(m))
 {
 }
@@ -26,7 +25,8 @@ std::shared_ptr<cell> masked_grid::search(const int index) const noexcept
     const auto [rows, columns, levels] = get_dimensions();
     const int col = index % static_cast<int>(columns);
 
-    if (const int row = index / static_cast<int>(columns) % static_cast<int>(rows); !m_mask(static_cast<unsigned int>(row), static_cast<unsigned int>(col)))
+    if (const int row = index / static_cast<int>(columns) % static_cast<int>(rows); !m_mask(
+        static_cast<unsigned int>(row), static_cast<unsigned int>(col)))
     {
         return nullptr;
     }

@@ -16,7 +16,7 @@
 
 using namespace mazes;
 
-link_maze_and_create_state::link_maze_and_create_state(const runtime_app::context &ctx, runtime_stack *stack)
+link_maze_and_create_state::link_maze_and_create_state(const runtime_app::context& ctx, runtime_stack* stack)
     : state(ctx, stack),
       args_mapper{ctx.get_args_manager()},
       grid_mapper{ctx.get_grid_manager()},
@@ -36,7 +36,9 @@ void link_maze_and_create_state::draw() const noexcept
     // Implementation of the draw function
 }
 
-std::string link_maze_and_create_state::run_link_algorithm(const std::function<bool(grid_operations &)> &link_algorithm) noexcept
+std::string link_maze_and_create_state::run_link_algorithm(
+    const std::function<bool(grid_operations&)>& link_algorithm)
+    noexcept
 {
     if (!grid_mapper)
     {
@@ -45,7 +47,7 @@ std::string link_maze_and_create_state::run_link_algorithm(const std::function<b
 
     try
     {
-        auto &grid_ref = grid_mapper->get(current_grid_id);
+        auto& grid_ref = grid_mapper->get(current_grid_id);
         if (!link_algorithm(grid_ref.operations()))
         {
             return {};
@@ -53,9 +55,9 @@ std::string link_maze_and_create_state::run_link_algorithm(const std::function<b
 
         if (m_use_distances)
         {
-            if (auto *distances = dynamic_cast<distance_grid *>(&grid_ref))
+            if (auto* distances = dynamic_cast<distance_grid*>(&grid_ref))
             {
-                distances->calculate_distances(m_distances_start, m_distances_end);
+                distances->calculate_distances(m_distances_start, m_distances_end, m_mask_source);
             }
         }
         return "Maze generated";
@@ -66,9 +68,9 @@ std::string link_maze_and_create_state::run_link_algorithm(const std::function<b
     }
 }
 
-bool link_maze_and_create_state::update(randomizer &rng, [[maybe_unused]] double delta_time) noexcept
+bool link_maze_and_create_state::update(randomizer& rng, [[maybe_unused]] double delta_time) noexcept
 {
-    const auto &parsed = args_mapper->get(args_identifier::PARSED);
+    const auto& parsed = args_mapper->get(args_identifier::PARSED);
     const auto parsed_args = parsed.front();
 
     const auto cfg = state_utils::build_configurator(parsed, get_algo_id());
@@ -76,11 +78,13 @@ bool link_maze_and_create_state::update(randomizer &rng, [[maybe_unused]] double
     m_use_distances = cfg.distances();
     m_distances_start = cfg.distances_start();
     m_distances_end = cfg.distances_end();
+    m_mask_source = cfg.mask_source();
     current_grid_id = m_use_distances ? grid_identifier::DISTANCE : grid_identifier::BASIC;
 
-    state_utils::check_before_resize(&grid_mapper->get(current_grid_id).operations(), cfg.rows(), cfg.columns(), cfg.levels());
+    state_utils::check_before_resize(&grid_mapper->get(current_grid_id).operations(), cfg.rows(), cfg.columns(),
+                                     cfg.levels());
 
-    auto *rng_ptr = &rng;
+    auto* rng_ptr = &rng;
     state_utils::reseed_from_args(parsed_args, *rng_ptr);
 
     request_stack_pop();

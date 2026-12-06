@@ -13,6 +13,7 @@ namespace mazes
     class args;
     class randomizer;
     class runtime_stack;
+
     /// @brief State for creating a maze using the sidewinder algorithm
     class sw_maze_create_state final : public link_maze_and_create_state
     {
@@ -26,7 +27,7 @@ namespace mazes
         /// @param config The maze configuration
         /// @param rng The randomizer for the algorithm
         /// @return A string view with the result message
-        std::any create(const args &a, randomizer &rng) noexcept override;
+        std::any create(const args& a, randomizer& rng) noexcept override;
 
     private:
         /// @brief Get the algorithm ID for the sidewinder algorithm

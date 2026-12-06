@@ -10,6 +10,8 @@
 /// @namespace mazes
 namespace mazes
 {
+    class grid_interface;
+
     /// @class string_utils
     /// @brief String helper class
     /// @details This class provides common string manipulation utilities
@@ -24,12 +26,13 @@ namespace mazes
         };
 
         template <typename T>
-        struct has_push_back<T, std::void_t<decltype(std::declval<T>().push_back(std::declval<typename T::value_type>()))>> : std::true_type
+        struct has_push_back<T, std::void_t<decltype(std::declval<T>().push_back(std::declval<typename T::value_type>())
+                             )>> : std::true_type
         {
         };
 
         /// @brief Default equality predicate for split functions
-        static constexpr auto eq = [](const auto &el, const auto &sep) -> bool
+        static constexpr auto eq = [](const auto& el, const auto& sep) -> bool
         {
             using std::is_convertible_v;
             using std::is_same_v;
@@ -60,12 +63,16 @@ namespace mazes
         /// @param a The first string
         /// @param b The second string
         /// @return A representation of the concatenated string
-        static std::string concat(const std::string &a, const std::string &b) noexcept;
+        static std::string concat(const std::string& a, const std::string& b) noexcept;
+
+        /// @brief Render a linked grid as ASCII using its dimensions, passages, and cell contents.
+        /// @details Missing cells are shown as X. Multiple levels are tiled left to right.
+        [[nodiscard]] static std::string stringify_grid(const grid_interface& grid);
 
         /// @brief Generate a mask string based on the given pattern.
         /// @param pattern The pattern string used to create the mask.
         /// @return A string representing the generated mask.
-        static std::string make_mask_source(const std::string &pattern) noexcept;
+        static std::string make_mask_source(const std::string& pattern) noexcept;
 
         /// @brief Splits a range into slices based on a separator and stores the results in a destination container.
         /// @tparam It Type of the iterator for the input range.
@@ -79,7 +86,7 @@ namespace mazes
         /// @param f Predicate function that determines if an element matches the separator.
         /// @return Iterator pointing to the position after the last processed element, or end_it if the entire range was processed.
         template <typename It, typename Oc, typename V, typename Pred>
-        static It split(It it, const It end_it, Oc &dest, const V &sep, Pred f)
+        static It split(It it, const It end_it, Oc& dest, const V& sep, Pred f)
         {
             using std::is_same_v;
             using std::string;
@@ -137,7 +144,7 @@ namespace mazes
         /// @param sep Separator value
         /// @return Iterator to end position
         template <typename It, typename Oc, typename V>
-        static It split(It it, const It end_it, Oc &dest, const V &sep)
+        static It split(It it, const It end_it, Oc& dest, const V& sep)
         {
             return split(it, end_it, dest, sep, eq);
         }
@@ -151,7 +158,7 @@ namespace mazes
         /// @param sep Separator value
         /// @return Reference to output container
         template <typename Cin, typename Cout, typename V>
-        static Cout &strsplit(const Cin &str, Cout &dest, const V &sep)
+        static Cout& strsplit(const Cin& str, Cout& dest, const V& sep)
         {
             split(str.begin(), str.end(), dest, sep, eq);
             return dest;
@@ -162,7 +169,7 @@ namespace mazes
         /// @param c The character to check for whitespace.
         /// @return True if the character is a whitespace character; otherwise, false.
         template <typename T>
-        static bool is_whitespace(const T &c)
+        static bool is_whitespace(const T& c)
         {
             using std::is_same_v;
             using std::string_view;
@@ -179,11 +186,11 @@ namespace mazes
             {
                 // For other types, do individual comparisons
                 return c == static_cast<T>(' ') ||
-                       c == static_cast<T>('\t') ||
-                       c == static_cast<T>('\r') ||
-                       c == static_cast<T>('\n') ||
-                       c == static_cast<T>('\v') ||
-                       c == static_cast<T>('\f');
+                    c == static_cast<T>('\t') ||
+                    c == static_cast<T>('\r') ||
+                    c == static_cast<T>('\n') ||
+                    c == static_cast<T>('\v') ||
+                    c == static_cast<T>('\f');
             }
         }
 
@@ -201,7 +208,8 @@ namespace mazes
         {
             std::string_view output_str{sv};
             output_str.remove_prefix(std::min(output_str.find_first_not_of("\\`"), output_str.size()));
-            output_str.remove_suffix(std::min(output_str.size() - output_str.find_last_not_of("\\`") - 1, output_str.size()));
+            output_str.remove_suffix(std::min(output_str.size() - output_str.find_last_not_of("\\`") - 1,
+                                              output_str.size()));
             return output_str;
         }
 
@@ -209,7 +217,7 @@ namespace mazes
         {
             std::string_view output_str{sv};
             if (!output_str.empty() && ((output_str.front() == '"' && output_str.back() == '"') ||
-                                        (output_str.front() == '\'' && output_str.back() == '\'')))
+                (output_str.front() == '\'' && output_str.back() == '\'')))
             {
                 output_str.remove_prefix(1);
                 output_str.remove_suffix(1);
@@ -217,7 +225,7 @@ namespace mazes
             return output_str;
         }
 
-        static std::string replace_all(const std::string &s, const std::string &from, const std::string &to)
+        static std::string replace_all(const std::string& s, const std::string& from, const std::string& to)
         {
             if (from.empty())
             {

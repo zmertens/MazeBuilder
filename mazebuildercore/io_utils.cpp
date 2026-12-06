@@ -24,7 +24,7 @@ bool io_utils::write_file(std::string_view filename, std::string_view data) noex
         return false;
     }
 
-    std::filesystem::path data_path{ filename };
+    std::filesystem::path data_path{filename};
 
     // Resolve relative paths against the current working directory instead of rejecting them.
     if (!data_path.is_absolute())
@@ -32,13 +32,14 @@ bool io_utils::write_file(std::string_view filename, std::string_view data) noex
         try
         {
             data_path = std::filesystem::absolute(data_path);
-        } catch (const std::exception&)
+        }
+        catch (const std::exception&)
         {
             return false;
         }
     }
 
-    std::ofstream out_writer{ data_path };
+    std::ofstream out_writer{data_path};
 
     if (!out_writer.is_open())
     {
@@ -56,9 +57,10 @@ bool io_utils::is_valid_path(std::string_view path) noexcept
 {
     try
     {
-        std::filesystem::path p{ path };
+        std::filesystem::path p{path};
         return !p.empty();
-    } catch (const std::exception&)
+    }
+    catch (const std::exception&)
     {
         return false;
     }
@@ -98,17 +100,20 @@ std::vector<std::uint8_t> io_utils::read_file_to_bytes(const std::filesystem::pa
     return buffer;
 }
 
-bool io_utils::write_png(const std::filesystem::path& file_path, const std::vector<std::uint8_t>& pixels, int width, int height) noexcept
+bool io_utils::write_png(const std::filesystem::path& file_path, const std::vector<std::uint8_t>& pixels, int width,
+                         int height) noexcept
 {
     return stbi_write_png(file_path.string().c_str(), width, height, 4, pixels.data(), width * 4) != 0;
 }
 
-bool io_utils::write_jpg(const std::filesystem::path& file_path, const std::vector<std::uint8_t>& pixels, int width, int height, int quality) noexcept
+bool io_utils::write_jpg(const std::filesystem::path& file_path, const std::vector<std::uint8_t>& pixels, int width,
+                         int height, int quality) noexcept
 {
     return stbi_write_jpg(file_path.string().c_str(), width, height, 4, pixels.data(), quality) != 0;
 }
 
-bool io_utils::write_bmp(const std::filesystem::path & file_path, const std::vector<std::uint8_t>&pixels, int width, int height) noexcept
+bool io_utils::write_bmp(const std::filesystem::path& file_path, const std::vector<std::uint8_t>& pixels, int width,
+                         int height) noexcept
 {
     return stbi_write_bmp(file_path.string().c_str(), width, height, 4, pixels.data()) != 0;
 }

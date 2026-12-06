@@ -51,7 +51,7 @@ std::pair<std::int32_t, int> distances::max() const noexcept
         }
     }
 
-    return { max_index, max_distance };
+    return {max_index, max_distance};
 }
 
 void distances::collect_keys(std::vector<std::int32_t>& indices) const noexcept
@@ -64,7 +64,7 @@ void distances::collect_keys(std::vector<std::int32_t>& indices) const noexcept
 }
 
 std::shared_ptr<distances> distances::path_to(grid_interface* g, const std::int32_t start_index,
-    const std::int32_t goal_index) noexcept
+                                              const std::int32_t goal_index) noexcept
 {
     auto path = std::make_shared<distances>(start_index);
 
@@ -114,8 +114,7 @@ std::shared_ptr<distances> distances::path_to(grid_interface* g, const std::int3
             continue;
         }
 
-        const auto neighbor_count = ops.collect_neighbors(current_cell, neighbor_buf);
-        for (const auto& neighbor : std::span(neighbor_buf).first(neighbor_count))
+        for (const auto neighbor_count = ops.collect_neighbors(current_cell, neighbor_buf); const auto& neighbor : std::span(neighbor_buf).first(neighbor_count))
         {
             if (!neighbor || !current_cell->is_linked(neighbor))
             {

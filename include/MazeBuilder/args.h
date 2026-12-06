@@ -48,6 +48,11 @@ namespace mazes
         static constexpr auto OUTPUT_ID_OPTION_STR = "--output";
         static constexpr auto OUTPUT_ID_WORD_STR = "output";
 
+        // Base64 related constants
+        static constexpr auto BASE64_FLAG_STR = "-b";
+        static constexpr auto BASE64_OPTION_STR = "--base64";
+        static constexpr auto BASE64_WORD_STR = "base64";
+
         // Seed related constants
         static constexpr auto SEED_FLAG_STR = "-s";
         static constexpr auto SEED_OPTION_STR = "--seed";
@@ -81,41 +86,41 @@ namespace mazes
 
         /// @brief Copy constructor
         /// @param other The other args object to copy from
-        args(const args &other);
+        args(const args& other);
 
         /// @brief Copy assignment operator
         /// @param other The other args object to copy from
         /// @return Reference to this object
-        args &operator=(const args &other);
+        args& operator=(const args& other);
 
         /// @brief Move constructor
         /// @param other The other args object to move from
-        args(args &&other) noexcept;
+        args(args&& other) noexcept;
 
         /// @brief Move assignment operator
         /// @param other The other args object to move from
         /// @return Reference to this object
-        args &operator=(args &&other) noexcept;
+        args& operator=(args&& other) noexcept;
 
         /// @brief Parse program arguments from a vector of strings
         /// @param arguments Command-line arguments
         /// @param has_program_name_as_first_arg Whether the first argument is the program name
         /// @return True if parsing was successful
-        bool parse(const std::vector<std::string> &arguments,
+        [[nodiscard]] bool parse(const std::vector<std::string>& arguments,
                    bool has_program_name_as_first_arg = false) const noexcept;
 
         /// @brief Parse program arguments from a string
         /// @param arguments Space-delimited command-line arguments
         /// @param has_program_name_as_first_arg Whether the first argument is the program name
         /// @return True if parsing was successful
-        bool parse(const std::string &arguments, bool has_program_name_as_first_arg = false) const noexcept;
+        [[nodiscard]] bool parse(const std::string& arguments, bool has_program_name_as_first_arg = false) const noexcept;
 
         /// @brief Parse program arguments from argc/argv
         /// @param argc Argument count
         /// @param argv Argument values
         /// @param has_program_name_as_first_arg Whether the first argument is the program name
         /// @return True if parsing was successful
-        bool parse(int argc, char **argv, bool has_program_name_as_first_arg = false) const noexcept;
+        bool parse(int argc, char** argv, bool has_program_name_as_first_arg = false) const noexcept;
 
         /// @brief Replace all argument maps
         /// @param maps The new argument maps
@@ -127,7 +132,7 @@ namespace mazes
         /// @brief Get a value
         /// @param key The key to look up
         /// @return The value if found, std::nullopt otherwise
-        [[nodiscard]] std::optional<std::string> get(const std::string &key) const noexcept;
+        [[nodiscard]] std::optional<std::string> get(const std::string& key) const noexcept;
 
         /// @brief Get args from front
         /// @return The internal arguments map or empty map if not valid
@@ -135,7 +140,7 @@ namespace mazes
 
         /// @brief Remove the first parsed argument map
         /// @return True if an argument map was removed
-        bool pop_front() const noexcept;
+        [[nodiscard]] bool pop_front() const noexcept;
 
         /// @brief Get entire args map
         /// @return The internal arguments map or empty map if not valid

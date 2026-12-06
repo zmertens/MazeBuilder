@@ -28,23 +28,36 @@ namespace
             {
                 return generator{std::coroutine_handle<promise_type>::from_promise(*this)};
             }
+
             // Lazy start and suspended at the end so the handle stays valid until destroyed by the owner
             std::suspend_always initial_suspend() noexcept { return {}; }
             std::suspend_always final_suspend() noexcept { return {}; }
+
             std::suspend_always yield_value(int value) noexcept
             {
                 current_value = value;
                 return {};
             }
-            void return_void() noexcept {}
+
+            void return_void() noexcept
+            {
+            }
+
             void unhandled_exception() noexcept { std::terminate(); }
         };
 
-        explicit generator(std::coroutine_handle<promise_type> h) noexcept : handle(h) {}
-        generator(generator &&other) noexcept : handle(std::exchange(other.handle, {})) {}
-        generator(const generator &) = delete;
-        generator &operator=(const generator &) = delete;
-        generator &operator=(generator &&) = delete;
+        explicit generator(std::coroutine_handle<promise_type> h) noexcept : handle(h)
+        {
+        }
+
+        generator(generator&& other) noexcept : handle(std::exchange(other.handle, {}))
+        {
+        }
+
+        generator(const generator&) = delete;
+        generator& operator=(const generator&) = delete;
+        generator& operator=(generator&&) = delete;
+
         ~generator()
         {
             if (handle)
@@ -95,7 +108,11 @@ namespace
     }
 } // namespace
 
-TEST_CASE("gcd coroutine matches known values", "[randomizer][gcd]")
+TEST_CASE (
+"gcd coroutine matches known values"
+,
+"[randomizer][gcd]"
+)
 {
     REQUIRE(run_gcd(48, 18) == 6);
     REQUIRE(run_gcd(17, 5) == 1);
@@ -103,7 +120,11 @@ TEST_CASE("gcd coroutine matches known values", "[randomizer][gcd]")
     REQUIRE(run_gcd(7, 0) == 7);
 }
 
-TEST_CASE("Random gcds agree with std::gcd", "[randomizer][gcd]")
+TEST_CASE (
+"Random gcds agree with std::gcd"
+,
+"[randomizer][gcd]"
+)
 {
     auto rng = make_seeded(3);
 
@@ -119,7 +140,11 @@ TEST_CASE("Random gcds agree with std::gcd", "[randomizer][gcd]")
     }
 }
 
-TEST_CASE("Random gcds are reproducible for a given seed", "[randomizer][gcd]")
+TEST_CASE (
+"Random gcds are reproducible for a given seed"
+,
+"[randomizer][gcd]"
+)
 {
     auto collect = [](unsigned long long seed)
     {
@@ -137,7 +162,11 @@ TEST_CASE("Random gcds are reproducible for a given seed", "[randomizer][gcd]")
     REQUIRE(collect(42) == collect(42));
 }
 
-TEST_CASE("Randomizer ranges and vectors", "[randomizer]")
+TEST_CASE (
+"Randomizer ranges and vectors"
+,
+"[randomizer]"
+)
 {
     auto rng = make_seeded(7);
 
@@ -167,7 +196,11 @@ TEST_CASE("Randomizer ranges and vectors", "[randomizer]")
     REQUIRE(rng.sample_float_n(0.0f, 1.0f, 0).empty());
 }
 
-TEST_CASE("Sampling is reproducible and roughly uniform", "[randomizer][sample]")
+TEST_CASE (
+"Sampling is reproducible and roughly uniform"
+,
+"[randomizer][sample]"
+)
 {
     REQUIRE(make_seeded(5).sample_int_n(0, 99, 200) == make_seeded(5).sample_int_n(0, 99, 200));
 
@@ -183,7 +216,11 @@ TEST_CASE("Sampling is reproducible and roughly uniform", "[randomizer][sample]"
     }
 }
 
-TEST_CASE("Timing random gcds with progress", "[randomizer][gcd][progress]")
+TEST_CASE (
+"Timing random gcds with progress"
+,
+"[randomizer][gcd][progress]"
+)
 {
     auto rng = make_seeded(11);
     constexpr int ITERATIONS = 10'000;

@@ -30,7 +30,7 @@ namespace mazes
         /// @brief Construct a new link maze and create state
         /// @param ctx The runtime context
         /// @param stack The runtime stack to allow pushing/popping states
-        explicit link_maze_and_create_state(const runtime_app::context &ctx, runtime_stack *stack);
+        explicit link_maze_and_create_state(const runtime_app::context& ctx, runtime_stack* stack);
 
         ~link_maze_and_create_state() override;
 
@@ -39,7 +39,7 @@ namespace mazes
         /// @param rng The randomizer for the algorithm
         /// @param delta_time Time elapsed since the last update
         /// @return False to indicate the state has completed (pops itself from the stack)
-        bool update(randomizer &rng, double delta_time) noexcept override final;
+        bool update(randomizer& rng, double delta_time) noexcept override final;
 
         void draw() const noexcept override;
 
@@ -47,7 +47,7 @@ namespace mazes
         /// @param a The parsed arguments containing maze parameters
         /// @param rng The randomizer for the algorithm
         /// @return A std::string result message, or an empty std::any on failure
-        [[nodiscard]] std::any create(const args &a, randomizer &rng) noexcept override = 0;
+        [[nodiscard]] std::any create(const args& a, randomizer& rng) noexcept override = 0;
 
     protected:
         /// @brief Get the algorithm ID for this maze creation algorithm
@@ -57,15 +57,17 @@ namespace mazes
         /// @brief Runs a linking algorithm on the current grid, then calculates distances if requested
         /// @param link_algorithm Links the grid's cells; returns false if it could not
         /// @return A result message, or an empty string on failure
-        [[nodiscard]] std::string run_link_algorithm(const std::function<bool(grid_operations &)> &link_algorithm) noexcept;
+        [[nodiscard]] std::string run_link_algorithm(
+            const std::function<bool(grid_operations&)>& link_algorithm) noexcept;
 
-        args_manager *args_mapper;
-        grid_manager *grid_mapper;
-        processed_text_manager *processed_text_mapper;
+        args_manager* args_mapper;
+        grid_manager* grid_mapper;
+        processed_text_manager* processed_text_mapper;
         grid_identifier current_grid_id;
         bool m_use_distances;
         int m_distances_start;
         int m_distances_end;
+        std::string m_mask_source;
         std::string m_result;
     };
 } // namespace mazes

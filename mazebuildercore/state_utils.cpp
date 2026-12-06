@@ -35,7 +35,6 @@ namespace
         case output_format::PLAIN_TEXT_ALT:
         case output_format::JSON:
         case output_format::STDOUT:
-        case output_format::B64:
             return state::ID::WRITE_TO_STRING;
         case output_format::OBJ:
             return state::ID::WRITE_TO_WF_OBJ;
@@ -52,11 +51,47 @@ namespace
         int end{configurator::DEFAULT_DISTANCES_END};
     };
 
-    distance_settings parse_distance_settings(const std::unordered_map<std::string, std::string> &args) noexcept
+    distance_settings parse_distance_settings(const std::unordered_map<std::string, std::string>& args) noexcept
     {
         distance_settings settings{};
 
         settings.enabled = args.find(mazes::args::DISTANCES_WORD_STR) != args.cend();
+
+        if (settings.enabled)
+        {
+            if (const auto it = args.find(mazes::args::DISTANCES_WORD_STR); it != args.cend())
+            {
+                std::string range = it->second;
+                if (range.starts_with('='))
+                {
+                    range.erase(range.begin());
+                }
+                if (range.size() >= 3 && range.front() == '[' && range.back() == ']')
+                {
+                    range = range.substr(1, range.size() - 2);
+                    const auto colon = range.find(':');
+                    if (colon != std::string::npos)
+                    {
+                        const auto start_text = range.substr(0, colon);
+                        const auto end_text = range.substr(colon + 1);
+                        try
+                        {
+                            if (!start_text.empty())
+                            {
+                                settings.start = std::stoi(start_text);
+                            }
+                            if (!end_text.empty())
+                            {
+                                settings.end = std::stoi(end_text);
+                            }
+                        }
+                        catch (...)
+                        {
+                        }
+                    }
+                }
+            }
+        }
 
         if (const auto it = args.find(mazes::args::DISTANCES_START_VAL_STR); it != args.cend())
         {
@@ -88,8 +123,9 @@ namespace
 /// @param rows Reference to store the number of rows.
 /// @param cols Reference to store the number of columns.
 /// @param levels Reference to store the number of levels.
-void state_utils::parse_dimensions(const std::unordered_map<std::string, std::string> &args, unsigned int &rows, unsigned int &cols,
-                                   unsigned int &levels) noexcept
+void state_utils::parse_dimensions(const std::unordered_map<std::string, std::string>& args, unsigned int& rows,
+                                   unsigned int& cols,
+                                   unsigned int& levels) noexcept
 {
     if (const auto it = args.find(mazes::args::ROW_WORD_STR); it != args.cend())
     {
@@ -132,13 +168,13 @@ void state_utils::parse_dimensions(const std::unordered_map<std::string, std::st
 /// @details This function checks if the "distances" argument is present in the provided
 /// @param args
 /// @return
-bool state_utils::has_distances(const std::unordered_map<std::string, std::string> &args) noexcept
+bool state_utils::has_distances(const std::unordered_map<std::string, std::string>& args) noexcept
 {
     return parse_distance_settings(args).enabled;
 }
 
 // default_algo = DFS
-[[nodiscard]] configurator state_utils::build_configurator(const args &a, const algo default_algo) noexcept
+[[nodiscard]] configurator state_utils::build_configurator(const args& a, const algo default_algo) noexcept
 {
     std::unordered_map<std::string, std::string> front;
     try
@@ -187,20 +223,20 @@ bool state_utils::has_distances(const std::unordered_map<std::string, std::strin
     }
 
     return configurator{}
-        .ensure_rows(rows)
-        .ensure_columns(cols)
-        .ensure_levels(levels)
-        .ensure_distances(distances.enabled)
-        .ensure_distances_start(distances.start)
-        .ensure_distances_end(distances.end)
-        .ensure_algo_id(selected_algo)
-        .ensure_mask_source(mask_source);
+           .ensure_rows(rows)
+           .ensure_columns(cols)
+           .ensure_levels(levels)
+           .ensure_distances(distances.enabled)
+           .ensure_distances_start(distances.start)
+           .ensure_distances_end(distances.end)
+           .ensure_algo_id(selected_algo)
+           .ensure_mask_source(mask_source);
 }
 
 /// @brief Determines the output state based on the given arguments.
 /// @param args The arguments containing the output information.
 /// @return The corresponding state::ID for the output.
-state::ID state_utils::output_state_for(const std::unordered_map<std::string, std::string> &args) noexcept
+state::ID state_utils::output_state_for(const std::unordered_map<std::string, std::string>& args) noexcept
 {
     state::ID output_state = state::ID::WRITE_TO_STRING;
     if (const auto it = args.find(mazes::args::OUTPUT_ID_WORD_STR); it != args.cend() && !it->second.empty())
@@ -224,13 +260,13 @@ state::ID state_utils::output_state_for(const std::unordered_map<std::string, st
     return output_state;
 }
 
-bool state_utils::advance_args(const runtime_app::context &ctx) noexcept
+bool state_utils::advance_args(const runtime_app::context& ctx) noexcept
 {
-    if (auto *args_mapper = ctx.get_args_manager())
+    if (auto* args_mapper = ctx.get_args_manager())
     {
         try
         {
-            auto &parsed_args = args_mapper->get(args_identifier::PARSED);
+            auto& parsed_args = args_mapper->get(args_identifier::PARSED);
             return parsed_args.pop_front() && parsed_args.count() > 0;
         }
         catch (...)
@@ -242,7 +278,7 @@ bool state_utils::advance_args(const runtime_app::context &ctx) noexcept
 
 // Reseeds rng from the parsed "seed" arg so repeated apply() calls with the same
 // seed reproduce identical topology; the rng is otherwise shared and keeps advancing.
-void state_utils::reseed_from_args(const std::unordered_map<std::string, std::string> &args, randomizer &rng) noexcept
+void state_utils::reseed_from_args(const std::unordered_map<std::string, std::string>& args, randomizer& rng) noexcept
 {
     if (const auto it = args.find(mazes::args::SEED_WORD_STR); it != args.cend())
     {
@@ -265,7 +301,8 @@ void state_utils::reseed_from_args(const std::unordered_map<std::string, std::st
 /// @param rows Desired number of rows.
 /// @param cols Desired number of columns.
 /// @param levels Desired number of levels.
-void state_utils::check_before_resize(grid_operations *ops, unsigned int rows, unsigned int cols, unsigned int levels) noexcept
+void state_utils::check_before_resize(grid_operations* ops, unsigned int rows, unsigned int cols,
+                                      unsigned int levels) noexcept
 {
     if (ops == nullptr)
     {

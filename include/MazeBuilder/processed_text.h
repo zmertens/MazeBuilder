@@ -25,13 +25,13 @@ namespace mazes
         /// @param anything The artifact to set as processed
         void set_processed(artifacts anything) noexcept
         {
-            if (const auto *sv = std::get_if<std::string_view>(&anything); sv != nullptr)
+            if (const auto* sv = std::get_if<std::string_view>(&anything); sv != nullptr)
             {
                 buffer = std::string{*sv};
                 return;
             }
 
-            if (const auto *cstr = std::get_if<char *>(&anything); cstr != nullptr)
+            if (const auto* cstr = std::get_if<char*>(&anything); cstr != nullptr)
             {
                 buffer = *cstr ? std::string{*cstr} : std::string{};
                 return;

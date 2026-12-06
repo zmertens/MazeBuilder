@@ -13,7 +13,11 @@
 using namespace mazes;
 using namespace std;
 
-TEST_CASE("string_utils template split functions", "[string_utils template_split]")
+TEST_CASE (
+"string_utils template split functions"
+,
+"[string_utils template_split]"
+)
 {
     SECTION("Template split with vector of chars and char separator")
     {
@@ -176,7 +180,11 @@ TEST_CASE("string_utils template split functions", "[string_utils template_split
     }
 }
 
-TEST_CASE("string_utils template split edge cases and compatibility", "[string_utils template_edge_cases]")
+TEST_CASE (
+"string_utils template split edge cases and compatibility"
+,
+"[string_utils template_edge_cases]"
+)
 {
 
     using namespace mazes;
@@ -307,7 +315,11 @@ TEST_CASE("string_utils template split edge cases and compatibility", "[string_u
     }
 }
 
-TEST_CASE("string_utils template split practical examples", "[string_utils practical]")
+TEST_CASE (
+"string_utils template split practical examples"
+,
+"[string_utils practical]"
+)
 {
 
     using namespace mazes;

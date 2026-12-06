@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <memory>
 #include <ranges>
 #include <string>
@@ -14,6 +15,7 @@
 #include <vector>
 
 #include <MazeBuilder/runtime_app.h>
+#include <MazeBuilder/bytes.h>
 #include <MazeBuilder/string_utils.h>
 #include <MazeBuilder/progress.h>
 
@@ -23,7 +25,7 @@
 
 #if defined(MAZE_BENCHMARK)
 
-TEST_CASE("E2E benchmarking with runtime_app->apply", "[apply]")
+TEST_CASE ("E2E benchmarking with runtime_app->apply", "[apply]")
 {
     // No whitespace inside the JSON literal: apply() tokenizes on whitespace, which would split this into garbage tokens.
     static const std::string mask_src = mazes::string_utils::make_mask_source(std::string(200, 'X') + std::string(300, 'o') + std::string(200, 'x') + std::string(300, '.'));
@@ -57,7 +59,11 @@ TEST_CASE("E2E benchmarking with runtime_app->apply", "[apply]")
 }
 #endif // MAZE_BENCHMARK
 
-TEST_CASE("E2E testing starting with apply", "[apply][obj,json,png]")
+TEST_CASE (
+"E2E testing starting with apply"
+,
+"[apply][obj,json,png]"
+)
 {
     std::shared_ptr<mazes::runtime_app> inst = mazes::runtime_app::instance();
 
@@ -91,4 +97,24 @@ TEST_CASE("E2E testing starting with apply", "[apply][obj,json,png]")
     const std::string_view result3 = inst->apply(input3);
 
     REQUIRE_FALSE(result3.empty());
+}
+
+TEST_CASE("Base64 output flag encodes supported text and OBJ output", "[apply][base64]")
+{
+    const auto app = mazes::runtime_app::instance();
+    const std::string plain{app->apply("-r 3 -c 4 -s 7 -o stdout")};
+
+    REQUIRE(app->apply("-r 3 -c 4 -s 7 -o stdout -b") == mazes::bytes::encode(plain));
+    REQUIRE(app->apply("-r 3 -c 4 -s 7 -o text --base64") == mazes::bytes::encode(plain));
+    REQUIRE(app->apply("-r 3 -c 4 -s 7 -o obj --base64") ==
+            mazes::bytes::encode(std::string{app->apply("-r 3 -c 4 -s 7 -o obj")}));
+    REQUIRE(app->apply("--base64 --json=`{\"rows\":\"3\",\"columns\":\"4\",\"seed\":\"7\",\"output\":\"stdout\"}`") ==
+            mazes::bytes::encode(plain));
+
+    test_output_dir output_dir{"test_runtime_base64_text"};
+    const auto text_path = output_dir.path / "encoded.txt";
+    REQUIRE(app->apply("-r 3 -c 4 -s 7 -o " + text_path.string() + " -b") == mazes::bytes::encode(plain));
+    std::ifstream text_file{text_path};
+    const std::string encoded_file{std::istreambuf_iterator<char>{text_file}, std::istreambuf_iterator<char>{}};
+    REQUIRE(mazes::bytes::decode(encoded_file) == plain);
 }

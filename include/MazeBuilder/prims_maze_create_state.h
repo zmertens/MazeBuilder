@@ -13,9 +13,9 @@ namespace mazes
     class prims_maze_create_state final : public link_maze_and_create_state
     {
     public:
-        explicit prims_maze_create_state(const runtime_app::context &ctx, runtime_stack *stack);
+        explicit prims_maze_create_state(const runtime_app::context& ctx, runtime_stack* stack);
 
-        std::any create(const args &a, randomizer &rng) noexcept override;
+        std::any create(const args& a, randomizer& rng) noexcept override;
 
     private:
         [[nodiscard]] algo get_algo_id() const noexcept override;

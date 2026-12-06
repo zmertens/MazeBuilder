@@ -20,7 +20,7 @@ using namespace mazes;
 
 namespace
 {
-    std::string ext_or_empty_str(const std::string &filename, std::size_t pos = 1) noexcept
+    std::string ext_or_empty_str(const std::string& filename, std::size_t pos = 1) noexcept
     {
         const auto str{std::filesystem::path(filename).extension().string()};
         if (pos < str.size())
@@ -31,7 +31,11 @@ namespace
     }
 }
 
-TEST_CASE("io_utils can process good text file names", "[good text filenames]")
+TEST_CASE (
+"io_utils can process good text file names"
+,
+"[good text filenames]"
+)
 {
     io_utils my_writer;
     test_output_dir output_dir{"test_io_utils_good"};
@@ -45,7 +49,11 @@ TEST_CASE("io_utils can process good text file names", "[good text filenames]")
     }
 }
 
-TEST_CASE("io_utils can process bad file names", "[bad filenames]")
+TEST_CASE (
+"io_utils can process bad file names"
+,
+"[bad filenames]"
+)
 {
     io_utils my_writer;
     test_output_dir output_dir{"test_io_utils_bad"};
@@ -65,7 +73,11 @@ TEST_CASE("io_utils can process bad file names", "[bad filenames]")
     }
 }
 
-TEST_CASE("io_utils writes data to file successfully", "[io_utils writes]")
+TEST_CASE (
+"io_utils writes data to file successfully"
+,
+"[io_utils writes]"
+)
 {
     mazes::io_utils w;
     test_output_dir output_dir{"test_io_utils_write"};
@@ -82,7 +94,11 @@ TEST_CASE("io_utils writes data to file successfully", "[io_utils writes]")
     f1.close();
 }
 
-TEST_CASE("io_utils writes data to stdout successfully", "[io_utils to stdout]")
+TEST_CASE (
+"io_utils writes data to stdout successfully"
+,
+"[io_utils to stdout]"
+)
 {
     mazes::io_utils w;
     std::string data = "Hello, world!";

@@ -10,8 +10,8 @@ using namespace mazes;
 
 /// @brief
 /// @param area {1u, u1}
-cell::cell(std::pair<std::uint8_t, std::uint8_t> index)
-    : m_area{index}
+cell::cell(std::pair<std::uint8_t, std::uint8_t> area)
+    : m_area{area}
 {
 }
 
@@ -19,19 +19,21 @@ cell::cell(std::pair<std::uint8_t, std::uint8_t> index)
 cell::~cell()
 {
     // No logging here: cells can outlive the logger singleton during static destruction
-    std::erase_if(m_links, [](const auto &pair)
-                  { return pair.first.expired(); });
+    std::erase_if(m_links, [](const auto& pair)
+    {
+        return pair.first.expired();
+    });
 }
 
 // Copy Constructor
-cell::cell(const cell &other)
+cell::cell(const cell& other)
     : m_area(other.m_area)
 {
     m_links = other.m_links;
 }
 
 // Copy Assignment Operator
-cell &cell::operator=(const cell &other)
+cell& cell::operator=(const cell& other)
 {
     if (this == &other)
     {
@@ -47,14 +49,14 @@ cell &cell::operator=(const cell &other)
 }
 
 // Move Constructor
-cell::cell(cell &&other) noexcept
+cell::cell(cell&& other) noexcept
     : m_area(other.m_area)
 {
     m_links = std::move(other.m_links);
 }
 
 // Move Assignment Operator
-cell &cell::operator=(cell &&other) noexcept
+cell& cell::operator=(cell&& other) noexcept
 {
     if (this == &other)
     {
@@ -69,28 +71,31 @@ cell &cell::operator=(cell &&other) noexcept
     return *this;
 }
 
-bool cell::has_key(const std::shared_ptr<cell> &c) const noexcept
+bool cell::has_key(const std::shared_ptr<cell>& c) const noexcept
 {
-    return std::ranges::any_of(m_links, [&c](const auto &pair)
-                               {
-            if (auto shared_cell = pair.first.lock())
-            {
-                return shared_cell == c;
-            }
-            return false; });
+    return std::ranges::any_of(m_links, [&c](const auto& pair)
+    {
+        if (auto shared_cell = pair.first.lock())
+        {
+            return shared_cell == c;
+        }
+        return false;
+    });
 }
 
 void cell::cleanup_links()
 {
-    [[maybe_unused]] const auto removed = std::erase_if(m_links, [](const auto &pair)
-                                                        { return pair.first.expired(); });
+    [[maybe_unused]] const auto removed = std::erase_if(m_links, [](const auto& pair)
+    {
+        return pair.first.expired();
+    });
 
 #if defined(MAZE_DEBUG)
     async_logger::instance()->log("Cleaned " + std::to_string(removed) + " expired links");
 #endif
 }
 
-void cell::add_link(const std::shared_ptr<cell> &other) noexcept
+void cell::add_link(const std::shared_ptr<cell>& other) noexcept
 {
     if (!other)
     {
@@ -114,7 +119,7 @@ void cell::add_link(const std::shared_ptr<cell> &other) noexcept
     }
 }
 
-void cell::remove_link(const std::shared_ptr<cell> &other) noexcept
+void cell::remove_link(const std::shared_ptr<cell>& other) noexcept
 {
     if (!other)
     {
@@ -142,7 +147,7 @@ void cell::clear_links() noexcept
     m_links.clear();
 }
 
-bool cell::is_linked(const std::shared_ptr<cell> &c) const noexcept
+bool cell::is_linked(const std::shared_ptr<cell>& c) const noexcept
 {
     return this->has_key(c);
 }

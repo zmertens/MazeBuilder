@@ -25,7 +25,7 @@ namespace mazes
         /// @param config The configurator containing the maze configuration
         /// @param rng The randomizer to use for generating random values
         /// @return A string view with the OBJ content
-        std::any create(const args &a, randomizer &rng) noexcept override;
+        std::any create(const args& a, randomizer& rng) noexcept override;
 
     private:
         /// @brief Owns the OBJ text that create() returns a view of
@@ -33,7 +33,8 @@ namespace mazes
 
     protected:
         /// @brief Write OBJ content to output file
-        [[nodiscard]] bool write_output(const std::string& output_target, const std::string& output_content) noexcept override;
+        [[nodiscard]] bool
+        write_output(const std::string& output_target, const std::string& output_content) noexcept override;
     };
 } // namespace mazes
 

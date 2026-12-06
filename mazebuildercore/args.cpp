@@ -22,7 +22,7 @@ public:
     std::vector<arg_map> arguments;
 
     // Stores the joined tokens as a single raw map; parsing_state turns it into real arguments
-    bool parse(const std::vector<std::string> &args_vec, const bool has_program_name)
+    bool parse(const std::vector<std::string>& args_vec, const bool has_program_name)
     {
         std::ostringstream joined;
         for (std::size_t i = has_program_name ? 1 : 0; i < args_vec.size(); ++i)
@@ -52,11 +52,11 @@ args::args() noexcept : pimpl{std::make_unique<impl>()}
 
 args::~args() = default;
 
-args::args(args &&other) noexcept = default;
+args::args(args&& other) noexcept = default;
 
-args &args::operator=(args &&other) noexcept = default;
+args& args::operator=(args&& other) noexcept = default;
 
-args::args(const args &other) : pimpl{std::make_unique<impl>()}
+args::args(const args& other) : pimpl{std::make_unique<impl>()}
 {
     if (other.pimpl)
     {
@@ -64,7 +64,7 @@ args::args(const args &other) : pimpl{std::make_unique<impl>()}
     }
 }
 
-args &args::operator=(const args &other)
+args& args::operator=(const args& other)
 {
     if (this != &other && other.pimpl)
     {
@@ -74,7 +74,7 @@ args &args::operator=(const args &other)
     return *this;
 }
 
-bool args::parse(const std::vector<std::string> &arguments, const bool has_program_name_as_first_arg) const noexcept
+bool args::parse(const std::vector<std::string>& arguments, const bool has_program_name_as_first_arg) const noexcept
 {
     if (arguments.empty())
     {
@@ -91,7 +91,7 @@ bool args::parse(const std::vector<std::string> &arguments, const bool has_progr
     }
 }
 
-bool args::parse(const std::string &arguments, const bool has_program_name_as_first_arg) const noexcept
+bool args::parse(const std::string& arguments, const bool has_program_name_as_first_arg) const noexcept
 {
     if (arguments.empty())
     {
@@ -117,7 +117,7 @@ bool args::parse(const std::string &arguments, const bool has_program_name_as_fi
     }
 }
 
-bool args::parse(int argc, char **argv, const bool has_program_name_as_first_arg) const noexcept
+bool args::parse(int argc, char** argv, const bool has_program_name_as_first_arg) const noexcept
 {
     if (argc <= 0 || !argv)
     {
@@ -161,7 +161,7 @@ void args::clear() const noexcept
     }
 }
 
-std::optional<std::string> args::get(const std::string &key) const noexcept
+std::optional<std::string> args::get(const std::string& key) const noexcept
 {
     if (!pimpl || pimpl->arguments.empty())
     {
@@ -169,7 +169,7 @@ std::optional<std::string> args::get(const std::string &key) const noexcept
     }
 
     // Search in first map (command-line args or first JSON object)
-    const auto &map = pimpl->arguments.front();
+    const auto& map = pimpl->arguments.front();
     if (const auto it = map.find(key); it != map.cend())
     {
         return it->second;

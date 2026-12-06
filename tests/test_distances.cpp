@@ -11,7 +11,11 @@
 using namespace mazes;
 using namespace std;
 
-TEST_CASE("Distances initialization and basic operations", "[distances]")
+TEST_CASE (
+"Distances initialization and basic operations"
+,
+"[distances]"
+)
 {
     // Initialize with root index 0
     distances dist(0);
@@ -35,13 +39,21 @@ TEST_CASE("Distances initialization and basic operations", "[distances]")
     }
 }
 
-TEST_CASE("Finds the shortest path", "[shortest paths]")
+TEST_CASE (
+"Finds the shortest path"
+,
+"[shortest paths]"
+)
 {
     // Create a grid with clear dimensions
     unique_ptr<grid_interface> g = std::make_unique<mazes::grid>(3, 3, 1);
 }
 
-TEST_CASE("Distances maximum distance calculation", "[distances]")
+TEST_CASE (
+"Distances maximum distance calculation"
+,
+"[distances]"
+)
 {
     distances dist(0);
     dist.set(1, 5);
@@ -54,7 +66,11 @@ TEST_CASE("Distances maximum distance calculation", "[distances]")
     REQUIRE(max_distance == 10);
 }
 
-TEST_CASE("Distances collect keys", "[distances]")
+TEST_CASE (
+"Distances collect keys"
+,
+"[distances]"
+)
 {
     distances dist(0);
     dist.set(1, 5);

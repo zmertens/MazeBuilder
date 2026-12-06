@@ -15,29 +15,30 @@
 
 using namespace mazes;
 
-wavefront_object_create_state::wavefront_object_create_state(const runtime_app::context &ctx, runtime_stack *rs)
+wavefront_object_create_state::wavefront_object_create_state(const runtime_app::context& ctx, runtime_stack* rs)
     : write_to_output_state(ctx, rs)
 {
 }
 
-bool wavefront_object_create_state::write_output(const std::string &output_target, const std::string &output_content) noexcept
+bool wavefront_object_create_state::write_output(const std::string& output_target,
+                                                 const std::string& output_content) noexcept
 {
     if (output_target.empty()
-    || output_target == to_sv_from_output_format(output_format::STDOUT))
+        || output_target == to_sv_from_output_format(output_format::STDOUT))
     {
         return true;
     }
     return io_utils::write_file(output_target, output_content);
 }
 
-std::any wavefront_object_create_state::create(const args &a, randomizer &rng) noexcept
+std::any wavefront_object_create_state::create(const args& a, randomizer& rng) noexcept
 {
     const auto config = make_config(a);
 
     try
     {
-        auto &grid_ref = grid_mapper->get(current_grid_id);
-        auto &grid_ops = grid_ref.operations();
+        auto& grid_ref = grid_mapper->get(current_grid_id);
+        auto& grid_ops = grid_ref.operations();
 
         constexpr float WALL_HEIGHT = 1.0f;
         constexpr float LEVEL_GAP = 2.0f;
@@ -88,7 +89,8 @@ std::any wavefront_object_create_state::create(const args &a, randomizer &rng) n
             {
                 for (unsigned int col = 0; col < config.columns(); ++col)
                 {
-                    const auto index = static_cast<int>(lv * config.rows() * config.columns() + row * config.columns() + col);
+                    const auto index = static_cast<int>(lv * config.rows() * config.columns() + row * config.columns() +
+                        col);
                     const auto current = grid_ops.search(index);
                     if (!current)
                     {
@@ -99,7 +101,7 @@ std::any wavefront_object_create_state::create(const args &a, randomizer &rng) n
                     const float x1 = static_cast<float>(col + 1u);
                     const float z0 = static_cast<float>(row);
                     const float z1 = static_cast<float>(row + 1u);
-                    
+
                     const auto north = grid_ops.get_north(current);
                     const auto south = grid_ops.get_south(current);
                     const auto east = grid_ops.get_east(current);
@@ -132,15 +134,16 @@ std::any wavefront_object_create_state::create(const args &a, randomizer &rng) n
 
         std::ostringstream result;
         result << "# MazeBuilder Wavefront OBJ\n";
-        result << "# rows=" << config.rows() << " columns=" << config.columns() << " levels=" << config.levels() << "\n\n";
+        result << "# rows=" << config.rows() << " columns=" << config.columns() << " levels=" << config.levels() <<
+            "\n\n";
 
-        for (const auto &vertex : vertices)
+        for (const auto& vertex : vertices)
         {
             result << "v " << vertex[0] << ' ' << vertex[1] << ' ' << vertex[2] << "\n";
         }
 
         result << "\n";
-        for (const auto &face : faces)
+        for (const auto& face : faces)
         {
             result << "f " << face[0] << ' ' << face[1] << ' ' << face[2] << ' ' << face[3] << "\n";
         }

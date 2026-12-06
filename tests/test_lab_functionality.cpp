@@ -19,7 +19,7 @@ using namespace std;
 
 #if defined(MAZE_BENCHMARK)
 
-TEST_CASE("E2E benchmarking with lab::dfs", "[lab::dfs]")
+TEST_CASE ("E2E benchmarking with lab::dfs", "[lab::dfs]")
 {
     randomizer rng{};
     const mask m1{mask::from_source(string_utils::make_mask_source(std::string(200, 'X') + std::string(300, 'o') + std::string(200, 'x') + std::string(300, '.')))};
@@ -38,7 +38,11 @@ TEST_CASE("E2E benchmarking with lab::dfs", "[lab::dfs]")
 }
 #endif // MAZE_BENCHMARK
 
-TEST_CASE("Lab can link/unlink cells", "[links]")
+TEST_CASE (
+"Lab can link/unlink cells"
+,
+"[links]"
+)
 {
 
     SECTION("Bidirectional linking works correctly")

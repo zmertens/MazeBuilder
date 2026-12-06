@@ -32,46 +32,46 @@ namespace mazes
         /// @brief struct representing the context passed to states in the runtime_app stack
         struct context final
         {
-            [[nodiscard]] args_manager *get_args_manager() const noexcept { return _args; }
+            [[nodiscard]] args_manager* get_args_manager() const noexcept { return _args; }
 
-            context &with_args_manager(args_manager &am) noexcept
+            context& with_args_manager(args_manager& am) noexcept
             {
                 _args = &am;
                 return *this;
             }
 
-            [[nodiscard]] grid_manager *get_grid_manager() const noexcept { return _grid_manager; }
+            [[nodiscard]] grid_manager* get_grid_manager() const noexcept { return _grid_manager; }
 
-            context &with_grid_manager(grid_manager &g) noexcept
+            context& with_grid_manager(grid_manager& g) noexcept
             {
                 _grid_manager = &g;
                 return *this;
             }
 
-            [[nodiscard]] processed_text_manager *get_text_manager() const noexcept
+            [[nodiscard]] processed_text_manager* get_text_manager() const noexcept
             {
                 return _text_manager;
             }
 
-            context &with_text_manager(processed_text_manager &ptm) noexcept
+            context& with_text_manager(processed_text_manager& ptm) noexcept
             {
                 _text_manager = &ptm;
                 return *this;
             }
 
-            [[nodiscard]] randomizer *get_rng() const noexcept { return _rng; }
+            [[nodiscard]] randomizer* get_rng() const noexcept { return _rng; }
 
-            context &with_rng(randomizer &r) noexcept
+            context& with_rng(randomizer& r) noexcept
             {
                 _rng = &r;
                 return *this;
             }
 
         private:
-            args_manager *_args{};
-            grid_manager *_grid_manager{};
-            processed_text_manager *_text_manager{};
-            randomizer *_rng{};
+            args_manager* _args{};
+            grid_manager* _grid_manager{};
+            processed_text_manager* _text_manager{};
+            randomizer* _rng{};
         };
 
         // Constructor / Destructor

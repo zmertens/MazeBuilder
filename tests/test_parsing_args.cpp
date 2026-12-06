@@ -22,7 +22,11 @@ using namespace std;
 static constexpr auto ARRAY_DOT_JSON_FILE{"array.json"};
 static constexpr auto MAZE_DOT_JSON_FILE{"maze.json"};
 
-TEST_CASE("Args static checks", "[args_static_checks]")
+TEST_CASE (
+"Args static checks"
+,
+"[args_static_checks]"
+)
 {
     STATIC_REQUIRE(std::is_default_constructible<mazes::args>::value);
     STATIC_REQUIRE(std::is_destructible<mazes::args>::value);
@@ -39,7 +43,11 @@ TEST_CASE("Args static checks", "[args_static_checks]")
     STATIC_REQUIRE(std::is_move_assignable<mazes::json_helper>::value);
 }
 
-TEST_CASE("Args stores raw input", "[args_raw]")
+TEST_CASE (
+"Args stores raw input"
+,
+"[args_raw]"
+)
 {
     args a{};
 
@@ -76,7 +84,11 @@ TEST_CASE("Args stores raw input", "[args_raw]")
     }
 }
 
-TEST_CASE("Args set, front, pop_front and clear", "[args_accessors]")
+TEST_CASE (
+"Args set, front, pop_front and clear"
+,
+"[args_accessors]"
+)
 {
     args a{};
     a.set({args::arg_map{{"rows", "1"}}, args::arg_map{{"rows", "2"}}});
@@ -95,7 +107,11 @@ TEST_CASE("Args set, front, pop_front and clear", "[args_accessors]")
     REQUIRE_FALSE(a.pop_front());
 }
 
-TEST_CASE("Args copies are independent", "[args_copy]")
+TEST_CASE (
+"Args copies are independent"
+,
+"[args_copy]"
+)
 {
     args a{};
     a.set({args::arg_map{{"rows", "1"}}});
@@ -106,7 +122,11 @@ TEST_CASE("Args copies are independent", "[args_copy]")
     REQUIRE(b.get("rows").value() == "1");
 }
 
-TEST_CASE("parsing_state parses short, long and inline forms", "[parsing_state]")
+TEST_CASE (
+"parsing_state parses short, long and inline forms"
+,
+"[parsing_state]"
+)
 {
     test_support::parsing_fixture f;
 
@@ -159,10 +179,31 @@ TEST_CASE("parsing_state parses short, long and inline forms", "[parsing_state]"
         REQUIRE(f.parsed().front().at(args::DISTANCES_WORD_STR) == args::TRUE_VALUE);
     }
 
+    SECTION("Base64 flag accepts short and long forms")
+    {
+        REQUIRE(f.run("-b -o stdout"));
+        REQUIRE(f.parsed().front().at(args::BASE64_WORD_STR) == args::TRUE_VALUE);
+        f.parsed().clear();
+        REQUIRE(f.run("--base64 -o obj"));
+        REQUIRE(f.parsed().front().at(args::BASE64_WORD_STR) == args::TRUE_VALUE);
+    }
+
     SECTION("Distances accepts a slice")
     {
         REQUIRE(f.run("-d [0:10]"));
         REQUIRE(f.parsed().front().at(args::DISTANCES_WORD_STR) == "[0:10]");
+    }
+
+    SECTION("Distances accepts an attached slice")
+    {
+        REQUIRE(f.run("-d[1:]"));
+        REQUIRE(f.parsed().front().at(args::DISTANCES_WORD_STR) == "[1:]");
+    }
+
+    SECTION("Distances accepts an equals slice")
+    {
+        REQUIRE(f.run("--distances=[0:2]"));
+        REQUIRE(f.parsed().front().at(args::DISTANCES_WORD_STR) == "[0:2]");
     }
 
     SECTION("Raw input is consumed")
@@ -179,7 +220,11 @@ TEST_CASE("parsing_state parses short, long and inline forms", "[parsing_state]"
     }
 }
 
-TEST_CASE("parsing_state handles quoted values", "[parsing_state_quotes]")
+TEST_CASE (
+"parsing_state handles quoted values"
+,
+"[parsing_state_quotes]"
+)
 {
     test_support::parsing_fixture f;
 
@@ -192,7 +237,11 @@ TEST_CASE("parsing_state handles quoted values", "[parsing_state_quotes]")
     }
 }
 
-TEST_CASE("parsing_state handles JSON", "[parsing_state_json]")
+TEST_CASE (
+"parsing_state handles JSON"
+,
+"[parsing_state_json]"
+)
 {
     test_support::parsing_fixture f;
 
@@ -217,6 +266,14 @@ TEST_CASE("parsing_state handles JSON", "[parsing_state_json]")
         const auto m = f.parsed().front();
         REQUIRE(m.at(args::ROW_WORD_STR) == "4");
         REQUIRE(m.at(args::COLUMN_WORD_STR) == "5");
+    }
+
+    SECTION("Base64 flag can be combined with JSON arguments")
+    {
+        REQUIRE(f.run("--base64 --json=`{\"rows\":\"4\",\"columns\":\"5\",\"output\":\"stdout\"}`"));
+        const auto m = f.parsed().front();
+        REQUIRE(m.at(args::BASE64_WORD_STR) == args::TRUE_VALUE);
+        REQUIRE(m.at(args::OUTPUT_ID_WORD_STR) == "stdout");
     }
 
     SECTION("JSON file with one object")
@@ -245,7 +302,11 @@ TEST_CASE("parsing_state handles JSON", "[parsing_state_json]")
     }
 }
 
-TEST_CASE("parsing_state rejects bad input", "[parsing_state_invalid]")
+TEST_CASE (
+"parsing_state rejects bad input"
+,
+"[parsing_state_invalid]"
+)
 {
     test_support::parsing_fixture f;
 

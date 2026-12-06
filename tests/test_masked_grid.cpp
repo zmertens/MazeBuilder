@@ -1,17 +1,18 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <MazeBuilder/args.h>
-#include <MazeBuilder/configurator.h>
 #include <MazeBuilder/grid_interface.h>
 #include <MazeBuilder/grid_operations.h>
+#include <MazeBuilder/lab.h>
 #include <MazeBuilder/mask.h>
 #include <MazeBuilder/masked_grid.h>
 #include <MazeBuilder/randomizer.h>
-#include <MazeBuilder/runtime_app.h>
+#include <MazeBuilder/string_utils.h>
 
 #include "parsing_fixture.h"
 #include "test_output_dir.h"
 
+#include <algorithm>
 #include <fstream>
 #include <memory>
 #include <string>
@@ -25,21 +26,21 @@ using namespace std;
 
 TEST_CASE("Static Assert mask", "[mask static asserts]")
 {
-    STATIC_REQUIRE(std::is_constructible<mazes::mask, unsigned int, unsigned int>::value);
-    STATIC_REQUIRE(std::is_destructible<mazes::mask>::value);
-    STATIC_REQUIRE(std::is_copy_constructible<mazes::mask>::value);
-    STATIC_REQUIRE(std::is_copy_assignable<mazes::mask>::value);
-    STATIC_REQUIRE(std::is_move_constructible<mazes::mask>::value);
-    STATIC_REQUIRE(std::is_move_assignable<mazes::mask>::value);
+    STATIC_REQUIRE(std::is_constructible_v<mazes::mask, unsigned int, unsigned int>);
+    STATIC_REQUIRE(std::is_destructible_v<mazes::mask>);
+    STATIC_REQUIRE(std::is_copy_constructible_v<mazes::mask>);
+    STATIC_REQUIRE(std::is_copy_assignable_v<mazes::mask>);
+    STATIC_REQUIRE(std::is_move_constructible_v<mazes::mask>);
+    STATIC_REQUIRE(std::is_move_assignable_v<mazes::mask>);
 }
 
 TEST_CASE("Static Assert masked_grid", "[masked_grid static asserts]")
 {
-    STATIC_REQUIRE(std::is_destructible<mazes::masked_grid>::value);
-    STATIC_REQUIRE_FALSE(std::is_copy_constructible<mazes::masked_grid>::value);
-    STATIC_REQUIRE_FALSE(std::is_copy_assignable<mazes::masked_grid>::value);
-    STATIC_REQUIRE(std::is_move_constructible<mazes::masked_grid>::value);
-    STATIC_REQUIRE(std::is_move_assignable<mazes::masked_grid>::value);
+    STATIC_REQUIRE(std::is_destructible_v<mazes::masked_grid>);
+    STATIC_REQUIRE_FALSE(std::is_copy_constructible_v<mazes::masked_grid>);
+    STATIC_REQUIRE_FALSE(std::is_copy_assignable_v<mazes::masked_grid>);
+    STATIC_REQUIRE(std::is_move_constructible_v<mazes::masked_grid>);
+    STATIC_REQUIRE(std::is_move_assignable_v<mazes::masked_grid>);
 }
 
 // ---------------------------------------------------------------------------
@@ -169,7 +170,7 @@ TEST_CASE("Mask from_txt throws on missing file", "[mask][from_txt][error]")
 
 TEST_CASE("Mask loaded from inline string", "[mask][from_string]")
 {
-    const mask m = mask::from_string("X....\\n.XXX.\\n.X...\\n.XXX.\\n....X");
+    const mask m = mask::from_string(R"(X....\n.XXX.\n.X...\n.XXX.\n....X)");
 
     REQUIRE(m.rows() == 5u);
     REQUIRE(m.columns() == 5u);
@@ -189,7 +190,7 @@ TEST_CASE("Masked grid inherits from grid_interface", "[masked_grid][interface]"
     auto mg = make_unique<masked_grid>(std::move(m));
 
     // Should be usable as grid_interface
-    grid_interface *gi = mg.get();
+    grid_interface* gi = mg.get();
     REQUIRE(gi != nullptr);
 }
 
@@ -289,7 +290,7 @@ TEST_CASE("Masked grid get_mask returns the mask", "[masked_grid][get_mask]")
 
     masked_grid mg(std::move(m));
 
-    const auto &retrieved_mask = mg.get_mask();
+    const auto& retrieved_mask = mg.get_mask();
     REQUIRE(retrieved_mask.rows() == 4u);
     REQUIRE(retrieved_mask.columns() == 4u);
     REQUIRE(retrieved_mask.count() == original_count);
@@ -335,4 +336,22 @@ TEST_CASE("Mask combined with other options", "[args][mask][combined]")
     REQUIRE(f.run("-m mask.txt -a dfs -r 10 -c 10"));
     REQUIRE(f.parsed().get(args::MASK_WORD_STR).value() == "mask.txt");
     REQUIRE(f.parsed().get(args::ALGO_ID_WORD_STR).value() == "dfs");
+}
+
+TEST_CASE("Stringify mask", "[stringify][mask]")
+{
+    const std::string mask_source = "X....\n.XXX.\n.X...\n.XXX.\n....X";
+    const args::arg_map options{{args::MASK_WORD_STR, mask_source}};
+    args a;
+    a.set({options});
+
+    masked_grid maze(mask::from_string(a.get(args::MASK_WORD_STR).value()));
+    mazes::randomizer rng;
+    rng.seed(42);
+    REQUIRE(lab::binary_tree(maze.operations(), rng));
+
+    const auto output = string_utils::stringify_grid(maze);
+    REQUIRE(std::ranges::count(output, '\n') == 11);
+    REQUIRE(std::ranges::count(output, 'X') == 9);
+    REQUIRE(output.starts_with("+---+---+---+---+---+\n| X |               |\n"));
 }

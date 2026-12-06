@@ -29,15 +29,15 @@ namespace test_support
         }
 
         // Returns the result of update(); PARSED is filled on success
-        bool run(const std::string &raw)
+        bool run(const std::string& raw)
         {
             args_mapper.get(mazes::args_identifier::RAW).set({mazes::args::arg_map{{mazes::args::RAW_WORD_STR, raw}}});
             mazes::parsing_state state{ctx, &stack};
             return state.update(rng, 0.0);
         }
 
-        mazes::args &parsed() { return args_mapper.get(mazes::args_identifier::PARSED); }
-        mazes::args &raw() { return args_mapper.get(mazes::args_identifier::RAW); }
+        mazes::args& parsed() { return args_mapper.get(mazes::args_identifier::PARSED); }
+        mazes::args& raw() { return args_mapper.get(mazes::args_identifier::RAW); }
 
         mazes::args_manager args_mapper;
         mazes::processed_text_manager text_mapper;

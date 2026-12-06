@@ -20,7 +20,7 @@ class randomizer::randomizer_impl
 public:
     randomizer_impl()
 #if defined(__EMSCRIPTEN__)
-        : rng_device{5489u}
+    : rng_device { 5489u }
 #else
         : rng_device{std::random_device{}()}
 #endif
@@ -58,7 +58,9 @@ public:
 
         std::vector<Number> samples(static_cast<std::size_t>(n));
         std::ranges::generate(samples, [&]
-                              { return dist(rng_device); });
+        {
+            return dist(rng_device);
+        });
 
         return samples;
     }
@@ -97,13 +99,13 @@ randomizer::randomizer() : m_impl{std::make_unique<randomizer_impl>()}
 }
 
 // Copy constructor
-randomizer::randomizer(const randomizer &other)
+randomizer::randomizer(const randomizer& other)
     : m_impl{std::make_unique<randomizer_impl>(*other.m_impl)}
 {
 }
 
 // Copy assignment operator
-randomizer &randomizer::operator=(const randomizer &other)
+randomizer& randomizer::operator=(const randomizer& other)
 {
     if (this == &other)
     {
@@ -117,13 +119,13 @@ randomizer &randomizer::operator=(const randomizer &other)
 }
 
 // Move constructor
-randomizer::randomizer(randomizer &&other) noexcept
+randomizer::randomizer(randomizer&& other) noexcept
     : m_impl{std::move(other.m_impl)}
 {
 }
 
 // Move assignment operator
-randomizer &randomizer::operator=(randomizer &&other) noexcept
+randomizer& randomizer::operator=(randomizer&& other) noexcept
 {
     if (this == &other)
     {
