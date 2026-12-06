@@ -4,49 +4,50 @@ Maze Builder is a C++ maze generation library for making projects with game engi
 
 This repository contains:
 
-- **Core library**: reusable maze data structures, generation algorithms, and output pipelines in `include/MazeBuilder`
-- **Examples**: The `examples/CLI` contains a command-line program. It can be built as a desktop executable, or as a WebAssemly module and ran with `scripts/test_cli.js`. The SFML Graphics app is called `examples/Amazing`. Run the app and press *B* to rebuild mazes with cool shader effects.
+- **Core library**: reusable maze data structures, generation algorithms, and output pipelines as found in `include/MazeBuilder`
+- **Examples**: The project contains a command-line program which can be built as a desktop executable, or as a WebAssemly module and ran with the included NodeJS script. The graphics app is called `Amazing`. Run `Amazing` and press *B* to rebuild mazes with cool shader effects.
 
 ## CLI Quick start
 
-Generate a 25x25 maze with depth-first algorithm and print to stdout:
+Printing out the help and version messages.
 
-```sh
-mazebuildercli -r 25 -c 25 -a dfs -o stdout
+```shell
+mazebuildercli v8.12.481 - 'ac5b7e7'
+
+Converts mazes to terminal output and into simple data formats
+
+Example: mazebuildercli -r 14 -c 10 -a binary_tree
+
+Example: mazebuildercli --rows=5 --columns=6 --algo=dfs --output=obj --base64
+
+Example: mazebuildercli -r 20 -c 15 -s 1 -o OBJ -a prims
+
+Example: mazebuildercli --mask="X....\n.XXX.\n....X" --output=stdout
+
+** Commands are case-sensitive! **
+
+	-a, --algo         algorithm to apply to maze links
+	                     [binary_tree, sidewinder, dfs, prims]
+	-b, --base64       output maze as base64 encoded string (stdout, text, or obj)
+	-c, --columns      columns [max: 100]
+	-d, --distances    count cells with optional [start, end] inclusive
+	                     example: '-d [0:10]'
+	-h, --help         display this help message
+	-j, --json         run with arguments in JSON format
+	-l, --levels       levels [max: 100]
+	-m, --mask         load mask from text file or inline string
+	-s, --seed         seed for the number generator
+	-r, --rows         rows [max: 100]
+	-o, --output       output format [jpg, jpeg, bmp, text, txt, png, json, obj, stdout]
+	-v, --version      display program version
 ```
-
-Construct a maze in 3D and generate a Wavefront Object file:
-
-```sh
-mazebuildercli --rows=25 --columns=25 --seed=42 --algo=binary_tree --output=bt.obj
-```
-
-Write an image:
-
-```sh
-mazebuildercli -r 25 -c 25 -s 42 -a sidewinder -o 25x25.png
-```
-
-Ask for help:
-
-```sh
-mazebuildercli --help
-```
-
-Generate a masked maze:
-
-```sh
-mazebuildercli -m example_mask.txt -a binary_tree -o masked_maze.png
-```
-
-**Commands are case-sensitive.**
 
 ## What the library provides
 
 The library is organized around a few core concepts:
 
 - **`cell`**: a 2D represented cell with links to neighboring cells
-- **`lab`**: helper operations for linking and unlinking cells
+- **`lab`**: helper operations for linking and unlinking cells with algorithms
 - **`grid` / `grid_interface`**: the main expression point for maze contents and background coloring
 - **`grid_operations`**: getters/setters for properties like dimensions, face, verticies, cells, grids, and strings
 - **`distance_grid` / `distances`**: distance and shortest-path annotation support
@@ -54,47 +55,23 @@ The library is organized around a few core concepts:
 - **`args` / `configurator`**: normalized CLI and JSON configuration handling
 - **`runtime_app`**: the main application facade that parses input and produces output
 
-## CLI capabilities
-
-`examples/CLI/main.cpp` exposes these primary options:
-
-| Option | Description |
-|---|---|
-| `-r`, `--rows` | Maze rows, clamped to `1..100` |
-| `-c`, `--columns` | Maze columns, clamped to `1..100` |
-| `-l`, `--levels` | Maze levels, clamped to `1..100` |
-| `-s`, `--seed` | Random seed |
-| `-a`, `--algo` | Maze algorithm: `binary_tree`, `sidewinder`, `dfs`, `prims` |
-| `-d`, `--distances` | Show distances, optionally with slice notation like `[0:10]` |
-| `-m`, `--mask` | Load a text mask file |
-| `-j`, `--json` | Load arguments from JSON |
-| `-o`, `--output` | Route output by target name or file extension |
-
-### Output formats
-
-The CLI and runtime can emit:
-
-- plain text (`stdout` or `.txt`)
-- JSON (`.json`)
-- Wavefront object (`.obj`)
-- raster images (`.png`, `.jpg`, `.jpeg`, `.bmp`)
-- base64 (`b64`)
-
-Output routing is based on `--output`; file extensions select the renderer automatically.
+Output routing is based on `--output`; file extensions select the formatting automatically.
 
 ### Function-call example
 
 ```cpp
 using namespace mazes;
 
+#include <format>
+
 // 1. Set the arguments.
-const std::string src = "X....\n.XXX.\n.X...\n.XXX.\n....X";
-const args::arg_map options{{args::MASK_WORD_STR, src}};
-args a;
-a.set({options});
+const std::string mask_src = "X....\n.XXX.\n.X...\n.XXX.\n....X";
+const args::arg_map my_args_map{{args::MASK_WORD_STR, mask_src}};
+args my_args;
+my_args.set({my_args_map});
 
 // 2. Construct the grid.
-masked_grid my_grid(mask::from_string(a.get(args::MASK_WORD_STR).value()));
+masked_grid my_grid(mask::from_string(my_args.get(args::MASK_WORD_STR).value()));
 
 // 3. Link the cells.
 randomizer rng;
@@ -104,15 +81,15 @@ if (!lab::binary_tree(my_grid.operations(), rng))
   throw std::runtime_error("Mask contains no open cells");
 }
 
-// 4. Stringify and return the text
-const auto text = string_utils::stringify_grid(my_grid);
+// 4. Stringify and print the text
+std::println(string_utils::stringify_grid(my_grid));
 ```
 
-### Masked maze example
+### Masked maze details
 
-Masked mazes allow you to create mazes with specific shapes or patterns by using a text file where `X` represents blocked cells and any other character (typically `.` or space) represents available cells:
+Masked mazes allow you to customize mazes with specific shapes or patterns by using a binary strings with `X` and `.` where `X` represents blocked cells and any dot character represents  an available cell to be linked. The maze generation algorithms will only operate on the available cells, while the blocked cells remain unchanged.
 
-**Example mask file:**
+**mask1.txt**
 ```text
 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 X............................XXX
@@ -131,14 +108,14 @@ X..............X.............XXX
 XXXXXXXXXXXXXXXX.............XXX
 ```
 
-**Generate a masked maze:**
+**Generates a masked maze:**
 ```sh
 mazebuildercli -m mask1.txt -o output.jpg --seed=1
 ```
 
 ![mask output](scripts/mask_output.jpg)
 
-**With distances:**
+**With distances (cell counter includes blocked cells):**
 ```sh
 mazebuildercli -m mask1.txt -d[40:] -o output2.jpg --seed=1
 ```
@@ -217,14 +194,13 @@ This same runtime facade is used by the CLI and example applications.
 | `MAZE_BUILDER_TESTS` | `OFF` | Build tests with Catch2 |
 | `MAZE_BUILDER_DOCS` | `OFF` | Build Doxygen documentation |
 | `MAZE_BUILDER_MEMCHECK` | `OFF` | Enable Valgrind / Memcheck support |
-| `MAZE_BUILDER_C_INTERFACE` | `OFF` | Enable generation of C function API |
 
 ### Build commands
 
 Using presets with [Ninja](https://ninja-build.org/):
 
 ```sh
-cmake ---preset ninja-examples
+cmake --preset ninja-examples
 ```
 
 Build:

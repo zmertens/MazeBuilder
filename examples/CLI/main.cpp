@@ -41,7 +41,7 @@ namespace
             append_outputs_and_set();
         }
 
-        static std::string version() noexcept
+        [[nodiscard]] std::string version() const noexcept
         {
             return "v" + std::string{mazes::buildinfo::VERSION} + " - " + std::string{mazes::buildinfo::COMMIT_SHA};
         }
@@ -105,7 +105,7 @@ namespace
                 "\t-v, --version      display program version\n";
         }
 
-        static std::string run(const std::string& arguments) noexcept
+        [[nodiscard]] std::string run(const std::string& arguments) const noexcept
         {
             if (const auto maze = mazes::runtime_app::instance())
             {
@@ -180,7 +180,7 @@ int main(const int argc, char* argv[])
     }
     else if (check_for_matches(std::cref(args_vec), VERSION_FLAG, VERSION_OPTION))
     {
-        logger->log(command_line_parser::version());
+        logger->log(parser->version());
     }
     else
     {
