@@ -12,7 +12,7 @@ This repository contains:
 Printing out the help and version messages.
 
 ```shell
-mazebuildercli v8.12.481 - 'ac5b7e7'
+mazebuildercli v8.12.597 - 'b4fd0fc'
 
 Converts mazes to terminal output and into simple data formats
 
@@ -117,7 +117,7 @@ mazebuildercli -m mask1.txt -o output.jpg --seed=1
 
 **With distances (masked grids index linkable cells, skipping blocked cells):**
 ```sh
-mazebuildercli -m mask1.txt -d[40:] -o output2.jpg --seed=1
+mazebuildercli -m mask1.txt -d -o output2.jpg --seed=1
 ```
 
 ![mask output distances](scripts/mask_output_distances.jpg)
