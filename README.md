@@ -1,6 +1,6 @@
 # Maze Builder
 
-Maze Builder is a C++ maze generation library for making projects with game engines, text processors, and art.
+Maze Builder is a maze generation library for representing mazes as 2d objects with game engines, text processors, and art.
 
 This repository contains:
 
@@ -164,7 +164,7 @@ The simplest integration point is `mazes::runtime_app`, which accepts a string a
 
 std::string_view maze(std::string_view arguments) noexcept
 {
-    if (auto app = mazes::runtime_app::instance())
+    if (const auto app = mazes::runtime_app::instance())
     {
         return app->apply(arguments);
     }
