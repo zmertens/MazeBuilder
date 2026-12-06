@@ -10,7 +10,7 @@
 
 using namespace mazes;
 
-masked_maze_and_create_state::masked_maze_and_create_state(const runtime_app::context &ctx, runtime_stack *rs)
+masked_maze_and_create_state::masked_maze_and_create_state(const runtime_app::context& ctx, runtime_stack* rs)
     : link_maze_and_create_state(ctx, rs)
 {
 }
@@ -20,7 +20,7 @@ algo masked_maze_and_create_state::get_algo_id() const noexcept
     return algo::BINARY_TREE;
 }
 
-std::any masked_maze_and_create_state::create(const args &a, randomizer &rng) noexcept
+std::any masked_maze_and_create_state::create(const args& a, randomizer& rng) noexcept
 {
     const auto config = state_utils::build_configurator(a, get_algo_id());
     const auto mask_source = config.mask_source();
@@ -44,8 +44,8 @@ std::any masked_maze_and_create_state::create(const args &a, randomizer &rng) no
         };
 
         const auto algorithm = config.algo_id();
-        auto result = run_link_algorithm([&](grid_operations &ops)
-                                         {
+        auto result = run_link_algorithm([&](grid_operations& ops)
+        {
             switch (algorithm)
             {
             case algo::BINARY_TREE:
@@ -58,11 +58,12 @@ std::any masked_maze_and_create_state::create(const args &a, randomizer &rng) no
                 return lab::prims(ops, rng, open);
             default:
                 return false;
-            } });
+            }
+        });
 
         return result.empty() ? std::string{"Error: Could not create masked maze"} : result;
     }
-    catch (const std::exception &)
+    catch (const std::exception&)
     {
         return std::string{"Error: Could not load mask (file not found relative to the working directory, or empty)"};
     }

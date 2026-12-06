@@ -22,7 +22,7 @@
 
 using namespace mazes;
 
-write_to_output_state::write_to_output_state(const runtime_app::context &ctx, runtime_stack *stack)
+write_to_output_state::write_to_output_state(const runtime_app::context& ctx, runtime_stack* stack)
     : state(ctx, stack),
       args_mapper{ctx.get_args_manager()},
       grid_mapper{ctx.get_grid_manager()},
@@ -34,7 +34,7 @@ write_to_output_state::write_to_output_state(const runtime_app::context &ctx, ru
 
 write_to_output_state::~write_to_output_state() = default;
 
-configurator write_to_output_state::make_config(const args &a) noexcept
+configurator write_to_output_state::make_config(const args& a) noexcept
 {
     auto cfg = state_utils::build_configurator(a);
     current_grid_id = cfg.distances() ? grid_identifier::DISTANCE : grid_identifier::BASIC;
@@ -56,13 +56,13 @@ void write_to_output_state::draw() const noexcept
     // Implementation of the draw function
 }
 
-bool write_to_output_state::update(randomizer &rng, [[maybe_unused]] double delta_time) noexcept
+bool write_to_output_state::update(randomizer& rng, [[maybe_unused]] double delta_time) noexcept
 {
-    const auto &parsed_args{args_mapper->get(args_identifier::PARSED)};
+    const auto& parsed_args{args_mapper->get(args_identifier::PARSED)};
     const auto parsed_args_front = parsed_args.front();
 
     // Concrete states mix in create_contract alongside this base
-    auto *creator = dynamic_cast<create_contract *>(this);
+    auto* creator = dynamic_cast<create_contract*>(this);
     if (!creator)
     {
         request_stack_pop();
@@ -75,11 +75,11 @@ bool write_to_output_state::update(randomizer &rng, [[maybe_unused]] double delt
     auto stdout_format = output_format::TOTAL;
     if (const auto it = parsed_args_front.find(mazes::args::OUTPUT_ID_WORD_STR); it != parsed_args_front.cend())
     {
-        // Bare keywords (stdout, obj, b64) print to stdout instead of writing a file.
+        // Bare keywords (stdout, text, obj) print to stdout instead of writing a file.
         stdout_format = stdout_format_from_sv(it->second);
         output_target = stdout_format != output_format::TOTAL ? "" : it->second;
     }
-    if (stdout_format == output_format::B64)
+    if (parsed_args_front.contains(args::BASE64_WORD_STR))
     {
         out = bytes::encode(out);
     }

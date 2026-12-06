@@ -84,7 +84,7 @@ namespace mazes
         std::shared_ptr<cell> get_neighbor(std::shared_ptr<cell> const& c, Direction dir) const noexcept override;
 
         std::size_t collect_neighbors(std::shared_ptr<cell> const& c,
-                                  std::span<std::shared_ptr<cell>, MAX_NEIGHBORS> out) const noexcept override;
+                                      std::span<std::shared_ptr<cell>, MAX_NEIGHBORS> out) const noexcept override;
 
         std::span<const std::shared_ptr<cell>> cells() const noexcept override;
 
@@ -94,7 +94,7 @@ namespace mazes
         /// @param neighbor A shared pointer to the neighboring cell to be set.
         /// @return None
         void set_neighbor(const std::shared_ptr<cell>& c, Direction dir,
-            std::shared_ptr<cell> const& neighbor) noexcept override;
+                          std::shared_ptr<cell> const& neighbor) noexcept override;
 
         // Convenience methods for accessing neighbors
         std::shared_ptr<cell> get_north(const std::shared_ptr<cell>& c) const noexcept override;

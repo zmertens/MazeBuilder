@@ -20,7 +20,7 @@ namespace
 {
     namespace fs = std::filesystem;
 
-    void strip_wrapping_pair(std::string &text, const char open, const char close)
+    void strip_wrapping_pair(std::string& text, const char open, const char close)
     {
         if (text.size() >= 2 && text.front() == open && text.back() == close)
         {
@@ -43,8 +43,8 @@ namespace
             return resolved;
         }
 
-        static constexpr const char *fallback_dirs[] = {"tests", "scripts"};
-        for (const char *dir : fallback_dirs)
+        static constexpr const char* fallback_dirs[] = {"tests", "scripts"};
+        for (const char* dir : fallback_dirs)
         {
             fs::path candidate = fs::path(dir) / std::string(filename);
             if (fs::exists(candidate, ec))
@@ -56,7 +56,7 @@ namespace
         return std::nullopt;
     }
 
-    std::vector<std::string> read_mask_lines(std::istream &input)
+    std::vector<std::string> read_mask_lines(std::istream& input)
     {
         std::vector<std::string> lines;
         std::string line;
@@ -75,7 +75,7 @@ namespace
         return lines;
     }
 
-    mazes::mask build_mask_from_lines(const std::vector<std::string> &lines, const std::string &source_name)
+    mazes::mask build_mask_from_lines(const std::vector<std::string>& lines, const std::string& source_name)
     {
         if (lines.empty())
         {
@@ -85,7 +85,7 @@ namespace
         const auto rows = static_cast<unsigned int>(lines.size());
 
         std::size_t max_cols = 0;
-        for (const auto &l : lines)
+        for (const auto& l : lines)
         {
             if (l.size() > max_cols)
             {
@@ -144,13 +144,17 @@ namespace
     }
 
     // Test if the border of the bits contains true values
-    constexpr bool test_border_exists(const std::vector<std::vector<bool>> &bits) noexcept
+    constexpr bool test_border_exists(const std::vector<std::vector<bool>>& bits) noexcept
     {
         // test the first row and last row are all true values
         auto first_row_all_true = !bits.empty() && std::ranges::all_of(bits.front(), [](bool b)
-                                                                       { return b; });
+        {
+            return b;
+        });
         auto last_row_all_true = !bits.empty() && std::ranges::all_of(bits.back(), [](bool b)
-                                                                      { return b; });
+        {
+            return b;
+        });
 
         if (!first_row_all_true || !last_row_all_true)
         {
@@ -158,18 +162,23 @@ namespace
         }
 
         // test the first and last columns
-        const auto first_col_all_true = std::ranges::all_of(bits, [](const std::vector<bool> &row)
-                                                            { return !row.empty() && row.front(); });
-        const auto last_col_all_true = std::ranges::all_of(bits, [](const std::vector<bool> &row)
-                                                           { return !row.empty() && row.back(); });
+        const auto first_col_all_true = std::ranges::all_of(bits, [](const std::vector<bool>& row)
+        {
+            return !row.empty() && row.front();
+        });
+        const auto last_col_all_true = std::ranges::all_of(bits, [](const std::vector<bool>& row)
+        {
+            return !row.empty() && row.back();
+        });
 
-        std::bitset<1> check_false_bits{"1"};
-        std::ranges::for_each(bits, [&check_false_bits](const std::vector<bool> &row)
-                              {
-                                  if (std::ranges::any_of(row, [](bool b) { return !b; }))
-                                  {
-                                      check_false_bits.set(0);
-                                  } });
+        std::bitset < 1 > check_false_bits{"1"};
+        std::ranges::for_each(bits, [&check_false_bits](const std::vector<bool>& row)
+        {
+            if (std::ranges::any_of(row, [](bool b) { return !b; }))
+            {
+                check_false_bits.set(0);
+            }
+        });
 
         return check_false_bits.test(0) && first_col_all_true && last_col_all_true;
     }
@@ -180,7 +189,6 @@ using namespace mazes;
 mask::mask(const unsigned int rows, const unsigned int columns)
     : m_bits(rows, std::vector<bool>(columns, true))
 {
-
 #if defined(MAZE_DEBUG)
 
     if (!test_border_exists(std::cref(m_bits)))
@@ -233,19 +241,20 @@ unsigned int mask::columns() const noexcept
     return m_bits.empty() ? 0 : static_cast<std::uint8_t>(m_bits.at(0).size());
 }
 
-std::pair<unsigned int, unsigned int> mask::random_location(randomizer &rng) const noexcept
+std::pair<unsigned int, unsigned int> mask::random_location(randomizer& rng) const noexcept
 {
     while (true)
     {
         const auto row = static_cast<unsigned int>(rng.get_int(0, static_cast<int>(rows()) - 1));
-        if (const auto col = static_cast<unsigned int>(rng.get_int(0, static_cast<int>(columns()) - 1)); m_bits[row][col])
+        if (const auto col = static_cast<unsigned int>(rng.get_int(0, static_cast<int>(columns()) - 1)); m_bits[row][
+            col])
         {
             return {row, col};
         }
     }
 }
 
-mask mask::from_txt(const std::string &filename)
+mask mask::from_txt(const std::string& filename)
 {
     const auto resolved = resolve_mask_file_path(filename);
     if (!resolved.has_value())

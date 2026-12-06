@@ -6,7 +6,7 @@ if(MAZE_BUILDER_EXAMPLES)
     set(BOX2D_REPO_URL https://github.com/erincatto/box2d.git)
     set(BOX2D_VERSION v3.1.1)
     set(SFML_REPO_URL https://github.com/zmertens/SFML.git)
-    set(SFML_VERSION almostv3)
+    set(SFML_VERSION apr310)
 
     message(INFO ": Fetching SFML from ${SFML_REPO_URL}")
 
@@ -49,6 +49,7 @@ if(MAZE_BUILDER_EXAMPLES)
         FetchGitRepo(SFML ${SFML_REPO_URL} ${SFML_VERSION})
 
         add_subdirectory(Amazing)
+        add_subdirectory(C_INTERFACE)
     endif(EMSCRIPTEN)
 
     add_subdirectory(CLI)

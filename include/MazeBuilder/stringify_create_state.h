@@ -19,9 +19,9 @@ namespace mazes
     class stringify_create_state final : public create_contract, public write_to_output_state
     {
     public:
-        explicit stringify_create_state(const runtime_app::context &ctx, runtime_stack *rs);
+        explicit stringify_create_state(const runtime_app::context& ctx, runtime_stack* rs);
 
-        std::any create(const args &a, randomizer &rng) noexcept override;
+        std::any create(const args& a, randomizer& rng) noexcept override;
 
     private:
         /// @brief Owns the rendered text that create() returns a view of
@@ -29,7 +29,8 @@ namespace mazes
 
     protected:
         /// @brief Write ASCII maze string to output target or stdout
-        [[nodiscard]] bool write_output(const std::string& output_target, const std::string& output_content) noexcept override;
+        [[nodiscard]] bool
+        write_output(const std::string& output_target, const std::string& output_content) noexcept override;
     };
 } // namespace mazes
 

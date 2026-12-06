@@ -82,30 +82,30 @@ The CLI and runtime can emit:
 
 Output routing is based on `--output`; file extensions select the renderer automatically.
 
-### Text example
+### Function-call example
 
-```text
-+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+
-|                 |                       |                 |
-+-----+-----+     +     +-----+-----+     +     +     +     +
-|                 |                 |     |     |     |     |
-+     +-----+-----+     +-----+-----+     +     +     +-----+
-|     |           |     |           |           |           |
-+     +     +     +     +     +     +-----+     +-----+     +
-|     |     |           |     |           |           |     |
-+     +     +-----+-----+     +-----+     +-----+-----+     +
-|           |           |     |           |                 |
-+     +-----+     +     +-----+     +-----+     +-----+-----+
-|     |           |           |     |                       |
-+     +-----+-----+-----+     +     +-----+-----+-----+     +
-|                       |     |     |                       |
-+-----+-----+-----+     +     +     +     +-----+-----+     +
-|                 |     |     |     |           |           |
-+-----+-----+     +     +     +     +     +     +     +-----+
-|                 |     |     |     |     |     |     |     |
-+     +-----+-----+     +     +     +-----+     +     +     +
-|                             |                 |           |
-+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+
+```cpp
+using namespace mazes;
+
+// 1. Set the arguments.
+const std::string src = "X....\n.XXX.\n.X...\n.XXX.\n....X";
+const args::arg_map options{{args::MASK_WORD_STR, src}};
+args a;
+a.set({options});
+
+// 2. Construct the grid.
+masked_grid my_grid(mask::from_string(a.get(args::MASK_WORD_STR).value()));
+
+// 3. Link the cells.
+randomizer rng;
+rng.seed(42);
+if (!lab::binary_tree(my_grid.operations(), rng))
+{
+  throw std::runtime_error("Mask contains no open cells");
+}
+
+// 4. Stringify and return the text
+const auto text = string_utils::stringify_grid(my_grid);
 ```
 
 ### Masked maze example
@@ -217,7 +217,7 @@ This same runtime facade is used by the CLI and example applications.
 | `MAZE_BUILDER_TESTS` | `OFF` | Build tests with Catch2 |
 | `MAZE_BUILDER_DOCS` | `OFF` | Build Doxygen documentation |
 | `MAZE_BUILDER_MEMCHECK` | `OFF` | Enable Valgrind / Memcheck support |
-| `MAZE_BUILDER_LUA_BINDING` | `OFF` | Enable generation of Lua bindings |
+| `MAZE_BUILDER_C_INTERFACE` | `OFF` | Enable generation of C function API |
 
 ### Build commands
 

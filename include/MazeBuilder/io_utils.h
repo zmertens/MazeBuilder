@@ -54,7 +54,8 @@ namespace mazes
         /// @param width The width of the image in pixels.
         /// @param height The height of the image in pixels.
         /// @return True if the PNG file was successfully written, false otherwise.
-        static bool write_png(const std::filesystem::path& file_path, const std::vector<std::uint8_t>& pixels, int width, int height) noexcept;
+        static bool write_png(const std::filesystem::path& file_path, const std::vector<std::uint8_t>& pixels,
+                              int width, int height) noexcept;
 
         /// @brief Writes image data to a JPEG file.
         /// @param file_path The file system path where the JPEG file will be written.
@@ -63,7 +64,8 @@ namespace mazes
         /// @param height The height of the image in pixels.
         /// @param quality The JPEG compression quality (0-100, default is 95). Higher values produce better quality but larger files.
         /// @return True if the JPEG file was successfully written, false otherwise.
-        static bool write_jpg(const std::filesystem::path& file_path, const std::vector<std::uint8_t>& pixels, int width, int height, int quality = 95) noexcept;
+        static bool write_jpg(const std::filesystem::path& file_path, const std::vector<std::uint8_t>& pixels,
+                              int width, int height, int quality = 95) noexcept;
 
         /// @brief Writes a BMP image file from pixel data.
         /// @param file_path The path where the BMP file will be written.
@@ -71,7 +73,8 @@ namespace mazes
         /// @param width The width of the image in pixels.
         /// @param height The height of the image in pixels.
         /// @return Returns true if the BMP file was successfully written, false otherwise.
-        static bool write_bmp(const std::filesystem::path& file_path, const std::vector<std::uint8_t>& pixels, int width, int height) noexcept;
+        static bool write_bmp(const std::filesystem::path& file_path, const std::vector<std::uint8_t>& pixels,
+                              int width, int height) noexcept;
     }; // io_utils
 }
 

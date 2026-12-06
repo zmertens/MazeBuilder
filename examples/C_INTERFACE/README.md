@@ -1,6 +1,6 @@
 # C-style interface DLL export
 
-Build with `-DMAZE_BUILDER_C_EXPORT=ON` .
+Build with `-DMAZE_BUILDER_EXAMPLES=ON` .
 
 Targets:
 - `mazebuilder_dll_test`: wraps user arguments and sends to the `maze` function

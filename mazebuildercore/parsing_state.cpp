@@ -46,7 +46,7 @@ namespace
         return {std::regex{fmt::format("^({}|{}|{})$", flag, option, word)}, word};
     }
 
-    const std::vector<key_pattern> &key_patterns()
+    const std::vector<key_pattern>& key_patterns()
     {
         static const std::vector<key_pattern> patterns{
             make_pattern(args::ALGO_ID_FLAG_STR, args::ALGO_ID_OPTION_STR, args::ALGO_ID_WORD_STR),
@@ -54,6 +54,7 @@ namespace
             make_pattern(args::COLUMN_FLAG_STR, args::COLUMN_OPTION_STR, args::COLUMN_WORD_STR),
             make_pattern(args::LEVEL_FLAG_STR, args::LEVEL_OPTION_STR, args::LEVEL_WORD_STR),
             make_pattern(args::OUTPUT_ID_FLAG_STR, args::OUTPUT_ID_OPTION_STR, args::OUTPUT_ID_WORD_STR),
+            make_pattern(args::BASE64_FLAG_STR, args::BASE64_OPTION_STR, args::BASE64_WORD_STR),
             make_pattern(args::SEED_FLAG_STR, args::SEED_OPTION_STR, args::SEED_WORD_STR),
             make_pattern(args::DISTANCES_FLAG_STR, args::DISTANCES_OPTION_STR, args::DISTANCES_WORD_STR),
             make_pattern(args::MASK_FLAG_STR, args::MASK_OPTION_STR, args::MASK_WORD_STR),
@@ -70,7 +71,7 @@ namespace
     bool is_numeric_key(std::string_view key) noexcept
     {
         return key == args::ROW_WORD_STR || key == args::COLUMN_WORD_STR || key == args::LEVEL_WORD_STR ||
-               key == args::SEED_WORD_STR;
+            key == args::SEED_WORD_STR;
     }
 
     bool is_valid(std::string_view key, std::string_view value) noexcept
@@ -80,7 +81,9 @@ namespace
             return false;
         }
         return !is_numeric_key(key) || std::ranges::all_of(value, [](unsigned char c)
-                                                           { return std::isdigit(c) != 0; });
+        {
+            return std::isdigit(c) != 0;
+        });
     }
 
     // The quote character that opens a value: at the token start or right after '=' ("--json=`{...}`")
@@ -100,18 +103,20 @@ namespace
     }
 
     // Splits on spaces, then re-joins tokens that fall inside an unbalanced "..." or `...` span.
-    std::vector<std::string> split_args(const std::string &text)
+    std::vector<std::string> split_args(const std::string& text)
     {
         std::string normalized{text};
         std::ranges::replace_if(normalized, [](unsigned char c)
-                                { return c == '\t' || c == '\r' || c == '\n'; }, ' ');
+        {
+            return c == '\t' || c == '\r' || c == '\n';
+        }, ' ');
 
         std::vector<std::string> raw_tokens;
         string_utils::strsplit(normalized, raw_tokens, ' ');
 
         std::vector<std::string> tokens;
         char open{'\0'};
-        for (auto &token : raw_tokens)
+        for (auto& token : raw_tokens)
         {
             if (open != '\0')
             {
@@ -136,7 +141,7 @@ namespace
     }
 
     // Non-throwing: long inline JSON probed as a path would otherwise raise ENAMETOOLONG
-    bool path_exists(const std::filesystem::path &p) noexcept
+    bool path_exists(const std::filesystem::path& p) noexcept
     {
         std::error_code ec;
         return std::filesystem::exists(p, ec);
@@ -158,9 +163,10 @@ namespace
             cwd.parent_path(),
             cwd.parent_path() / "tests",
             cwd.parent_path().parent_path(),
-            cwd.parent_path().parent_path() / "tests"};
+            cwd.parent_path().parent_path() / "tests"
+        };
 
-        for (const auto &root : search_roots)
+        for (const auto& root : search_roots)
         {
             if (const auto candidate_path = root / raw_path; path_exists(candidate_path))
             {
@@ -171,7 +177,7 @@ namespace
     }
 
     // The input is a file path or a backtick-wrapped JSON string, holding one object or an array of them
-    std::vector<args::arg_map> load_json_objects(const std::string &json_input)
+    std::vector<args::arg_map> load_json_objects(const std::string& json_input)
     {
         const std::string text{string_utils::strip_backticks(std::string{string_utils::strip_whitespace(json_input)})};
         const auto path = resolve_json_file_path(text);
@@ -206,16 +212,16 @@ namespace
     }
 
     // Each JSON object becomes its own map; empty on invalid JSON or values
-    std::vector<args::arg_map> expand_json(const std::string &json_input)
+    std::vector<args::arg_map> expand_json(const std::string& json_input)
     {
         std::vector<args::arg_map> maps;
-        for (auto &object : load_json_objects(json_input))
+        for (auto& object : load_json_objects(json_input))
         {
             if (object.empty())
             {
                 continue;
             }
-            for (const auto &[key, value] : object)
+            for (const auto& [key, value] : object)
             {
                 if (!is_valid(key, value))
                 {
@@ -232,16 +238,18 @@ namespace
     }
 
     // Fills one arg_map from the canonical string, or one per JSON object; empty on any invalid token.
-    std::vector<args::arg_map> parse_canonical(const std::string &canonical)
+    std::vector<args::arg_map> parse_canonical(const std::string& canonical)
     {
         const auto tokens = split_args(canonical);
 
         args::arg_map map;
         for (std::size_t i = 0; i < tokens.size(); ++i)
         {
-            const auto &patterns = key_patterns();
-            const auto it = std::ranges::find_if(patterns, [&](const auto &p)
-                                                 { return std::regex_match(tokens[i], p.pattern); });
+            const auto& patterns = key_patterns();
+            const auto it = std::ranges::find_if(patterns, [&](const auto& p)
+            {
+                return std::regex_match(tokens[i], p.pattern);
+            });
             if (it == patterns.cend())
             {
                 return {};
@@ -262,9 +270,9 @@ namespace
                 }
                 map[key] = std::move(value);
             }
-            else if (key == args::DISTANCES_WORD_STR)
+            else if (key == args::DISTANCES_WORD_STR || key == args::BASE64_WORD_STR)
             {
-                // A bare distances flag means "true"
+                // These bare flags mean "true".
                 map[key] = args::TRUE_VALUE;
             }
             else
@@ -279,19 +287,31 @@ namespace
         }
         if (const auto json_it = map.find(args::JSON_WORD_STR); json_it != map.cend())
         {
-            return expand_json(json_it->second);
+            auto maps = expand_json(json_it->second);
+            for (auto& json_map : maps)
+            {
+                for (const auto& [key, value] : map)
+                {
+                    if (key != args::JSON_FLAG_STR && key != args::JSON_OPTION_STR &&
+                        key != args::JSON_WORD_STR)
+                    {
+                        json_map.insert_or_assign(key, value);
+                    }
+                }
+            }
+            return maps;
         }
         return {std::move(map)};
     }
 } // namespace
 
-parsing_state::parsing_state(const runtime_app::context &ctx, runtime_stack *rs)
+parsing_state::parsing_state(const runtime_app::context& ctx, runtime_stack* rs)
     : state(ctx, rs), args_mapper{ctx.get_args_manager()}
 {
     state_utils::validate_mappers(args_mapper);
 }
 
-std::any parsing_state::create(const args &a, [[maybe_unused]] randomizer &rng) noexcept
+std::any parsing_state::create(const args& a, [[maybe_unused]] randomizer& rng) noexcept
 {
     try
     {
@@ -302,7 +322,7 @@ std::any parsing_state::create(const args &a, [[maybe_unused]] randomizer &rng) 
         }
 
         std::string canonical;
-        for (const auto &token : split_args(*raw))
+        for (const auto& token : split_args(*raw))
         {
             // "--opt=value" becomes "--opt value"
             if (const auto eq = token.find('='); is_option(token) && eq != std::string::npos)
@@ -333,9 +353,9 @@ void parsing_state::draw() const noexcept
     // No visual output for now
 }
 
-bool parsing_state::update(randomizer &rng, [[maybe_unused]] double delta_time) noexcept
+bool parsing_state::update(randomizer& rng, [[maybe_unused]] double delta_time) noexcept
 {
-    args *parsed_args{nullptr};
+    args* parsed_args{nullptr};
     try
     {
         parsed_args = &args_mapper->get(args_identifier::PARSED);
@@ -343,7 +363,7 @@ bool parsing_state::update(randomizer &rng, [[maybe_unused]] double delta_time) 
         // Already parsed: skip straight to dispatch
         if (parsed_args->count() == 0)
         {
-            auto &raw_args = args_mapper->get(args_identifier::RAW);
+            auto& raw_args = args_mapper->get(args_identifier::RAW);
             const auto canonical = create_as<std::string>(raw_args, rng);
             auto maps = canonical ? parse_canonical(*canonical) : std::vector<args::arg_map>{};
 

@@ -4,8 +4,6 @@
 #include <MazeBuilder/algos.h>
 #include <MazeBuilder/link_maze_and_create_state.h>
 
-#include <string_view>
-
 /// @namespace mazes
 /// @file bt_maze_create_state.h
 namespace mazes
@@ -13,6 +11,7 @@ namespace mazes
     class configurator;
     class randomizer;
     class runtime_stack;
+
     /// @brief State for creating a maze using the binary tree algorithm
     class bt_maze_create_state final : public link_maze_and_create_state
     {
@@ -20,17 +19,15 @@ namespace mazes
         /// @brief Construct a new binary tree maze creation state
         /// @param ctx The runtime context
         /// @param stack The runtime stack to allow pushing/popping states
-        explicit bt_maze_create_state(const runtime_app::context &ctx, runtime_stack *stack);
+        explicit bt_maze_create_state(const runtime_app::context& ctx, runtime_stack* stack);
 
         /// @brief Create a binary tree maze with the given parameters
-        /// @param rows The number of rows in the maze
-        /// @param cols The number of columns in the maze
-        /// @param levels The number of levels in the maze
+        /// @param a program arguments
         /// @param rng The randomizer for the algorithm
         /// @return A string view with the result message
-        std::any create(const args &a, randomizer &rng) noexcept override;
+        std::any create(const args& a, randomizer& rng) noexcept override;
 
-    private:
+    protected:
         /// @brief Get the algorithm ID for the binary tree algorithm
         [[nodiscard]] algo get_algo_id() const noexcept override;
     };

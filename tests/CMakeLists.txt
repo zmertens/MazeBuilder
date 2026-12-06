@@ -1,18 +1,18 @@
 
 find_package(Catch2 3 QUIET)
-if(CATCH2_FOUND)
+if (CATCH2_FOUND)
 
     message(INFO ": Using Catch2 via find_package")
-endif()
+endif ()
 
-if(NOT CATCH2_FOUND)
+if (NOT CATCH2_FOUND)
 
     set(CATCH2_GIT_URL https://github.com/catchorg/Catch2.git)
     message(INFO ": Getting Catch2 from ${CATCH2_GIT_URL}")
     include(FetchGitRepo)
     FetchGitRepo(Catch2 ${CATCH2_GIT_URL} v3.8.0)
     list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
-endif()
+endif ()
 
 find_package(Threads REQUIRED)
 
@@ -39,25 +39,25 @@ target_include_directories(${MAZE_BUILDER_TESTS_EXE} PRIVATE $<INSTALL_INTERFACE
 target_include_directories(${MAZE_BUILDER_TESTS_EXE} PRIVATE $<INSTALL_INTERFACE:deps> $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/deps>)
 
 add_custom_command(TARGET ${MAZE_BUILDER_TESTS_EXE} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${CMAKE_CURRENT_SOURCE_DIR}/array.json"
         "$<TARGET_FILE_DIR:${MAZE_BUILDER_TESTS_EXE}>/array.json"
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${CMAKE_CURRENT_SOURCE_DIR}/maze.json"
         "$<TARGET_FILE_DIR:${MAZE_BUILDER_TESTS_EXE}>/maze.json"
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${CMAKE_CURRENT_SOURCE_DIR}/mask.txt"
         "$<TARGET_FILE_DIR:${MAZE_BUILDER_TESTS_EXE}>/mask.txt"
 )
 
-if(MAZE_BUILDER_MEMCHECK)
+if (MAZE_BUILDER_MEMCHECK)
 
-	message(INFO ": Applying memcheck to target ${MAZE_BUILDER_TESTS_EXE}")
-	include(Valgrind)
-	AddValgrind(${MAZE_BUILDER_TESTS_EXE})
-	include(Memcheck)
-	AddMemcheck(${MAZE_BUILDER_TESTS_EXE})
+    message(INFO ": Applying memcheck to target ${MAZE_BUILDER_TESTS_EXE}")
+    include(Valgrind)
+    AddValgrind(${MAZE_BUILDER_TESTS_EXE})
+    include(Memcheck)
+    AddMemcheck(${MAZE_BUILDER_TESTS_EXE})
 
     target_link_options(${MAZE_BUILDER_TESTS_EXE} PRIVATE "$<$<CONFIG:Debug>:-g>")
-endif()
+endif ()
 

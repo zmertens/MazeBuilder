@@ -22,8 +22,9 @@
 
 using namespace mazes;
 
-loading_state::loading_state(const runtime_app::context &ctx, runtime_stack *rs)
-    : state(ctx, rs), grid_mapper{ctx.get_grid_manager()}, processed_text_mapper{ctx.get_text_manager()}, args_mapper{ctx.get_args_manager()}
+loading_state::loading_state(const runtime_app::context& ctx, runtime_stack* rs)
+    : state(ctx, rs), grid_mapper{ctx.get_grid_manager()}, processed_text_mapper{ctx.get_text_manager()},
+      args_mapper{ctx.get_args_manager()}
 {
     state_utils::validate_mappers(args_mapper, grid_mapper, processed_text_mapper);
 }
@@ -33,7 +34,7 @@ void loading_state::draw() const noexcept
     // No visual output for now
 }
 
-bool loading_state::update([[maybe_unused]] randomizer &rng, [[maybe_unused]] double delta_time) noexcept
+bool loading_state::update([[maybe_unused]] randomizer& rng, [[maybe_unused]] double delta_time) noexcept
 {
     if (!has_finished)
     {

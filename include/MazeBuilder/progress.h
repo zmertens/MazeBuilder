@@ -11,7 +11,6 @@
 /// @namespace mazes
 namespace mazes
 {
-
     /// @class progress
     /// @brief Simple clock for elapsed events
     /// @details This class is used to track the elapsed time between two events
@@ -37,7 +36,7 @@ namespace mazes
         /// @param ...args The arguments to pass to the callable object
         /// @return The duration of the callable object
         template <typename F, typename... Args, typename Duration = Time>
-        static Duration duration(F &&f, Args &&...args)
+        static Duration duration(F&& f, Args&&... args)
         {
             progress p;
             p.start();
@@ -83,12 +82,11 @@ namespace mazes
             return static_cast<T>(std::chrono::duration_cast<Time>(end_time - start_time).count());
         }
 
-        static double to_double_from_duration(const std::chrono::duration<double> &duration) noexcept
+        static double to_double_from_duration(const std::chrono::duration<double>& duration) noexcept
         {
             return duration.count();
         }
     }; // progress
-
 } // namespace mazes
 
 #endif // PROGRESS_H

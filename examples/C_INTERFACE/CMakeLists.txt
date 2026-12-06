@@ -1,4 +1,4 @@
-message(STATUS "Building DLL library")
+message(STATUS "Building dynamic shared library")
 
 # Loadable module: require "maze"
 add_library(maze_dll MODULE maze_dll.cpp)

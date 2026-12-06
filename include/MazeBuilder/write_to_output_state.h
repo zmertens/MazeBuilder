@@ -21,14 +21,14 @@ namespace mazes
     /// This state encapsulates the common setup, creation, and output-writing logic
     /// for states that generate maze output in various formats.
     /// The output argument is either a file path (the extension selects the format) or a bare
-    /// keyword that prints to stdout: "stdout" (plain string), "obj" (Wavefront OBJ), "b64" (base64-encoded string)
+    /// keyword that prints to stdout: "stdout" or "text" (plain string), or "obj" (Wavefront OBJ)
     class write_to_output_state : public state
     {
     public:
         /// @brief Construct a new write to output state
         /// @param ctx The runtime context
         /// @param stack The runtime stack to allow pushing/popping states
-        explicit write_to_output_state(const runtime_app::context &ctx, runtime_stack *stack);
+        explicit write_to_output_state(const runtime_app::context& ctx, runtime_stack* stack);
 
         ~write_to_output_state() override;
 
@@ -37,25 +37,26 @@ namespace mazes
         /// @param rng The randomizer for the algorithm
         /// @param delta_time Time elapsed since the last update
         /// @return False to indicate the state has completed (pops itself from the stack)
-        bool update(randomizer &rng, double delta_time) noexcept override final;
+        bool update(randomizer& rng, double delta_time) noexcept override final;
 
         void draw() const noexcept override;
 
     protected:
         /// @brief Builds the configuration for create(), sizing it to the current grid
         /// @details Also selects current_grid_id from the distances argument
-        [[nodiscard]] configurator make_config(const args &a) noexcept;
+        [[nodiscard]] configurator make_config(const args& a) noexcept;
 
         /// @brief Write the output to the target destination
         /// Subclasses should override this to handle format-specific writing
         /// @param output_target The target file path; never called for stdout keywords
         /// @param output_content The content to write
         /// @return True if write was successful, false otherwise
-        [[nodiscard]] virtual bool write_output(const std::string &output_target, const std::string &output_content) noexcept = 0;
+        [[nodiscard]] virtual bool write_output(const std::string& output_target,
+                                                const std::string& output_content) noexcept = 0;
 
-        args_manager *args_mapper;
-        grid_manager *grid_mapper;
-        processed_text_manager *processed_text_mapper;
+        args_manager* args_mapper;
+        grid_manager* grid_mapper;
+        processed_text_manager* processed_text_mapper;
         grid_identifier current_grid_id;
         std::string m_result;
     };

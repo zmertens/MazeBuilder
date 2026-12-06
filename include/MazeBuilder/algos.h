@@ -3,13 +3,9 @@
 
 #include <algorithm>
 #include <array>
-#include <ranges>
 #include <stdexcept>
 #include <string>
 #include <string_view>
-#include <type_traits>
-#include <utility>
-#include <vector>
 
 /// @namespace mazes
 /// @file algos.h
@@ -30,7 +26,8 @@ namespace mazes
         "binary_tree",
         "sidewinder",
         "dfs",
-        "prims"};
+        "prims"
+    };
 
     /// @brief Convert the algo enum to a string_view
     /// @param a

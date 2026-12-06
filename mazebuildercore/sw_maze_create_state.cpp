@@ -6,7 +6,7 @@
 
 using namespace mazes;
 
-sw_maze_create_state::sw_maze_create_state(const runtime_app::context &ctx, runtime_stack *rs)
+sw_maze_create_state::sw_maze_create_state(const runtime_app::context& ctx, runtime_stack* rs)
     : link_maze_and_create_state(ctx, rs)
 {
 }
@@ -16,8 +16,10 @@ algo sw_maze_create_state::get_algo_id() const noexcept
     return algo::SIDEWINDER;
 }
 
-std::any sw_maze_create_state::create([[maybe_unused]] const args &a, randomizer &rng) noexcept
+std::any sw_maze_create_state::create([[maybe_unused]] const args& a, randomizer& rng) noexcept
 {
-    return run_link_algorithm([&rng](grid_operations &ops)
-                              { return lab::sidewinder(ops, rng); });
+    return run_link_algorithm([&rng](grid_operations& ops)
+    {
+        return lab::sidewinder(ops, rng);
+    });
 }

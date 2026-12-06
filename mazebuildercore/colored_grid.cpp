@@ -17,7 +17,10 @@ using namespace mazes;
 /// @param length 1
 /// @param levels 1
 colored_grid::colored_grid(unsigned int width, unsigned int length, unsigned int levels)
-    : m_grid{ std::make_unique<grid>(static_cast<std::uint8_t>(width), static_cast<std::uint8_t>(length), static_cast<std::uint8_t>(levels)) }, m_distances{ std::make_shared<distances>(0) }
+    : m_distances{std::make_shared<distances>(0)}, m_grid{
+          std::make_unique<grid>(static_cast<std::uint8_t>(width), static_cast<std::uint8_t>(length),
+                                 static_cast<std::uint8_t>(levels))
+      }
 {
 }
 
@@ -64,7 +67,7 @@ std::uint32_t colored_grid::background_color_for(const std::shared_ptr<cell>& c)
         0x7DFF00u, // yellow-green
         0xFFF000u, // yellow
         0xFF9800u, // orange
-        0xFF1A00u  // red
+        0xFF1A00u // red
     };
 
     const int distance = (*m_distances)[m_grid->operations().index_of(c)];

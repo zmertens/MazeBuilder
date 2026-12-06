@@ -4,7 +4,7 @@
 #include <cstdlib>
 #include <string>
 
-int main(int argc, char **argv)
+int main(const int argc, char** argv)
 {
     if (argc < 2)
     {
@@ -22,15 +22,16 @@ int main(int argc, char **argv)
         joined += argv[i];
     }
 
-    if (auto *result{maze(joined.c_str())}; !result)
+    if (const auto result{activate_maze(joined.c_str())}; !result)
     {
         std::fprintf(stderr, "maze execution failed\n");
         return EXIT_FAILURE;
     }
-    else
+
+    if (auto* csv{retrieve_maze_as_csv_str()})
     {
-        std::printf("%s\n", result);
-        maze_free(result);
+        std::printf("%s\n", csv);
+        free_str(csv);
     }
 
     return EXIT_SUCCESS;

@@ -12,7 +12,8 @@
 using namespace mazes;
 using namespace std;
 
-namespace {
+namespace
+{
     std::shared_ptr<runtime_app> app = runtime_app::instance();
 
     void create_simple_mask_file(const std::string& filename)
@@ -41,7 +42,11 @@ namespace {
     }
 }
 
-TEST_CASE("Masked maze with binary_tree algorithm", "[masked_maze][binary_tree]")
+TEST_CASE (
+"Masked maze with binary_tree algorithm"
+,
+"[masked_maze][binary_tree]"
+)
 {
     test_output_dir output_dir{ "masked_maze_bt" };
     const std::string mask_file = output_dir.path.string() + "/test_bt_mask.txt";
@@ -59,7 +64,11 @@ TEST_CASE("Masked maze with binary_tree algorithm", "[masked_maze][binary_tree]"
     std::filesystem::remove(mask_file);
 }
 
-TEST_CASE("Masked maze with sidewinder algorithm", "[masked_maze][sidewinder]")
+TEST_CASE (
+"Masked maze with sidewinder algorithm"
+,
+"[masked_maze][sidewinder]"
+)
 {
     test_output_dir output_dir{ "masked_maze_sw" };
     const std::string mask_file = output_dir.path.string() + "/test_sw_mask.txt";
@@ -78,7 +87,11 @@ TEST_CASE("Masked maze with sidewinder algorithm", "[masked_maze][sidewinder]")
     std::filesystem::remove(mask_file);
 }
 
-TEST_CASE("Masked maze with DFS algorithm", "[masked_maze][dfs]")
+TEST_CASE (
+"Masked maze with DFS algorithm"
+,
+"[masked_maze][dfs]"
+)
 {
     test_output_dir output_dir{ "masked_maze_dfs" };
     const std::string mask_file = output_dir.path.string() + "/test_dfs_mask.txt";
@@ -97,7 +110,11 @@ TEST_CASE("Masked maze with DFS algorithm", "[masked_maze][dfs]")
     std::filesystem::remove(mask_file);
 }
 
-TEST_CASE("Masked maze with distances", "[masked_maze][distances]")
+TEST_CASE (
+"Masked maze with distances"
+,
+"[masked_maze][distances]"
+)
 {
     test_output_dir output_dir{ "masked_maze_distances" };
     const std::string mask_file = output_dir.path.string() + "/test_distances_mask.txt";
@@ -115,7 +132,11 @@ TEST_CASE("Masked maze with distances", "[masked_maze][distances]")
     std::filesystem::remove(mask_file);
 }
 
-TEST_CASE("Masked maze with complex pattern", "[masked_maze][complex]")
+TEST_CASE (
+"Masked maze with complex pattern"
+,
+"[masked_maze][complex]"
+)
 {
     test_output_dir output_dir{ "masked_maze_complex" };
     const std::string mask_file = output_dir.path.string() + "/test_complex_mask.txt";
@@ -134,7 +155,11 @@ TEST_CASE("Masked maze with complex pattern", "[masked_maze][complex]")
     std::filesystem::remove(mask_file);
 }
 
-TEST_CASE("Masked maze with seed", "[masked_maze][seed]")
+TEST_CASE (
+"Masked maze with seed"
+,
+"[masked_maze][seed]"
+)
 {
     test_output_dir output_dir{ "masked_maze_seed" };
     const std::string mask_file = output_dir.path.string() + "/test_seed_mask.txt";
@@ -153,7 +178,11 @@ TEST_CASE("Masked maze with seed", "[masked_maze][seed]")
     std::filesystem::remove(mask_file);
 }
 
-TEST_CASE("Masked maze with non-existent file", "[masked_maze][error]")
+TEST_CASE (
+"Masked maze with non-existent file"
+,
+"[masked_maze][error]"
+)
 {
     REQUIRE(app != nullptr);
 
@@ -162,7 +191,11 @@ TEST_CASE("Masked maze with non-existent file", "[masked_maze][error]")
     REQUIRE_FALSE(result.empty());
 }
 
-TEST_CASE("Masked maze output to PNG", "[masked_maze][png]")
+TEST_CASE (
+"Masked maze output to PNG"
+,
+"[masked_maze][png]"
+)
 {
     test_output_dir output_dir{ "masked_maze_png" };
     const std::string mask_file = output_dir.path.string() + "/test_png_mask.txt";
@@ -187,7 +220,11 @@ TEST_CASE("Masked maze output to PNG", "[masked_maze][png]")
     std::filesystem::remove(mask_file);
 }
 
-TEST_CASE("Masked maze with long form arguments", "[masked_maze][long_args]")
+TEST_CASE (
+"Masked maze with long form arguments"
+,
+"[masked_maze][long_args]"
+)
 {
     test_output_dir output_dir{ "masked_maze_long" };
     const std::string mask_file = output_dir.path.string() + "/test_long_args_mask.txt";
@@ -203,7 +240,11 @@ TEST_CASE("Masked maze with long form arguments", "[masked_maze][long_args]")
     std::filesystem::remove(mask_file);
 }
 
-TEST_CASE("Masked maze with prims algorithm", "[masked_maze][prims]")
+TEST_CASE (
+"Masked maze with prims algorithm"
+,
+"[masked_maze][prims]"
+)
 {
     test_output_dir output_dir{ "masked_maze_prims" };
     const std::string mask_file = output_dir.path.string() + "/test_prims_mask.txt";

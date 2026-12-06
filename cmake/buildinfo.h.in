@@ -1,7 +1,7 @@
 #ifndef BUILDINFO_H
 #define BUILDINFO_H
 
-#include <string>
+#include <string_view>
 
 /// @file buildinfo.h
 /// @brief Build information for the maze generation library
@@ -11,13 +11,12 @@ namespace mazes
     /// @brief Build information for the maze generation library
     struct buildinfo
     {
-        static inline const std::string COMMIT_SHA = "@COMMIT_SHA@";
+        static constexpr std::string_view COMMIT_SHA = "@COMMIT_SHA@";
 
-        static inline const std::string TIMESTAMP = "@TIMESTAMP@";
-        
-        static inline const std::string VERSION = "@PROJECT_VERSION@";
+        static constexpr std::string_view TIMESTAMP = "@TIMESTAMP@";
+
+        static constexpr std::string_view VERSION = "@PROJECT_VERSION@";
     };
-
 }
 
 #endif // BUILDINFO_H

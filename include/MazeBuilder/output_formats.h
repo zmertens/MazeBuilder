@@ -26,8 +26,7 @@ namespace mazes
         JSON = 6,
         OBJ = 7,
         STDOUT = 8,
-        B64 = 9,
-        TOTAL = 10
+        TOTAL = 9
     };
 
     constexpr std::array<std::string_view, static_cast<size_t>(output_format::TOTAL)> OUTPUT_FORMAT_LABELS_LOWERCASE = {
@@ -39,8 +38,8 @@ namespace mazes
         "png",
         "json",
         "obj",
-        "stdout",
-        "b64"};
+        "stdout"
+    };
 
     /// @brief Convert an output_format enum to a string
     /// @param of
@@ -67,8 +66,6 @@ namespace mazes
             return OUTPUT_FORMAT_LABELS_LOWERCASE[7];
         case output_format::STDOUT:
             return OUTPUT_FORMAT_LABELS_LOWERCASE[8];
-        case output_format::B64:
-            return OUTPUT_FORMAT_LABELS_LOWERCASE[9];
         default:
             throw std::invalid_argument("Invalid output_format: " + std::to_string(static_cast<unsigned int>(of)));
         }
@@ -91,7 +88,8 @@ namespace mazes
             normalized.push_back(static_cast<char>(std::tolower(ch)));
         }
 
-        if (const auto it = std::ranges::find(OUTPUT_FORMAT_LABELS_LOWERCASE, normalized); it != OUTPUT_FORMAT_LABELS_LOWERCASE.cend())
+        if (const auto it = std::ranges::find(OUTPUT_FORMAT_LABELS_LOWERCASE, normalized); it !=
+            OUTPUT_FORMAT_LABELS_LOWERCASE.cend())
         {
             const auto index = static_cast<size_t>(std::distance(OUTPUT_FORMAT_LABELS_LOWERCASE.cbegin(), it));
             switch (index)
@@ -114,8 +112,6 @@ namespace mazes
                 return output_format::OBJ;
             case 8:
                 return output_format::STDOUT;
-            case 9:
-                return output_format::B64;
             default:
                 break;
             }
@@ -124,7 +120,7 @@ namespace mazes
     }
 
     /// @brief Check whether a bare format keyword (no file extension) targets stdout
-    /// @details "stdout" prints the regular string, "obj" a Wavefront OBJ, and "b64" a base64-encoded string
+    /// @details "stdout" and "text" print a regular string; "obj" prints a Wavefront OBJ
     /// @param sv The output argument value
     /// @return The matching output_format, or output_format::TOTAL if sv is not a stdout keyword
     inline output_format stdout_format_from_sv(const std::string_view sv) noexcept
@@ -144,9 +140,10 @@ namespace mazes
         {
             return output_format::OBJ;
         }
-        if (normalized == OUTPUT_FORMAT_LABELS_LOWERCASE[static_cast<size_t>(output_format::B64)])
+        if (normalized == OUTPUT_FORMAT_LABELS_LOWERCASE[static_cast<size_t>(output_format::PLAIN_TEXT)] ||
+            normalized == OUTPUT_FORMAT_LABELS_LOWERCASE[static_cast<size_t>(output_format::PLAIN_TEXT_ALT)])
         {
-            return output_format::B64;
+            return output_format::PLAIN_TEXT;
         }
         return output_format::TOTAL;
     }

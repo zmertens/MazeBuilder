@@ -37,16 +37,16 @@ namespace mazes
 
         ~masked_grid() override = default;
 
-        masked_grid(const masked_grid &) = delete;
-        masked_grid &operator=(const masked_grid &) = delete;
+        masked_grid(const masked_grid&) = delete;
+        masked_grid& operator=(const masked_grid&) = delete;
 
-        masked_grid(masked_grid &&) noexcept = default;
-        masked_grid &operator=(masked_grid &&) noexcept = default;
+        masked_grid(masked_grid&&) noexcept = default;
+        masked_grid& operator=(masked_grid&&) noexcept = default;
 
         /// @brief Get the number of available cells in the masked grid
         /// @return The count of cells that are not blocked by the mask
         [[nodiscard]] std::size_t num_cells() const noexcept override;
-        
+
         /// @brief Search for a cell by index, respecting the mask
         /// @param index Cell index (row * length + col)
         /// @return The cell if the position is available, nullptr if blocked or out of range
@@ -54,12 +54,12 @@ namespace mazes
 
         /// @brief Access the mask used by this grid
         /// @return Const reference to the mask
-        const mask &get_mask() const noexcept;
+        const mask& get_mask() const noexcept;
 
         /// @brief Return a random available cell based on the mask
         /// @param rng Randomizer to use
         /// @return A shared pointer to a random available cell
-        std::shared_ptr<cell> random_cell(randomizer &rng) const noexcept;
+        std::shared_ptr<cell> random_cell(randomizer& rng) const noexcept;
 
     private:
         mask m_mask;

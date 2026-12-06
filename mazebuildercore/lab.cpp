@@ -64,25 +64,26 @@ namespace
         int level_size() const noexcept { return rows * cols; }
     };
 
-    dims dims_of(const grid_operations &ops) noexcept
+    dims dims_of(const grid_operations& ops) noexcept
     {
         const auto [rows, cols, levels] = ops.get_dimensions();
-        return {rows, cols, levels};
+        return {.rows = rows, .cols = cols, .levels = levels};
     }
 
-    bool is_open(const lab::cell_filter &open, int index) noexcept
+    bool is_open(const lab::cell_filter& open, const int index) noexcept
     {
         return !open || open(index);
     }
 
-    bool is_open(const grid_operations &ops, const lab::cell_filter &open, const std::shared_ptr<cell> &c) noexcept
+    bool is_open(const grid_operations& ops, const lab::cell_filter& open, const std::shared_ptr<cell>& c) noexcept
     {
         return c && is_open(open, ops.index_of(c));
     }
 
     // A random accepted cell of one level, scanning on from a random pick when it is rejected
-    std::shared_ptr<cell> pick_start(const grid_operations &ops, const lab::cell_filter &open, int offset, int level_size,
-                                     randomizer &rng)
+    std::shared_ptr<cell> pick_start(const grid_operations& ops, const lab::cell_filter& open, const int offset,
+                                     const int level_size,
+                                     const randomizer& rng)
     {
         const int first = rng(0, level_size - 1);
         for (int i = 0; i < level_size; ++i)
@@ -101,7 +102,7 @@ namespace
     }
 } // namespace
 
-bool lab::binary_tree(grid_operations &ops, randomizer &rng, const lab::cell_filter &open)
+bool lab::binary_tree(grid_operations& ops, randomizer& rng, const lab::cell_filter& open)
 {
     const auto d = dims_of(ops);
     bool any{false};
@@ -133,7 +134,7 @@ bool lab::binary_tree(grid_operations &ops, randomizer &rng, const lab::cell_fil
     return any;
 }
 
-bool lab::sidewinder(grid_operations &ops, randomizer &rng, const lab::cell_filter &open)
+bool lab::sidewinder(grid_operations& ops, randomizer& rng, const lab::cell_filter& open)
 {
     const auto d = dims_of(ops);
     bool any{false};
@@ -162,7 +163,7 @@ bool lab::sidewinder(grid_operations &ops, randomizer &rng, const lab::cell_filt
                 {
                     if (!at_north)
                     {
-                        const auto &member = run.at(static_cast<std::size_t>(rng(0, static_cast<int>(run.size()) - 1)));
+                        const auto& member = run.at(static_cast<std::size_t>(rng(0, static_cast<int>(run.size()) - 1)));
                         if (auto north = ops.get_north(member); is_open(ops, open, north))
                         {
                             link(member, north, true);
@@ -180,7 +181,7 @@ bool lab::sidewinder(grid_operations &ops, randomizer &rng, const lab::cell_filt
     return any;
 }
 
-bool lab::dfs(grid_operations &ops, randomizer &rng, const lab::cell_filter &open)
+bool lab::dfs(grid_operations& ops, randomizer& rng, const lab::cell_filter& open)
 {
     const auto d = dims_of(ops);
 
@@ -205,7 +206,7 @@ bool lab::dfs(grid_operations &ops, randomizer &rng, const lab::cell_filter &ope
             const auto count = ops.collect_neighbors(current, neighbor_buf);
 
             std::vector<std::shared_ptr<cell>> unvisited;
-            for (const auto &n : std::span(neighbor_buf).first(count))
+            for (const auto& n : std::span(neighbor_buf).first(count))
             {
                 if (is_open(ops, open, n) && !visited.contains(ops.index_of(n)))
                 {
@@ -219,7 +220,7 @@ bool lab::dfs(grid_operations &ops, randomizer &rng, const lab::cell_filter &ope
                 continue;
             }
 
-            const auto &chosen = unvisited.at(static_cast<std::size_t>(rng(0, static_cast<int>(unvisited.size()) - 1)));
+            const auto& chosen = unvisited.at(static_cast<std::size_t>(rng(0, static_cast<int>(unvisited.size()) - 1)));
             link(current, chosen, true);
             visited.insert(ops.index_of(chosen));
             stk.push(chosen);
@@ -228,7 +229,7 @@ bool lab::dfs(grid_operations &ops, randomizer &rng, const lab::cell_filter &ope
     return true;
 }
 
-bool lab::prims(grid_operations &ops, randomizer &rng, const lab::cell_filter &open)
+bool lab::prims(grid_operations& ops, randomizer& rng, const lab::cell_filter& open)
 {
     const auto d = dims_of(ops);
 
@@ -246,10 +247,10 @@ bool lab::prims(grid_operations &ops, randomizer &rng, const lab::cell_filter &o
         std::vector<std::shared_ptr<cell>> frontier;
 
         grid_operations::neighbor_buffer neighbor_buf;
-        auto add_frontier_neighbors = [&](const std::shared_ptr<cell> &c)
+        auto add_frontier_neighbors = [&](const std::shared_ptr<cell>& c)
         {
             const auto count = ops.collect_neighbors(c, neighbor_buf);
-            for (const auto &n : std::span(neighbor_buf).first(count))
+            for (const auto& n : std::span(neighbor_buf).first(count))
             {
                 if (!is_open(ops, open, n))
                 {
@@ -279,7 +280,7 @@ bool lab::prims(grid_operations &ops, randomizer &rng, const lab::cell_filter &o
             // Frontier cells are accepted, and only accepted cells ever enter the maze
             std::vector<std::shared_ptr<cell>> neighbors_in_maze;
             const auto count = ops.collect_neighbors(current, neighbor_buf);
-            for (const auto &n : std::span(neighbor_buf).first(count))
+            for (const auto& n : std::span(neighbor_buf).first(count))
             {
                 if (n && in_maze.contains(ops.index_of(n)))
                 {

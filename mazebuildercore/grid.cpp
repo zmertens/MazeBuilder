@@ -20,20 +20,20 @@ grid::grid(std::uint8_t x, std::uint8_t y, std::uint8_t z)
 }
 
 /// @param dimens A tuple containing the dimensions of the grid (rows, columns, levels)
-grid::grid(const grid_operations::row_col_level &dimens)
+grid::grid(const grid_operations::row_col_level& dimens)
     : m_dimensions(dimens)
 {
     m_pool.acquire(std::get<0>(dimens), std::get<1>(dimens), std::get<2>(dimens));
 }
 
 // Copy constructor: a copy owns its own cells
-grid::grid(const grid &other)
+grid::grid(const grid& other)
     : grid(other.m_dimensions)
 {
 }
 
 // Copy assignment operator
-grid &grid::operator=(const grid &other)
+grid& grid::operator=(const grid& other)
 {
     if (this != &other)
     {
@@ -43,13 +43,13 @@ grid &grid::operator=(const grid &other)
 }
 
 // Move constructor
-grid::grid(grid &&other) noexcept
+grid::grid(grid&& other) noexcept
     : grid(other.m_dimensions)
 {
 }
 
 // Move assignment operator
-grid &grid::operator=(grid &&other) noexcept
+grid& grid::operator=(grid&& other) noexcept
 {
     if (this != &other)
     {
@@ -80,7 +80,7 @@ std::shared_ptr<cell> grid::search(int index) const noexcept
     return m_pool.at(index);
 }
 
-int grid::index_of(const std::shared_ptr<cell> &c) const noexcept
+int grid::index_of(const std::shared_ptr<cell>& c) const noexcept
 {
     return c ? m_pool.index_of(c.get()) : -1;
 }
@@ -91,28 +91,28 @@ std::size_t grid::num_cells() const noexcept
 }
 
 // Get the contents of a cell for this type of grid
-std::string grid::contents_of([[maybe_unused]] std::shared_ptr<cell> const &c) const noexcept
+std::string grid::contents_of([[maybe_unused]] std::shared_ptr<cell> const& c) const noexcept
 {
     return " ";
 }
 
 // Get the background color for this type of grid
-std::uint32_t grid::background_color_for([[maybe_unused]] std::shared_ptr<cell> const &c) const noexcept
+std::uint32_t grid::background_color_for([[maybe_unused]] std::shared_ptr<cell> const& c) const noexcept
 {
     return 0xFFFFFFFF;
 }
 
-grid_operations &grid::operations() noexcept
+grid_operations& grid::operations() noexcept
 {
     return *this;
 }
 
-const grid_operations &grid::operations() const noexcept
+const grid_operations& grid::operations() const noexcept
 {
     return *this;
 }
 
-std::shared_ptr<cell> grid::get_neighbor(std::shared_ptr<cell> const &c, const Direction dir) const noexcept
+std::shared_ptr<cell> grid::get_neighbor(std::shared_ptr<cell> const& c, const Direction dir) const noexcept
 {
     if (!c)
     {
@@ -167,7 +167,7 @@ std::shared_ptr<cell> grid::get_neighbor(std::shared_ptr<cell> const &c, const D
     return (neighbor_index >= 0) ? search(neighbor_index) : nullptr;
 }
 
-std::size_t grid::collect_neighbors(std::shared_ptr<cell> const &c,
+std::size_t grid::collect_neighbors(std::shared_ptr<cell> const& c,
                                     std::span<std::shared_ptr<cell>, MAX_NEIGHBORS> out) const noexcept
 {
     if (!c)
@@ -191,7 +191,7 @@ std::span<const std::shared_ptr<cell>> grid::cells() const noexcept
     return m_pool.view();
 }
 
-void grid::set_neighbor(const std::shared_ptr<cell> &c, Direction dir, std::shared_ptr<cell> const &neighbor) noexcept
+void grid::set_neighbor(const std::shared_ptr<cell>& c, Direction dir, std::shared_ptr<cell> const& neighbor) noexcept
 {
     if (!c)
     {
@@ -214,22 +214,22 @@ void grid::set_neighbor(const std::shared_ptr<cell> &c, Direction dir, std::shar
 }
 
 // Convenience methods for accessing neighbors
-std::shared_ptr<cell> grid::get_north(const std::shared_ptr<cell> &c) const noexcept
+std::shared_ptr<cell> grid::get_north(const std::shared_ptr<cell>& c) const noexcept
 {
     return get_neighbor(c, Direction::NORTH);
 }
 
-std::shared_ptr<cell> grid::get_south(const std::shared_ptr<cell> &c) const noexcept
+std::shared_ptr<cell> grid::get_south(const std::shared_ptr<cell>& c) const noexcept
 {
     return get_neighbor(c, Direction::SOUTH);
 }
 
-std::shared_ptr<cell> grid::get_east(const std::shared_ptr<cell> &c) const noexcept
+std::shared_ptr<cell> grid::get_east(const std::shared_ptr<cell>& c) const noexcept
 {
     return get_neighbor(c, Direction::EAST);
 }
 
-std::shared_ptr<cell> grid::get_west(const std::shared_ptr<cell> &c) const noexcept
+std::shared_ptr<cell> grid::get_west(const std::shared_ptr<cell>& c) const noexcept
 {
     return get_neighbor(c, Direction::WEST);
 }
@@ -243,7 +243,7 @@ std::vector<std::tuple<int, int, int, int>> grid::get_vertices() const noexcept
 
 /// @brief Set the vertices for wavefront object file generation
 /// @param vertices A vector of vertices as tuples (x, y, z, w)
-void grid::set_vertices(const std::vector<std::tuple<int, int, int, int>> &vertices) noexcept
+void grid::set_vertices(const std::vector<std::tuple<int, int, int, int>>& vertices) noexcept
 {
     m_vertices = vertices;
 }
@@ -257,7 +257,7 @@ std::vector<std::vector<std::uint32_t>> grid::get_faces() const noexcept
 
 /// @brief Set the faces for wavefront object file generation
 /// @param faces A vector of faces, where each face is a vector of vertex indices
-void grid::set_faces(const std::vector<std::vector<std::uint32_t>> &faces) noexcept
+void grid::set_faces(const std::vector<std::vector<std::uint32_t>>& faces) noexcept
 {
     m_faces = faces;
 }
@@ -271,7 +271,7 @@ std::vector<std::uint8_t> grid::get_pixels() const noexcept
 
 /// @brief Set the pixel data for image generation
 /// @param pixels A vector of RGBA pixel data
-void grid::set_pixels(const std::vector<std::uint8_t> &pixels) noexcept
+void grid::set_pixels(const std::vector<std::uint8_t>& pixels) noexcept
 {
     m_pixels = pixels;
 }

@@ -40,11 +40,13 @@
 using namespace mazes;
 
 runtime_app::runtime_app()
-    : runtime_stack_ptr{std::make_unique<runtime_stack>(context{}
-                                                            .with_args_manager(args_mapper)
-                                                            .with_grid_manager(grid_mapper)
-                                                            .with_text_manager(processed_text_mapper)
-                                                            .with_rng(rng))}
+    : runtime_stack_ptr{
+        std::make_unique<runtime_stack>(context{}
+                                        .with_args_manager(args_mapper)
+                                        .with_grid_manager(grid_mapper)
+                                        .with_text_manager(processed_text_mapper)
+                                        .with_rng(rng))
+    }
 {
     async_logger::instance()->set_sink(
         [this](std::string_view msg)
@@ -96,7 +98,7 @@ std::string_view runtime_app::apply(const std::string_view unformatted_args) noe
     async_logger::instance()->log(fmt::format("runtime received unformatted args: {}\n", unformatted_args));
 #endif
 
-    auto &raw_args = args_mapper.get(args_identifier::RAW);
+    auto& raw_args = args_mapper.get(args_identifier::RAW);
     args_mapper.get(args_identifier::PARSED).clear();
 
     raw_args.set({args::arg_map{{args::RAW_WORD_STR, std::string{unformatted_args}}}});
@@ -131,7 +133,9 @@ void runtime_app::visit_states() noexcept
     while (!runtime_stack_ptr->is_empty())
     {
         const auto diff = progress<>::duration([&accumulator, this]
-                                               { return runtime_stack_ptr->visit_states(std::ref(rng), accumulator); });
+        {
+            return runtime_stack_ptr->visit_states(std::ref(rng), accumulator);
+        });
         accumulator += progress<>::to_double_from_duration(diff);
     }
 
@@ -143,7 +147,7 @@ void runtime_app::visit_states() noexcept
 
 std::string runtime_app::get_finished_text() noexcept
 {
-    if (const auto &txt{processed_text_mapper.get(processed_text_identifier::FINISHED)}; txt.is_processed())
+    if (const auto& txt{processed_text_mapper.get(processed_text_identifier::FINISHED)}; txt.is_processed())
     {
         return processed_text::to_string(txt.get());
     }
@@ -162,7 +166,7 @@ void runtime_app::dump_logs() noexcept
     // into the in-memory sink before we consume and print them.
     async_logger::instance()->flush();
     std::lock_guard<std::mutex> lock(logging_mtx);
-    for (const auto &log : received_logs)
+    for (const auto& log : received_logs)
     {
         async_logger::instance()->log(log);
     }

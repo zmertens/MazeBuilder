@@ -22,18 +22,18 @@ namespace mazes
     public:
         virtual ~create_contract() = default;
 
-        [[nodiscard]] virtual std::any create(const args &a, randomizer &rng) noexcept = 0;
+        [[nodiscard]] virtual std::any create(const args& a, randomizer& rng) noexcept = 0;
 
         /// @brief Calls create and extracts the result as T
         /// @return The result, or std::nullopt if creation failed or produced a different type
         template <typename T>
-        [[nodiscard]] std::optional<T> create_as(const args &a, randomizer &rng) noexcept
+        [[nodiscard]] std::optional<T> create_as(const args& a, randomizer& rng) noexcept
         {
             static_assert(std::is_same_v<T, std::decay_t<T>>, "T must be a plain value type");
             static_assert(std::is_copy_constructible_v<T>, "std::any requires copy-constructible results");
 
             auto result = create(a, rng);
-            if (auto *value = std::any_cast<T>(&result))
+            if (auto* value = std::any_cast<T>(&result))
             {
                 return std::move(*value);
             }
