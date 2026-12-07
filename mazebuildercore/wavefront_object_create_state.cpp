@@ -1,5 +1,5 @@
 #include <MazeBuilder/wavefront_object_create_state.h>
-
+#include <MazeBuilder/async_logger.h>
 #include <MazeBuilder/configurator.h>
 #include <MazeBuilder/grid_interface.h>
 #include <MazeBuilder/grid_operations.h>
@@ -9,6 +9,9 @@
 #include <MazeBuilder/resource_identifiers.h>
 #include <MazeBuilder/runtime_stack.h>
 
+#include <fmt/format.h>
+
+#include <exception>
 #include <sstream>
 #include <tuple>
 #include <vector>
@@ -151,8 +154,9 @@ std::any wavefront_object_create_state::create(const args& a, randomizer& rng) n
         m_output = result.str();
         return m_output;
     }
-    catch (...)
+    catch (const std::exception& e)
     {
+        async_logger::instance()->log(fmt::format("Wavefront generation failed: {}\n", e.what()));
         return {};
     }
 }

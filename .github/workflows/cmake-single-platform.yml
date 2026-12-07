@@ -65,3 +65,25 @@ jobs:
       # See https://cmake.org/cmake/help/latest/manual/ctest.1.html for more detail
       run: ctest -C ${{env.BUILD_TYPE}}
 
+  sanitizers:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Install Dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y ninja-build libgl1-mesa-dev libx11-dev
+
+    - name: Configure (ASan + UBSan, warnings as errors)
+      run: >
+        cmake -S . -B build-san -G Ninja -DCMAKE_BUILD_TYPE=Debug
+        -DMAZE_BUILDER_TESTS=ON -DMAZE_BUILDER_SANITIZE=ON -DMAZE_BUILDER_WARNINGS_AS_ERRORS=ON
+
+    - name: Build
+      run: cmake --build build-san
+
+    - name: Test
+      working-directory: build-san
+      run: ctest --output-on-failure

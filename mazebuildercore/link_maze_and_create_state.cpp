@@ -1,5 +1,5 @@
 #include <MazeBuilder/link_maze_and_create_state.h>
-
+#include <MazeBuilder/async_logger.h>
 #include <MazeBuilder/algos.h>
 #include <MazeBuilder/args.h>
 #include <MazeBuilder/configurator.h>
@@ -13,6 +13,10 @@
 #include <MazeBuilder/runtime_stack.h>
 #include <MazeBuilder/state_utils.h>
 #include <MazeBuilder/string_utils.h>
+
+#include <fmt/format.h>
+
+#include <exception>
 
 using namespace mazes;
 
@@ -62,8 +66,9 @@ std::string link_maze_and_create_state::run_link_algorithm(
         }
         return "Maze generated";
     }
-    catch (...)
+    catch (const std::exception& e)
     {
+        async_logger::instance()->log(fmt::format("Maze generation failed: {}\n", e.what()));
         return {};
     }
 }
