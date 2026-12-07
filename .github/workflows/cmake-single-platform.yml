@@ -1,75 +1,90 @@
-# This starter workflow is for a CMake project running on a single platform. There is a different starter workflow if you need cross-platform coverage.
-# See: https://github.com/actions/starter-workflows/blob/main/ci/cmake-multi-platform.yml
-name: CMake on a single platform
+name: CI
 
 on:
   push:
-    branches: [ "dev" ]
+    branches: [ "dev", "master" ]
+    tags: [ "v*" ]
   pull_request:
     branches: [ "dev", "master" ]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
-  # Customize the CMake build type here (Release, Debug, RelWithDebInfo, etc.)
   BUILD_TYPE: Release
+  # Pinned so builds are reproducible; bump deliberately.
+  EMSDK_VERSION: 7.0.3
+  # Minimum line coverage (%) enforced in the coverage job.
+  COVERAGE_MIN_LINES: 65
 
 jobs:
+  # Linux build with examples (SFML/Box2D) and the test suite.
   build:
-    # The CMake configure and build commands are platform agnostic and should work equally well on Windows or Mac.
-    # You can convert this to a matrix build if you need cross-platform coverage.
-    # See: https://docs.github.com/en/free-pro-team@latest/actions/learn-github-actions/managing-complex-workflows#using-a-build-matrix
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3 
+    - uses: actions/checkout@v7
 
     - name: Install Dependencies
       run: |
         sudo apt-get update
         sudo apt-get install -y mesa-common-dev mesa-utils libgl1-mesa-dev libx11-dev libxinerama-dev libxcursor-dev libxi-dev libxrandr-dev
         sudo apt-get install -y libfreetype6-dev libudev-dev libopenal-dev libflac-dev libogg-dev libvorbis-dev
-        sudo apt-get install -y pkg-config libunwind-dev libunwind8 libclang-dev libclang-cpp-dev clang-format clang-tidy
+        sudo apt-get install -y pkg-config libunwind-dev libunwind8
 
-    # Step to download Emsdk
-    - name: Download Emsdk
-      uses: actions/checkout@v3
-      with:
-        repository: emscripten-core/emsdk
-        path: ${{github.workspace}}/emsdk
-
-    # Step to install and activate the latest Emscripten SDK
-    - name: Install Emscripten
-      run: |
-        cd ${{github.workspace}}/emsdk
-        ./emsdk install latest
-        ./emsdk activate latest
-        source ./emsdk_env.sh
-
-    # Configure CMake with Emscripten toolchain
-    - name: Configure CMake for Emscripten
-      run: cmake -S . -B build-wasmjs -DCMAKE_TOOLCHAIN_FILE=${{github.workspace}}/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake -DMAZE_BUILDER_EXAMPLES=1
-
-    # Build with Emscripten
-    - name: Build with Emscripten
-      run: cmake --build ${{github.workspace}}/build-wasmjs --config ${{env.BUILD_TYPE}}
-
-    # Configure CMake for default build (without Emscripten)
-    - name: Configure CMake for Default Build
+    - name: Configure
       run: cmake --preset ninja-examples
 
-    - name: Build Default
-      run: cmake --build ${{github.workspace}}/build-ninja --config ${{env.BUILD_TYPE}}
+    - name: Build
+      run: cmake --build build-ninja --config ${{ env.BUILD_TYPE }}
 
     - name: Test
-      working-directory: ${{github.workspace}}/build-ninja
-      # Execute tests defined by the CMake configuration.
-      # See https://cmake.org/cmake/help/latest/manual/ctest.1.html for more detail
-      run: ctest -C ${{env.BUILD_TYPE}}
+      working-directory: build-ninja
+      run: ctest -C ${{ env.BUILD_TYPE }} --output-on-failure
+
+  # Library and tests across compilers and operating systems.
+  # Windows and macOS are not yet proven green, so they don't block merges.
+  matrix:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - { name: "ubuntu-gcc",   os: ubuntu-latest,  cc: gcc,   cxx: g++,     experimental: false }
+        - { name: "ubuntu-clang", os: ubuntu-latest,  cc: clang, cxx: clang++, experimental: false }
+        - { name: "macos",        os: macos-latest,   experimental: true }
+        - { name: "windows-msvc", os: windows-latest, experimental: true }
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Configure
+      shell: bash
+      run: |
+        if [ -n "${{ matrix.cc }}" ]; then
+          export CC=${{ matrix.cc }} CXX=${{ matrix.cxx }}
+        fi
+        cmake -S . -B build -DMAZE_BUILDER_TESTS=ON -DMAZE_BUILDER_WARNINGS_AS_ERRORS=ON \
+          -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }}
+
+    - name: Build
+      run: cmake --build build --config ${{ env.BUILD_TYPE }}
+
+    - name: Test
+      working-directory: build
+      run: ctest -C ${{ env.BUILD_TYPE }} --output-on-failure
 
   sanitizers:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
 
     - name: Install Dependencies
       run: |
@@ -87,3 +102,130 @@ jobs:
     - name: Test
       working-directory: build-san
       run: ctest --output-on-failure
+
+  coverage:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Install Dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y ninja-build gcovr
+
+    - name: Configure
+      run: >
+        cmake -S . -B build-cov -G Ninja -DCMAKE_BUILD_TYPE=Debug
+        -DMAZE_BUILDER_TESTS=ON -DMAZE_BUILDER_COVERAGE=ON
+
+    - name: Build
+      run: cmake --build build-cov
+
+    - name: Test
+      working-directory: build-cov
+      run: ctest --output-on-failure
+
+    - name: Coverage report
+      run: |
+        gcovr -r . --object-directory build-cov \
+          --filter 'mazebuildercore/' --filter 'include/MazeBuilder/' \
+          --txt --xml coverage.xml --html-details coverage.html \
+          --fail-under-line "$COVERAGE_MIN_LINES" | tee coverage.txt
+        { echo '### Coverage'; echo '```'; tail -n 4 coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: coverage
+        path: coverage*
+
+  # Advisory static analysis; findings are uploaded but don't fail the build yet.
+  lint:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Install cppcheck
+      run: sudo apt-get update && sudo apt-get install -y cppcheck
+
+    - name: cppcheck
+      run: >
+        cppcheck --std=c++20 --enable=warning,performance,portability
+        --inline-suppr --suppress=missingInclude --suppress='*:*deps/*'
+        -I include --error-exitcode=1 -j"$(nproc)" mazebuildercore 2> cppcheck.txt;
+        status=$?; cat cppcheck.txt; exit $status
+
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: cppcheck
+        path: cppcheck.txt
+
+  wasm:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Download Emsdk
+      uses: actions/checkout@v7
+      with:
+        repository: emscripten-core/emsdk
+        path: emsdk
+
+    - name: Install Emscripten
+      run: |
+        cd emsdk
+        ./emsdk install ${{ env.EMSDK_VERSION }}
+        ./emsdk activate ${{ env.EMSDK_VERSION }}
+
+    - name: Configure
+      run: >
+        cmake -S . -B build-wasmjs
+        -DCMAKE_TOOLCHAIN_FILE=${{ github.workspace }}/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake
+        -DMAZE_BUILDER_EXAMPLES=1
+
+    - name: Build
+      run: cmake --build build-wasmjs --config ${{ env.BUILD_TYPE }}
+
+  # Runs on version tags (e.g. v8.13.0): verifies the tag matches the CMake
+  # version, retests, packages, and publishes a GitHub release.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [ build, matrix, sanitizers, coverage, wasm ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Verify tag matches CMake version
+      run: |
+        version=$(sed -n 's/^set(MAZE_BUILDER_VERSION \(.*\))/\1/p' CMakeLists.txt)
+        if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+          echo "Tag ${GITHUB_REF_NAME} does not match MAZE_BUILDER_VERSION v${version}" >&2
+          exit 1
+        fi
+
+    - name: Configure
+      run: cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DMAZE_BUILDER_TESTS=ON
+
+    - name: Build
+      run: cmake --build build-release
+
+    - name: Test
+      working-directory: build-release
+      run: ctest --output-on-failure
+
+    - name: Package
+      working-directory: build-release
+      run: cpack -G TGZ
+
+    - name: Publish release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: gh release create "$GITHUB_REF_NAME" build-release/MazeBuilder-*.tar.gz --generate-notes --verify-tag

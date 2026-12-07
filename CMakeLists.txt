@@ -52,3 +52,6 @@ endif()
 if(MAZE_BUILDER_EXAMPLES)
     add_subdirectory(examples bin)
 endif()
+
+# Keep last: CPack must see every install() rule
+include(Packaging)

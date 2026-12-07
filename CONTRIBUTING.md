@@ -23,3 +23,9 @@ If you have questions or need help, feel free to reach out by starting a discuss
 See the [Maze Builder docs](https://zmertens.github.io/mazebuilder.github.io/index.html) for detailed information on the API and classes.
 
 
+
+## Releasing
+
+1. Bump `MAZE_BUILDER_VERSION` in the root `CMakeLists.txt` and merge to `master`.
+2. Push a matching tag, e.g. `git tag v8.13.0 && git push origin v8.13.0`.
+3. CI verifies the tag matches the CMake version, reruns all jobs, packages with CPack, and publishes the GitHub release.
