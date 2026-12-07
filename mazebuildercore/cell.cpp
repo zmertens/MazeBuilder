@@ -27,9 +27,8 @@ cell::~cell()
 
 // Copy Constructor
 cell::cell(const cell& other)
-    : m_area(other.m_area)
+    : m_area(other.m_area), m_links(other.m_links)
 {
-    m_links = other.m_links;
 }
 
 // Copy Assignment Operator
@@ -50,9 +49,8 @@ cell& cell::operator=(const cell& other)
 
 // Move Constructor
 cell::cell(cell&& other) noexcept
-    : m_area(other.m_area)
+    : m_area(other.m_area), m_links(std::move(other.m_links))
 {
-    m_links = std::move(other.m_links);
 }
 
 // Move Assignment Operator

@@ -26,7 +26,9 @@ wavefront_object_create_state::wavefront_object_create_state(const runtime_app::
 bool wavefront_object_create_state::write_output(const std::string& output_target,
                                                  const std::string& output_content) noexcept
 {
+    // STDOUT is valid, so to_sv_from_output_format cannot throw
     if (output_target.empty()
+        // cppcheck-suppress throwInNoexceptFunction
         || output_target == to_sv_from_output_format(output_format::STDOUT))
     {
         return true;
