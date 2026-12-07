@@ -86,6 +86,7 @@ bool link_maze_and_create_state::update(randomizer& rng, [[maybe_unused]] double
     m_mask_source = cfg.mask_source();
     current_grid_id = m_use_distances ? grid_identifier::DISTANCE : grid_identifier::BASIC;
 
+    // cppcheck-suppress throwInNoexceptFunction
     state_utils::check_before_resize(&grid_mapper->get(current_grid_id).operations(), cfg.rows(), cfg.columns(),
                                      cfg.levels());
 

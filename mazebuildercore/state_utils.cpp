@@ -272,7 +272,9 @@ state::ID state_utils::output_state_for(const std::unordered_map<std::string, st
             e = ext.substr(1);
         }
         const auto bare_format = stdout_format_from_sv(it->second);
+        // TOTAL is excluded, so to_sv_from_output_format cannot throw
         const auto output = bare_format != output_format::TOTAL
+                                // cppcheck-suppress throwInNoexceptFunction
                                 ? std::string{to_sv_from_output_format(bare_format)}
                                 : e;
         output_state = to_state_from_output_format(output_format_or_default(output));
