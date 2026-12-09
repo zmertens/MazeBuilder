@@ -103,11 +103,12 @@ TEST_CASE("Base64 output flag encodes supported text and OBJ output", "[apply][b
 {
     const auto app = mazes::runtime_app::instance();
     const std::string plain{app->apply("-r 3 -c 4 -s 7 -o stdout")};
+    const std::string plain_obj{app->apply("-r 3 -c 4 -s 7 -o obj")};
 
     REQUIRE(app->apply("-r 3 -c 4 -s 7 -o stdout -b") == mazes::bytes::encode(plain));
     REQUIRE(app->apply("-r 3 -c 4 -s 7 -o text --base64") == mazes::bytes::encode(plain));
     REQUIRE(app->apply("-r 3 -c 4 -s 7 -o obj --base64") ==
-            mazes::bytes::encode(std::string{app->apply("-r 3 -c 4 -s 7 -o obj")}));
+            mazes::bytes::encode(plain_obj));
     REQUIRE(app->apply("--base64 --json=`{\"rows\":\"3\",\"columns\":\"4\",\"seed\":\"7\",\"output\":\"stdout\"}`") ==
             mazes::bytes::encode(plain));
 
