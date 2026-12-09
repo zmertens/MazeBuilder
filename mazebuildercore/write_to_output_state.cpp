@@ -44,8 +44,9 @@ configurator write_to_output_state::make_config(const args& a) noexcept
         const auto [rows, cols, levels] = grid_mapper->get(current_grid_id).operations().get_dimensions();
         cfg.ensure_rows(rows).ensure_columns(cols).ensure_levels(levels);
     }
-    catch (...)
+    catch (const std::exception& e)
     {
+        async_logger::instance()->log(fmt::format("Could not read grid dimensions: {}\n", e.what()));
     }
 
     return cfg;

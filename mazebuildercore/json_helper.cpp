@@ -77,8 +77,9 @@ public:
             async_logger::instance()->log(fmt::format("JSON parse error: {}\n", e.what()));
             return false;
         }
-        catch (...)
+        catch (const std::exception& e)
         {
+            async_logger::instance()->log(fmt::format("JSON error: {}\n", e.what()));
             return false;
         }
     }
@@ -146,8 +147,9 @@ public:
             async_logger::instance()->log(fmt::format("JSON parse error: {}\n", e.what()));
             return false;
         }
-        catch (...)
+        catch (const std::exception& e)
         {
+            async_logger::instance()->log(fmt::format("JSON error: {}\n", e.what()));
             return false;
         }
     }

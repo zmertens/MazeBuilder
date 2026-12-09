@@ -3,13 +3,10 @@
 #include <MazeBuilder/randomizer.h>
 #include <MazeBuilder/string_utils.h>
 
-#include <algorithm>
 #include <bitset>
-#include <cassert>
 #include <filesystem>
 #include <fstream>
 #include <optional>
-#include <ranges>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -142,46 +139,6 @@ namespace
         }
         return false;
     }
-
-    // Test if the border of the bits contains true values
-    constexpr bool test_border_exists(const std::vector<std::vector<bool>>& bits) noexcept
-    {
-        // test the first row and last row are all true values
-        auto first_row_all_true = !bits.empty() && std::ranges::all_of(bits.front(), [](bool b)
-        {
-            return b;
-        });
-        auto last_row_all_true = !bits.empty() && std::ranges::all_of(bits.back(), [](bool b)
-        {
-            return b;
-        });
-
-        if (!first_row_all_true || !last_row_all_true)
-        {
-            return false;
-        }
-
-        // test the first and last columns
-        const auto first_col_all_true = std::ranges::all_of(bits, [](const std::vector<bool>& row)
-        {
-            return !row.empty() && row.front();
-        });
-        const auto last_col_all_true = std::ranges::all_of(bits, [](const std::vector<bool>& row)
-        {
-            return !row.empty() && row.back();
-        });
-
-        std::bitset < 1 > check_false_bits{"1"};
-        std::ranges::for_each(bits, [&check_false_bits](const std::vector<bool>& row)
-        {
-            if (std::ranges::any_of(row, [](bool b) { return !b; }))
-            {
-                check_false_bits.set(0);
-            }
-        });
-
-        return check_false_bits.test(0) && first_col_all_true && last_col_all_true;
-    }
 }
 
 using namespace mazes;
@@ -189,13 +146,7 @@ using namespace mazes;
 mask::mask(const unsigned int rows, const unsigned int columns)
     : m_bits(rows, std::vector<bool>(columns, true))
 {
-#if defined(MAZE_DEBUG)
 
-    if (!test_border_exists(std::cref(m_bits)))
-    {
-        fmt::println("Mask border test failed");
-    }
-#endif
 }
 
 bool mask::operator()(const unsigned int row, const unsigned int column) const noexcept

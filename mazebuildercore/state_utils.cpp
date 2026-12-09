@@ -14,14 +14,30 @@ using namespace mazes;
 #include <MazeBuilder/runtime_app.h>
 #include <MazeBuilder/state.h>
 
+#include <fmt/format.h>
+
 #include <algorithm>
+#include <exception>
 #include <filesystem>
+#include <string_view>
 #include <optional>
 #include <ranges>
 #include <string>
 
 namespace
 {
+    void log_ignored(const std::string_view what, const std::string_view value, const std::exception& e) noexcept
+    {
+        try
+        {
+            async_logger::instance()->log(fmt::format("Ignoring invalid {} '{}': {}\n", what, value, e.what()));
+        }
+        catch (...)
+        {
+            // Logging must never terminate the application.
+        }
+    }
+
     state::ID to_state_from_output_format(output_format of) noexcept
     {
         switch (of)
@@ -85,8 +101,9 @@ namespace
                                 settings.end = std::stoi(end_text);
                             }
                         }
-                        catch (...)
+                        catch (const std::exception& e)
                         {
+                            log_ignored("distances range", it->second, e);
                         }
                     }
                 }
@@ -99,8 +116,9 @@ namespace
             {
                 settings.start = std::stoi(it->second);
             }
-            catch (...)
+            catch (const std::exception& e)
             {
+                log_ignored("distances start", it->second, e);
             }
         }
         if (const auto it = args.find(mazes::args::DISTANCES_END_VAL_STR); it != args.cend())
@@ -109,8 +127,9 @@ namespace
             {
                 settings.end = std::stoi(it->second);
             }
-            catch (...)
+            catch (const std::exception& e)
             {
+                log_ignored("distances end", it->second, e);
             }
         }
 
@@ -133,8 +152,9 @@ void state_utils::parse_dimensions(const std::unordered_map<std::string, std::st
         {
             rows = static_cast<unsigned int>(std::stoul(it->second));
         }
-        catch (...)
+        catch (const std::exception& e)
         {
+            log_ignored("rows", it->second, e);
         }
     }
     if (const auto it = args.find(mazes::args::COLUMN_WORD_STR); it != args.cend())
@@ -143,8 +163,9 @@ void state_utils::parse_dimensions(const std::unordered_map<std::string, std::st
         {
             cols = static_cast<unsigned int>(std::stoul(it->second));
         }
-        catch (...)
+        catch (const std::exception& e)
         {
+            log_ignored("columns", it->second, e);
         }
     }
     if (const auto it = args.find(mazes::args::LEVEL_WORD_STR); it != args.cend())
@@ -153,8 +174,9 @@ void state_utils::parse_dimensions(const std::unordered_map<std::string, std::st
         {
             levels = static_cast<unsigned int>(std::stoul(it->second));
         }
-        catch (...)
+        catch (const std::exception& e)
         {
+            log_ignored("levels", it->second, e);
         }
     }
 
@@ -181,8 +203,9 @@ bool state_utils::has_distances(const std::unordered_map<std::string, std::strin
     {
         front = a.front();
     }
-    catch (...)
+    catch (const std::exception& e)
     {
+        log_ignored("arguments", "", e);
     }
 
     unsigned int rows = configurator::MAX_ROWS;
@@ -199,8 +222,9 @@ bool state_utils::has_distances(const std::unordered_map<std::string, std::strin
             rows = temp_mask.rows();
             cols = temp_mask.columns();
         }
-        catch (...)
+        catch (const std::exception& e)
         {
+            log_ignored("mask", "", e);
         }
     }
     else
@@ -217,8 +241,9 @@ bool state_utils::has_distances(const std::unordered_map<std::string, std::strin
         {
             selected_algo = to_algo_from_sv(it->second);
         }
-        catch (...)
+        catch (const std::exception& e)
         {
+            log_ignored("algorithm", it->second, e);
         }
     }
 
@@ -247,7 +272,9 @@ state::ID state_utils::output_state_for(const std::unordered_map<std::string, st
             e = ext.substr(1);
         }
         const auto bare_format = stdout_format_from_sv(it->second);
+        // TOTAL is excluded, so to_sv_from_output_format cannot throw
         const auto output = bare_format != output_format::TOTAL
+                                // cppcheck-suppress throwInNoexceptFunction
                                 ? std::string{to_sv_from_output_format(bare_format)}
                                 : e;
         output_state = to_state_from_output_format(output_format_or_default(output));
@@ -269,8 +296,9 @@ bool state_utils::advance_args(const runtime_app::context& ctx) noexcept
             auto& parsed_args = args_mapper->get(args_identifier::PARSED);
             return parsed_args.pop_front() && parsed_args.count() > 0;
         }
-        catch (...)
+        catch (const std::exception& e)
         {
+            log_ignored("parsed arguments", "", e);
         }
     }
     return false;
@@ -286,8 +314,9 @@ void state_utils::reseed_from_args(const std::unordered_map<std::string, std::st
         {
             rng.seed(std::stoull(it->second));
         }
-        catch (...)
+        catch (const std::exception& e)
         {
+            log_ignored("seed", it->second, e);
         }
     }
 }

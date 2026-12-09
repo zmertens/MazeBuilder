@@ -1,6 +1,7 @@
 #include <MazeBuilder/pixels_create_state.h>
 
 #include <MazeBuilder/args.h>
+#include <MazeBuilder/async_logger.h>
 #include <MazeBuilder/configurator.h>
 #include <MazeBuilder/distance_grid.h>
 #include <MazeBuilder/distances.h>
@@ -18,9 +19,12 @@
 #include <cctype>
 #include <cmath>
 #include <cstdint>
+#include <exception>
 #include <filesystem>
 #include <string>
 #include <vector>
+
+#include <fmt/format.h>
 
 using namespace mazes;
 
@@ -125,8 +129,10 @@ bool pixels_create_state::write_output(const std::string& output_target,
             };
         }
     }
-    catch (...)
+    catch (const std::exception& e)
     {
+        async_logger::instance()->log(fmt::format("Failed to write image '{}': {}\n", output_target, e.what()));
+        return false;
     }
 
     return true;
@@ -258,8 +264,9 @@ std::any pixels_create_state::create(const args& a, randomizer& rng) noexcept
 
         return std::string{};
     }
-    catch (...)
+    catch (const std::exception& e)
     {
+        async_logger::instance()->log(fmt::format("Pixel generation failed: {}\n", e.what()));
         return {};
     }
 }
