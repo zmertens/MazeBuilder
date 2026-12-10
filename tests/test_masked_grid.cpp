@@ -13,6 +13,7 @@
 #include "test_output_dir.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <fstream>
 #include <memory>
 #include <string>
@@ -279,7 +280,7 @@ TEST_CASE("Masked grid random_cell returns available cell", "[masked_grid][rando
     const auto cell = mg.random_cell(rng);
     REQUIRE(cell != nullptr);
     REQUIRE(mg.index_of(cell) == 12); // (2,2) in a 5x5 grid = index 12
-    REQUIRE(cell->get_area() == mazes::cell::cell_area{2, 2});
+    REQUIRE(cell->get_area() == mazes::cell::cell_area{std::uint8_t{2}, std::uint8_t{2}});
 }
 
 TEST_CASE("Masked grid get_mask returns the mask", "[masked_grid][get_mask]")

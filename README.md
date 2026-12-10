@@ -194,7 +194,7 @@ This same runtime facade is used by the CLI and example applications.
 | `MAZE_BUILDER_TESTS` | `OFF` | Build tests with Catch2 |
 | `MAZE_BUILDER_DOCS` | `OFF` | Build Doxygen documentation |
 | `MAZE_BUILDER_MEMCHECK` | `OFF` | Enable Valgrind / Memcheck support |
-| `MAZE_BUILDER_WARNINGS_AS_ERRORS` | `OFF` | Treat GCC/Clang warnings (`-Wall -Wextra -Wpedantic`) as errors |
+| `MAZE_BUILDER_WARNINGS_AS_ERRORS` | `OFF` | Treat GCC/Clang (`-Wall -Wextra -Wpedantic`) and MSVC (`/W4`) warnings as errors |
 | `MAZE_BUILDER_SANITIZE` | `OFF` | Build with AddressSanitizer and UndefinedBehaviorSanitizer (GCC/Clang) |
 
 ### Build commands

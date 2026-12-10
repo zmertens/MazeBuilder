@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/benchmark/catch_benchmark.hpp>
 
+#include <cstdint>
 #include <functional>
 #include <ranges>
 
@@ -47,8 +48,8 @@ TEST_CASE (
 
     SECTION("Bidirectional linking works correctly")
     {
-        auto cell1 = std::make_shared<cell>(cell::cell_area{1, 1});
-        auto cell2 = std::make_shared<cell>(cell::cell_area{2, 2});
+        auto cell1 = std::make_shared<cell>(cell::cell_area{std::uint8_t{1}, std::uint8_t{1}});
+        auto cell2 = std::make_shared<cell>(cell::cell_area{std::uint8_t{2}, std::uint8_t{2}});
 
         // Initially cells should not be linked
         REQUIRE_FALSE(cell1->is_linked(cell2));
@@ -64,8 +65,8 @@ TEST_CASE (
 
     SECTION("Unidirectional linking works correctly")
     {
-        auto cell1 = std::make_shared<cell>(cell::cell_area{3, 3});
-        auto cell2 = std::make_shared<cell>(cell::cell_area{4, 4});
+        auto cell1 = std::make_shared<cell>(cell::cell_area{std::uint8_t{3}, std::uint8_t{3}});
+        auto cell2 = std::make_shared<cell>(cell::cell_area{std::uint8_t{4}, std::uint8_t{4}});
 
         // Link unidirectionally
         lab::link(cell1, cell2, false);
@@ -77,8 +78,8 @@ TEST_CASE (
 
     SECTION("Unlinking works correctly")
     {
-        auto cell1 = std::make_shared<cell>(cell::cell_area{5, 5});
-        auto cell2 = std::make_shared<cell>(cell::cell_area{6, 6});
+        auto cell1 = std::make_shared<cell>(cell::cell_area{std::uint8_t{5}, std::uint8_t{5}});
+        auto cell2 = std::make_shared<cell>(cell::cell_area{std::uint8_t{6}, std::uint8_t{6}});
 
         // Link first
         lab::link(cell1, cell2);
@@ -95,8 +96,8 @@ TEST_CASE (
 
     SECTION("Unidirectional unlinking works correctly")
     {
-        auto cell1 = std::make_shared<cell>(cell::cell_area{7, 7});
-        auto cell2 = std::make_shared<cell>(cell::cell_area{8, 8});
+        auto cell1 = std::make_shared<cell>(cell::cell_area{std::uint8_t{7}, std::uint8_t{7}});
+        auto cell2 = std::make_shared<cell>(cell::cell_area{std::uint8_t{8}, std::uint8_t{8}});
 
         // Link bidirectionally first
         lab::link(cell1, cell2);
@@ -111,7 +112,7 @@ TEST_CASE (
 
     SECTION("Null pointer handling in link")
     {
-        auto cell1 = std::make_shared<cell>(cell::cell_area{9, 9});
+        auto cell1 = std::make_shared<cell>(cell::cell_area{std::uint8_t{9}, std::uint8_t{9}});
 
         // These should not crash
         lab::link(nullptr, cell1);
@@ -119,12 +120,12 @@ TEST_CASE (
         lab::link(nullptr, nullptr);
 
         // Cell should still be in valid state
-        REQUIRE(cell1->get_area() == cell::cell_area{9, 9});
+        REQUIRE(cell1->get_area() == cell::cell_area{std::uint8_t{9}, std::uint8_t{9}});
     }
 
     SECTION("Null pointer handling in unlink")
     {
-        auto cell1 = std::make_shared<cell>(cell::cell_area{10, 10});
+        auto cell1 = std::make_shared<cell>(cell::cell_area{std::uint8_t{10}, std::uint8_t{10}});
 
         // These should not crash
         lab::unlink(nullptr, cell1);
@@ -132,14 +133,14 @@ TEST_CASE (
         lab::unlink(nullptr, nullptr);
 
         // Cell should still be in valid state
-        REQUIRE(cell1->get_area() == cell::cell_area{10, 10});
+        REQUIRE(cell1->get_area() == cell::cell_area{std::uint8_t{10}, std::uint8_t{10}});
     }
 
     SECTION("Multiple link/unlink operations")
     {
-        auto cell1 = std::make_shared<cell>(cell::cell_area{11, 11});
-        auto cell2 = std::make_shared<cell>(cell::cell_area{12, 12});
-        auto cell3 = std::make_shared<cell>(cell::cell_area{13, 13});
+        auto cell1 = std::make_shared<cell>(cell::cell_area{std::uint8_t{11}, std::uint8_t{11}});
+        auto cell2 = std::make_shared<cell>(cell::cell_area{std::uint8_t{12}, std::uint8_t{12}});
+        auto cell3 = std::make_shared<cell>(cell::cell_area{std::uint8_t{13}, std::uint8_t{13}});
 
         // Link cell1 to both cell2 and cell3
         lab::link(cell1, cell2);
@@ -163,8 +164,8 @@ TEST_CASE (
 
     SECTION("Link same cell multiple times")
     {
-        auto cell1 = std::make_shared<cell>(cell::cell_area{14, 14});
-        auto cell2 = std::make_shared<cell>(cell::cell_area{15, 15});
+        auto cell1 = std::make_shared<cell>(cell::cell_area{std::uint8_t{14}, std::uint8_t{14}});
+        auto cell2 = std::make_shared<cell>(cell::cell_area{std::uint8_t{15}, std::uint8_t{15}});
 
         // Link the same cells multiple times
         lab::link(cell1, cell2);

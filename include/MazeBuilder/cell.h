@@ -33,7 +33,7 @@ namespace mazes
         /// @brief Constructs a cell object with an optional area.
         /// @param area The area (row, column per convention) to initialize the cell with.
         explicit cell(std::pair<std::uint8_t, std::uint8_t> area
-            = std::pair<std::uint8_t, std::uint8_t>{1u, 1u});
+            = std::pair<std::uint8_t, std::uint8_t>{std::uint8_t{1}, std::uint8_t{1}});
 
         /// @brief Destroys the cell object and releases any associated resources.
         ~cell();

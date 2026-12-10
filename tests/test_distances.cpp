@@ -3,6 +3,7 @@
 #include <MazeBuilder/distances.h>
 #include <MazeBuilder/grid.h>
 
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <queue>
@@ -46,7 +47,7 @@ TEST_CASE (
 )
 {
     // Create a grid with clear dimensions
-    unique_ptr<grid_interface> g = std::make_unique<mazes::grid>(3, 3, 1);
+    unique_ptr<grid_interface> g = std::make_unique<mazes::grid>(std::uint8_t{3}, std::uint8_t{3}, std::uint8_t{1});
 }
 
 TEST_CASE (
