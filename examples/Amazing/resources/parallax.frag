@@ -14,6 +14,7 @@ uniform sampler2D maze;
 uniform vec4 mazeRect;   // maze sprite bounds in pixels (x, y, w, h), y from top
 uniform vec3 wallColor;
 uniform float cellUv;    // one maze cell as a fraction of the texture width
+uniform vec3 balls[24];  // ball x, y in pixels (y from top), z = 1 for hostile balls
 
 #define t iTime
 
@@ -104,6 +105,15 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
 	float vignette = smoothstep(1.2, 0.15, length(uv));
 	col *= mix(0.55, 1.15, vignette);
 	col += vec3(0.05, 0.03, 0.08);
+
+	// Balls light up the walls around them
+	vec2 px = vec2(fragCoord.x, iResolution.y - fragCoord.y);
+	float cell = cellUv * mazeRect.z;
+	for(int i=0; i<24; i++)
+	{
+		float d = length(px - balls[i].xy);
+		col += mix(vec3(0.1,0.9,0.3), vec3(1.,0.15,0.1), balls[i].z) * 0.6 * exp(-d/(cell*1.5));
+	}
 	
 	fragColor = vec4(col,1.0);
 }
