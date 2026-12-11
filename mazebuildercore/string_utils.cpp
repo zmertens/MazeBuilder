@@ -194,7 +194,7 @@ std::string string_utils::make_mask_source(const std::string& pattern) noexcept
 
     std::string blocked_bits;
     blocked_bits.reserve(rows * cols);
-    std::ranges::transform(pattern | std::views::take(rows * cols), std::back_inserter(blocked_bits), [](char c)
+    std::ranges::transform(pattern | std::views::take(rows * cols), std::back_inserter(blocked_bits), [](const char c)
     {
         return std::toupper(static_cast<unsigned char>(c)) == static_cast<char>(Barrier::BLOCKED)
                    ? '1'
