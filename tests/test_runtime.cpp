@@ -25,18 +25,19 @@
 
 #if defined(MAZE_BENCHMARK)
 
-TEST_CASE ("E2E benchmarking with runtime_app->apply", "[apply]")
+TEST_CASE("E2E benchmarking with runtime_app->apply", "[apply]")
 {
     // No whitespace inside the JSON literal: apply() tokenizes on whitespace, which would split this into garbage tokens.
-    static const std::string mask_src = mazes::string_utils::make_mask_source(std::string(200, 'X') + std::string(300, 'o') + std::string(200, 'x') + std::string(300, '.'));
+    static const std::string mask_src = mazes::string_utils::make_mask_source(
+        std::string(200, 'X') + std::string(300, 'o') + std::string(200, 'x') + std::string(300, '.'));
     const std::string input = "--json=`["
-                              "{\"rows\":\"100\",\"columns\":\"101\",\"levels\":\"8\",\"seed\":\"3\",\"algo\":\"dfs\"},"
-                              "{\"rows\":\"100\",\"columns\":\"101\",\"levels\":\"4\",\"seed\":\"5\",\"algo\":\"binary_tree\"},"
-                              "{\"mask\":\"" +
-                              mask_src + "\",\"distances\":\"[]\",\"seed\":\"8\",\"algo\":\"prims\"}"
-                                         "]`";
+        "{\"rows\":\"100\",\"columns\":\"101\",\"levels\":\"8\",\"seed\":\"3\",\"algo\":\"dfs\"},"
+        "{\"rows\":\"100\",\"columns\":\"101\",\"levels\":\"4\",\"seed\":\"5\",\"algo\":\"binary_tree\"},"
+        "{\"mask\":\"" +
+        mask_src + "\",\"distances\":\"[]\",\"seed\":\"8\",\"algo\":\"prims\"}"
+        "]`";
 
-    auto printer = [input](auto &&time, const auto iterations)
+    auto printer = [input](auto&& time, const auto iterations)
     {
         const double total_ms = mazes::progress<>::to_double_from_duration(time);
         fmt::println("Benchmark: input={}", input);
@@ -51,7 +52,9 @@ TEST_CASE ("E2E benchmarking with runtime_app->apply", "[apply]")
     auto benchmark = [=](auto sv, auto iterations) -> void
     {
         std::ranges::for_each(std::views::iota(0, iterations), [sv](auto)
-                              { REQUIRE_FALSE(mazes::runtime_app::instance()->apply(sv).empty()); });
+        {
+            REQUIRE_FALSE(mazes::runtime_app::instance()->apply(sv).empty());
+        });
     };
 
     const auto time = mazes::progress<>::duration(benchmark, input, ITERATIONS);
@@ -59,10 +62,10 @@ TEST_CASE ("E2E benchmarking with runtime_app->apply", "[apply]")
 }
 #endif // MAZE_BENCHMARK
 
-TEST_CASE (
-"E2E testing starting with apply"
-,
-"[apply][obj,json,png]"
+TEST_CASE(
+    "E2E testing starting with apply"
+    ,
+    "[apply][obj,json,png]"
 )
 {
     std::shared_ptr<mazes::runtime_app> inst = mazes::runtime_app::instance();
@@ -79,8 +82,8 @@ TEST_CASE (
 
     constexpr std::string_view input = "-r 100 -c 100 --levels=1 -s 3 -a dfs";
     const std::string input2 = "--json=`[{\"rows\":\"2\",\"columns\":\"3\",\"algo\":\"dfs\",\"output\":\"" +
-                               first_output_path + "\"},{\"rows\":\"4\",\"columns\":\"5\",\"algo\":\"sidewinder\",\"output\":\"" +
-                               second_output_path + "\"}]`";
+        first_output_path + "\"},{\"rows\":\"4\",\"columns\":\"5\",\"algo\":\"sidewinder\",\"output\":\"" +
+        second_output_path + "\"}]`";
     const std::string input3 = "-r 10 -c 12 --levels=1 -s 42 -a dfs -d -o " + output_path.string();
 
     std::string_view result = inst->apply(input);
@@ -108,9 +111,9 @@ TEST_CASE("Base64 output flag encodes supported text and OBJ output", "[apply][b
     REQUIRE(app->apply("-r 3 -c 4 -s 7 -o stdout -b") == mazes::bytes::encode(plain));
     REQUIRE(app->apply("-r 3 -c 4 -s 7 -o text --base64") == mazes::bytes::encode(plain));
     REQUIRE(app->apply("-r 3 -c 4 -s 7 -o obj --base64") ==
-            mazes::bytes::encode(plain_obj));
+        mazes::bytes::encode(plain_obj));
     REQUIRE(app->apply("--base64 --json=`{\"rows\":\"3\",\"columns\":\"4\",\"seed\":\"7\",\"output\":\"stdout\"}`") ==
-            mazes::bytes::encode(plain));
+        mazes::bytes::encode(plain));
 
     test_output_dir output_dir{"test_runtime_base64_text"};
     const auto text_path = output_dir.path / "encoded.txt";

@@ -16,10 +16,42 @@
 #include <cstdint>
 #include <fstream>
 #include <memory>
+#include <ranges>
 #include <string>
 
 using namespace mazes;
 using namespace std;
+
+#if defined(MAZE_BENCHMARK)
+
+TEST_CASE("Stringify mask", "[stringify][mask]")
+{
+    constexpr auto ITERATIONS = 100;
+
+    auto benchmark = [=](auto sv, auto iterations) -> void
+    {
+        std::ranges::for_each(std::views::iota(0, iterations), [sv](auto)
+        {
+            const std::string mask_source = "X....\n.XXX.\n.X...\n.XXX.\n....X";
+            const args::arg_map options{{args::MASK_WORD_STR, mask_source}};
+            args a;
+            a.set({options});
+
+            masked_grid maze(mask::from_string(a.get(args::MASK_WORD_STR).value()));
+            mazes::randomizer rng;
+            rng.seed(42);
+            REQUIRE(lab::binary_tree(maze.operations(), rng));
+
+            const auto output = string_utils::stringify_grid(maze);
+            REQUIRE(std::ranges::count(output, '\n') == 11);
+            REQUIRE(std::ranges::count(output, 'X') == 9);
+            REQUIRE(output.starts_with("+---+---+---+---+---+\n| X |               |\n"));
+        });
+    };
+}
+
+#endif
+
 
 // ---------------------------------------------------------------------------
 // Static type checks
@@ -337,22 +369,4 @@ TEST_CASE("Mask combined with other options", "[args][mask][combined]")
     REQUIRE(f.run("-m mask.txt -a dfs -r 10 -c 10"));
     REQUIRE(f.parsed().get(args::MASK_WORD_STR).value() == "mask.txt");
     REQUIRE(f.parsed().get(args::ALGO_ID_WORD_STR).value() == "dfs");
-}
-
-TEST_CASE("Stringify mask", "[stringify][mask]")
-{
-    const std::string mask_source = "X....\n.XXX.\n.X...\n.XXX.\n....X";
-    const args::arg_map options{{args::MASK_WORD_STR, mask_source}};
-    args a;
-    a.set({options});
-
-    masked_grid maze(mask::from_string(a.get(args::MASK_WORD_STR).value()));
-    mazes::randomizer rng;
-    rng.seed(42);
-    REQUIRE(lab::binary_tree(maze.operations(), rng));
-
-    const auto output = string_utils::stringify_grid(maze);
-    REQUIRE(std::ranges::count(output, '\n') == 11);
-    REQUIRE(std::ranges::count(output, 'X') == 9);
-    REQUIRE(output.starts_with("+---+---+---+---+---+\n| X |               |\n"));
 }
