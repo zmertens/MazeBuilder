@@ -6,7 +6,6 @@
 
 #include <optional>
 #include <string>
-#include <string_view>
 
 /// @namespace mazes
 /// @file pixels_create_state.h
@@ -22,11 +21,11 @@ namespace mazes
     public:
         /// @brief Construct a new pixels maze creation state
         /// @param ctx The context of the runtime application
-        /// @param stack The runtime stack
-        explicit pixels_create_state(const runtime_app::context& ctx, mazes::runtime_stack* stack);
+        /// @param rs The runtime stack
+        explicit pixels_create_state(const runtime_app::context& ctx, runtime_stack* rs);
 
         /// @brief Creates a maze using the specified algorithm and parameters
-        /// @param config The maze configuration
+        /// @param a arguments
         /// @param rng The randomizer for the algorithm
         /// @return A string view with the result message
         [[nodiscard]] std::any create(const args& a, randomizer& rng) noexcept override;

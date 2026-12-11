@@ -117,7 +117,7 @@ bool args::parse(const std::string& arguments, const bool has_program_name_as_fi
     }
 }
 
-bool args::parse(int argc, char** argv, const bool has_program_name_as_first_arg) const noexcept
+bool args::parse(const int argc, char** argv, const bool has_program_name_as_first_arg) const noexcept
 {
     if (argc <= 0 || !argv)
     {
@@ -209,7 +209,7 @@ std::vector<arg_map> args::get() const noexcept
     return pimpl->arguments;
 }
 
-[[nodiscard]] std::size_t args::count() const noexcept
+std::size_t args::count() const noexcept
 {
     if (!pimpl)
     {

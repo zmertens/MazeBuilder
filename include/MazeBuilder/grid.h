@@ -32,7 +32,7 @@ namespace mazes
 
         /// @brief Construct a grid using a tuple of unsigned integers
         /// @param dimensions A tuple containing the new row, column, and level counts
-        explicit grid(const grid_operations::row_col_level& dimensions);
+        explicit grid(const row_col_level& dimensions);
 
         /// @brief Copy constructor
         /// @param other
@@ -61,32 +61,32 @@ namespace mazes
 
         /// @brief Get access to const grid operations interface
         /// @return A const reference to the grid operations interface
-        const grid_operations& operations() const noexcept override;
+        [[nodiscard]] const grid_operations& operations() const noexcept override;
 
         /// @brief Get the dimensions of the grid
         /// @return A tuple containing the number of rows, columns, and levels
-        grid_operations::row_col_level get_dimensions() const noexcept override;
+        [[nodiscard]] row_col_level get_dimensions() const noexcept override;
 
         /// @brief Get detailed information of a cell in the grid
         /// @param c A shared pointer to the cell for which to retrieve information.
         /// @return A string containing detailed information about the specified cell.
-        std::string contents_of(std::shared_ptr<cell> const& c) const noexcept override;
+        [[nodiscard]] std::string contents_of(std::shared_ptr<cell> const& c) const noexcept override;
 
         /// @brief Get the background color for a cell in the grid
         /// @param c A shared pointer to the cell for which to determine the background color.
         /// @return An 8-bit unsigned integer representing the background color of the cell.
-        std::uint32_t background_color_for(std::shared_ptr<cell> const& c) const noexcept override;
+        [[nodiscard]] std::uint32_t background_color_for(std::shared_ptr<cell> const& c) const noexcept override;
 
         /// @brief Get neighbor by the cell's respective location
         /// @param c A shared pointer to the cell whose neighbor is to be retrieved.
         /// @param dir The direction in which to look for the neighbor.
         /// @return A shared pointer to the neighboring cell, or nullptr if no neighbor exists.
-        std::shared_ptr<cell> get_neighbor(std::shared_ptr<cell> const& c, Direction dir) const noexcept override;
+        [[nodiscard]] std::shared_ptr<cell> get_neighbor(std::shared_ptr<cell> const& c, Direction dir) const noexcept override;
 
-        std::size_t collect_neighbors(std::shared_ptr<cell> const& c,
+        [[nodiscard]] std::size_t collect_neighbors(std::shared_ptr<cell> const& c,
                                       std::span<std::shared_ptr<cell>, MAX_NEIGHBORS> out) const noexcept override;
 
-        std::span<const std::shared_ptr<cell>> cells() const noexcept override;
+        [[nodiscard]] std::span<const std::shared_ptr<cell>> cells() const noexcept override;
 
         /// @brief Set neighbor for a cell in a given direction
         /// @param c A shared pointer to the cell for which to set the neighbor.
@@ -97,32 +97,31 @@ namespace mazes
                           std::shared_ptr<cell> const& neighbor) noexcept override;
 
         // Convenience methods for accessing neighbors
-        std::shared_ptr<cell> get_north(const std::shared_ptr<cell>& c) const noexcept override;
-        std::shared_ptr<cell> get_south(const std::shared_ptr<cell>& c) const noexcept override;
-        std::shared_ptr<cell> get_east(const std::shared_ptr<cell>& c) const noexcept override;
-        std::shared_ptr<cell> get_west(const std::shared_ptr<cell>& c) const noexcept override;
+        [[nodiscard]] std::shared_ptr<cell> get_north(const std::shared_ptr<cell>& c) const noexcept override;
+        [[nodiscard]] std::shared_ptr<cell> get_south(const std::shared_ptr<cell>& c) const noexcept override;
+        [[nodiscard]] std::shared_ptr<cell> get_east(const std::shared_ptr<cell>& c) const noexcept override;
+        [[nodiscard]] std::shared_ptr<cell> get_west(const std::shared_ptr<cell>& c) const noexcept override;
 
         /// @brief Search for a cell by index
         /// @param index The linear index of the cell to search for.
         /// @return A shared pointer to the cell if found, or nullptr if not found.
-        std::shared_ptr<cell> search(int index) const noexcept override;
+        [[nodiscard]] std::shared_ptr<cell> search(int index) const noexcept override;
 
         /// @brief Linear index of a cell
         /// @param c A shared pointer to the cell whose index is to be determined.
         /// @return The index, or -1 if the cell does not belong to this grid
-        int index_of(const std::shared_ptr<cell>& c) const noexcept override;
+        [[nodiscard]] int index_of(const std::shared_ptr<cell>& c) const noexcept override;
 
         /// @brief Get the count of cells in the grid
         /// @return The number of cells in the grid
-        std::size_t num_cells() const noexcept override;
+        [[nodiscard]] std::size_t num_cells() const noexcept override;
 
         /// @brief Cleanup cells by cleaning up links within cells
         void clear_cells() noexcept;
 
-
         /// @brief Get the vertices
         /// @return A vector of vertices as tuples (x, y, z, w)
-        std::vector<std::tuple<int, int, int, int>> get_vertices() const noexcept override;
+        [[nodiscard]] std::vector<std::tuple<int, int, int, int>> get_vertices() const noexcept override;
 
         /// @brief Set the vertices
         /// @param vertices A vector of vertices as tuples (row, col, level, w)
@@ -130,7 +129,7 @@ namespace mazes
 
         /// @brief Get the faces
         /// @return A vector of faces, where each face is a vector of vertex indices
-        std::vector<std::vector<std::uint32_t>> get_faces() const noexcept override;
+        [[nodiscard]] std::vector<std::vector<std::uint32_t>> get_faces() const noexcept override;
 
         /// @brief Set the faces
         /// @param faces A vector of faces, where each face is a vector of vertex indices
@@ -138,20 +137,20 @@ namespace mazes
 
         /// @brief Get the pixel data for image generation
         /// @return A vector of RGBA pixel data
-        std::vector<std::uint8_t> get_pixels() const noexcept override;
+        [[nodiscard]] std::vector<std::uint8_t> get_pixels() const noexcept override;
 
         /// @brief Set the pixel data for image generation
         /// @param pixels A vector of RGBA pixel data
         void set_pixels(const std::vector<std::uint8_t>& pixels) noexcept override;
 
         /// @brief Resize: clear all cells/topology and reset dimensions.
-        void resize(grid_operations::row_col_level new_size) noexcept override;
+        void resize(row_col_level new_size) noexcept override;
 
     private:
         // Reusable cells, grown lazily and recycled by resize()
         cell_pool m_pool;
 
-        grid_operations::row_col_level m_dimensions;
+        row_col_level m_dimensions;
 
         // Store topology - which cell is neighbor to which in what direction
         // Key: cell index, Value: map of direction to neighbor cell index

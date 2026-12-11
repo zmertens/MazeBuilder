@@ -4,8 +4,6 @@
 #include <MazeBuilder/algos.h>
 #include <MazeBuilder/link_maze_and_create_state.h>
 
-#include <string_view>
-
 /// @file sw_maze_create_state.h
 /// @namespace mazes
 namespace mazes
@@ -29,7 +27,7 @@ namespace mazes
         /// @return A string view with the result message
         std::any create(const args& a, randomizer& rng) noexcept override;
 
-    private:
+    protected:
         /// @brief Get the algorithm ID for the sidewinder algorithm
         [[nodiscard]] algo get_algo_id() const noexcept override;
     };

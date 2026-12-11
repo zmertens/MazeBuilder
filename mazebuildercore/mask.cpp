@@ -218,7 +218,7 @@ mask mask::from_txt(const std::string& filename)
     return build_mask_from_lines(lines, "Mask file is empty: " + filename);
 }
 
-mask mask::from_string(std::string_view text)
+mask mask::from_string(const std::string_view text)
 {
     if (text.empty())
     {

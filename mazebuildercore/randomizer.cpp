@@ -87,7 +87,7 @@ public:
 
     void seed(std::string_view sv) noexcept
     {
-        mazes::uni_hash hasher;
+        const uni_hash hasher;
         const auto seed_value = hasher(sv);
         rng_device.seed(static_cast<std::mt19937::result_type>(seed_value));
     }

@@ -199,17 +199,17 @@ async_logger::async_logger()
 // Defined here (not defaulted in the header) since impl must be complete for unique_ptr's deleter.
 async_logger::~async_logger() = default;
 
-void async_logger::log(std::string_view message)
+void async_logger::log(std::string_view message) const
 {
     pimpl_->log(std::string{message});
 }
 
-void async_logger::flush()
+void async_logger::flush() const
 {
     pimpl_->flush();
 }
 
-void async_logger::stop() noexcept
+void async_logger::stop() const noexcept
 {
     pimpl_->stop();
 }

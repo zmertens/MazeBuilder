@@ -32,13 +32,13 @@ namespace mazes
         };
 
         /// @brief Default equality predicate for split functions
-        static constexpr auto eq = [](const auto& el, const auto& sep) -> bool
+        static constexpr auto eq = []<typename T0, typename T1>(const T0& el, const T1& sep) -> bool
         {
             using std::is_convertible_v;
             using std::is_same_v;
 
-            using ElType = decltype(el);
-            using SepType = decltype(sep);
+            using ElType = T0;
+            using SepType = T1;
 
             if constexpr (is_same_v<ElType, SepType>)
             {
@@ -91,7 +91,7 @@ namespace mazes
             using std::is_same_v;
             using std::string;
 
-            using SliceContainer = typename Oc::value_type;
+            using SliceContainer = Oc::value_type;
 
             while (it != end_it)
             {
@@ -197,14 +197,14 @@ namespace mazes
         /// @brief Removes consecutive whitespace characters from a string, leaving only single whitespace between non-whitespace characters.
         /// @param s The input string from which to strip consecutive whitespace.
         /// @return A new string with consecutive whitespace characters replaced by a single whitespace.
-        static std::string_view strip_whitespace(std::string_view sv)
+        static std::string_view strip_whitespace(const std::string_view sv)
         {
             std::string_view output_str{sv};
             output_str.remove_prefix(std::min(output_str.find_first_not_of(" \t\r\n\v\f"), output_str.size()));
             return output_str;
         }
 
-        static std::string_view strip_backticks(std::string_view sv)
+        static std::string_view strip_backticks(const std::string_view sv)
         {
             std::string_view output_str{sv};
             output_str.remove_prefix(std::min(output_str.find_first_not_of("\\`"), output_str.size()));
@@ -213,7 +213,7 @@ namespace mazes
             return output_str;
         }
 
-        static std::string_view strip_quotes(std::string_view sv)
+        static std::string_view strip_quotes(const std::string_view sv)
         {
             std::string_view output_str{sv};
             if (!output_str.empty() && ((output_str.front() == '"' && output_str.back() == '"') ||

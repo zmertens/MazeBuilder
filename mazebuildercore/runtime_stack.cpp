@@ -22,7 +22,7 @@ namespace
 }
 
 // Fully qualify runtime_stack to avoid ambiguity
-mazes::runtime_stack::runtime_stack(const mazes::runtime_app::context& ctx)
+mazes::runtime_stack::runtime_stack(const runtime_app::context& ctx)
     : runtime_context(ctx)
 {
 }

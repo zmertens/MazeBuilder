@@ -1,13 +1,9 @@
 #include <MazeBuilder/loading_state.h>
 
-#include <MazeBuilder/algos.h>
 #include <MazeBuilder/args.h>
-#include <MazeBuilder/async_logger.h>
-#include <MazeBuilder/colored_grid.h>
 #include <MazeBuilder/configurator.h>
 #include <MazeBuilder/distance_grid.h>
 #include <MazeBuilder/grid.h>
-#include <MazeBuilder/masked_grid.h>
 #include <MazeBuilder/processed_text.h>
 #include <MazeBuilder/randomizer.h>
 #include <MazeBuilder/resource_identifiers.h>
@@ -15,10 +11,6 @@
 #include <MazeBuilder/runtime_app.h>
 #include <MazeBuilder/runtime_stack.h>
 #include <MazeBuilder/state_utils.h>
-
-#include <array>
-
-#include <fmt/format.h>
 
 using namespace mazes;
 

@@ -3,7 +3,6 @@
 #include <MazeBuilder/algos.h>
 #include <MazeBuilder/lab.h>
 #include <MazeBuilder/mask.h>
-#include <MazeBuilder/randomizer.h>
 #include <MazeBuilder/state_utils.h>
 
 #include <string>

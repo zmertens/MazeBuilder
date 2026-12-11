@@ -102,7 +102,7 @@ namespace
     }
 } // namespace
 
-bool lab::binary_tree(grid_operations& ops, randomizer& rng, const lab::cell_filter& open)
+bool lab::binary_tree(const grid_operations& ops, const randomizer& rng, const cell_filter& open) noexcept
 {
     const auto d = dims_of(ops);
     bool any{false};
@@ -134,7 +134,7 @@ bool lab::binary_tree(grid_operations& ops, randomizer& rng, const lab::cell_fil
     return any;
 }
 
-bool lab::sidewinder(grid_operations& ops, randomizer& rng, const lab::cell_filter& open)
+bool lab::sidewinder(const grid_operations& ops, const randomizer& rng, const cell_filter& open) noexcept
 {
     const auto d = dims_of(ops);
     bool any{false};
@@ -157,9 +157,8 @@ bool lab::sidewinder(grid_operations& ops, randomizer& rng, const lab::cell_filt
 
                 const auto east = ops.get_east(c);
                 const bool at_east = !is_open(ops, open, east);
-                const bool at_north = !is_open(ops, open, ops.get_north(c));
 
-                if (at_east || (!at_north && rng(0, 1) == 0))
+                if (const bool at_north = !is_open(ops, open, ops.get_north(c)); at_east || (!at_north && rng(0, 1) == 0))
                 {
                     if (!at_north)
                     {
@@ -181,7 +180,7 @@ bool lab::sidewinder(grid_operations& ops, randomizer& rng, const lab::cell_filt
     return any;
 }
 
-bool lab::dfs(grid_operations& ops, randomizer& rng, const lab::cell_filter& open)
+bool lab::dfs(const grid_operations& ops, const randomizer& rng, const cell_filter& open) noexcept
 {
     const auto d = dims_of(ops);
 
@@ -229,7 +228,7 @@ bool lab::dfs(grid_operations& ops, randomizer& rng, const lab::cell_filter& ope
     return true;
 }
 
-bool lab::prims(grid_operations& ops, randomizer& rng, const lab::cell_filter& open)
+bool lab::prims(const grid_operations& ops, const randomizer& rng, const cell_filter& open) noexcept
 {
     const auto d = dims_of(ops);
 

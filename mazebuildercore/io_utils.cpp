@@ -19,18 +19,17 @@
 #endif
 
 
-
 using namespace mazes;
 
 // delimiter = "\n"
-bool io_utils::write(std::ostream& oss, std::string_view data, std::string_view delimiter) noexcept
+bool io_utils::write(std::ostream& oss, const std::string_view data, const std::string_view delimiter) noexcept
 {
     oss << data << delimiter;
 
     return oss.good();
 }
 
-bool io_utils::write_file(std::string_view filename, std::string_view data) noexcept
+bool io_utils::write_file(const std::string_view filename, const std::string_view data) noexcept
 {
     if (filename.empty())
     {
@@ -66,7 +65,7 @@ bool io_utils::write_file(std::string_view filename, std::string_view data) noex
     return out_writer.good();
 }
 
-bool io_utils::is_valid_path(std::string_view path) noexcept
+bool io_utils::is_valid_path(const std::string_view path) noexcept
 {
     try
     {
@@ -79,14 +78,14 @@ bool io_utils::is_valid_path(std::string_view path) noexcept
     }
 }
 
-bool io_utils::is_an_absolute_path(std::string_view path) noexcept
+bool io_utils::is_an_absolute_path(const std::string_view path) noexcept
 {
     std::filesystem::path p(path);
 
     return p.is_absolute();
 }
 
-std::string io_utils::parent_path(std::string_view filepath) noexcept
+std::string io_utils::parent_path(const std::string_view filepath) noexcept
 {
     const std::filesystem::path p(filepath);
 
@@ -113,20 +112,20 @@ std::vector<std::uint8_t> io_utils::read_file_to_bytes(const std::filesystem::pa
     return buffer;
 }
 
-bool io_utils::write_png(const std::filesystem::path& file_path, const std::vector<std::uint8_t>& pixels, int width,
-                         int height) noexcept
+bool io_utils::write_png(const std::filesystem::path& file_path, const std::vector<std::uint8_t>& pixels, const int width,
+                         const int height) noexcept
 {
     return stbi_write_png(file_path.string().c_str(), width, height, 4, pixels.data(), width * 4) != 0;
 }
 
-bool io_utils::write_jpg(const std::filesystem::path& file_path, const std::vector<std::uint8_t>& pixels, int width,
-                         int height, int quality) noexcept
+bool io_utils::write_jpg(const std::filesystem::path& file_path, const std::vector<std::uint8_t>& pixels, const int width,
+                         const int height, const int quality) noexcept
 {
     return stbi_write_jpg(file_path.string().c_str(), width, height, 4, pixels.data(), quality) != 0;
 }
 
-bool io_utils::write_bmp(const std::filesystem::path& file_path, const std::vector<std::uint8_t>& pixels, int width,
-                         int height) noexcept
+bool io_utils::write_bmp(const std::filesystem::path& file_path, const std::vector<std::uint8_t>& pixels, const int width,
+                         const int height) noexcept
 {
     return stbi_write_bmp(file_path.string().c_str(), width, height, 4, pixels.data()) != 0;
 }

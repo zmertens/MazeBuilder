@@ -1,6 +1,5 @@
 #include <MazeBuilder/pixels_create_state.h>
 
-#include <MazeBuilder/args.h>
 #include <MazeBuilder/async_logger.h>
 #include <MazeBuilder/configurator.h>
 #include <MazeBuilder/distance_grid.h>
@@ -10,13 +9,10 @@
 #include <MazeBuilder/io_utils.h>
 #include <MazeBuilder/output_formats.h>
 #include <MazeBuilder/randomizer.h>
-#include <MazeBuilder/resource_identifiers.h>
 #include <MazeBuilder/state_utils.h>
-#include <MazeBuilder/string_utils.h>
 
 #include <algorithm>
 #include <array>
-#include <cctype>
 #include <cmath>
 #include <cstdint>
 #include <exception>
@@ -89,7 +85,7 @@ namespace
 
         const auto to_byte = [](const float channel) -> std::uint8_t
         {
-            const int value_255 = static_cast<int>((channel * 255.0f) + 0.5f);
+            const int value_255 = static_cast<int>(std::lround(channel * 255.0f + 0.5f));
             return static_cast<std::uint8_t>(std::clamp(value_255, 0, 255));
         };
 
@@ -97,8 +93,8 @@ namespace
     }
 }
 
-pixels_create_state::pixels_create_state(const runtime_app::context& ctx, runtime_stack* stack)
-    : write_to_output_state(ctx, stack)
+pixels_create_state::pixels_create_state(const runtime_app::context& ctx, runtime_stack* rs)
+    : write_to_output_state(ctx, rs)
 {
 }
 
@@ -108,9 +104,8 @@ bool pixels_create_state::write_output(const std::string& output_target,
     try
     {
         auto& grid_ref = grid_mapper->get(current_grid_id);
-        const auto pixels = grid_ref.operations().get_pixels();
 
-        if (!pixels.empty() && m_image_width > 0 && m_image_height > 0)
+        if (const auto pixels = grid_ref.operations().get_pixels(); !pixels.empty() && m_image_width > 0 && m_image_height > 0)
         {
             std::string ext;
             if (const auto e{std::filesystem::path(output_target).extension().string()}; !e.empty())

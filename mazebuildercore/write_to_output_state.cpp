@@ -8,6 +8,7 @@
 #include <MazeBuilder/grid_interface.h>
 #include <MazeBuilder/grid_operations.h>
 #include <MazeBuilder/output_formats.h>
+#include <MazeBuilder/processed_text.h>
 #include <MazeBuilder/randomizer.h>
 #include <MazeBuilder/resource_identifiers.h>
 #include <MazeBuilder/resource_management.h>
@@ -17,8 +18,6 @@
 #include <fmt/format.h>
 
 #include <string>
-#include <type_traits>
-#include <variant>
 
 using namespace mazes;
 
@@ -73,11 +72,10 @@ bool write_to_output_state::update(randomizer& rng, [[maybe_unused]] double delt
     auto out = creator->create_as<std::string>(parsed_args, rng).value_or(std::string{});
 
     std::string output_target;
-    auto stdout_format = output_format::TOTAL;
-    if (const auto it = parsed_args_front.find(mazes::args::OUTPUT_ID_WORD_STR); it != parsed_args_front.cend())
+    if (const auto it = parsed_args_front.find(args::OUTPUT_ID_WORD_STR); it != parsed_args_front.cend())
     {
         // Bare keywords (stdout, text, obj) print to stdout instead of writing a file.
-        stdout_format = stdout_format_from_sv(it->second);
+        const auto stdout_format = stdout_format_from_sv(it->second);
         output_target = stdout_format != output_format::TOTAL ? "" : it->second;
     }
     if (parsed_args_front.contains(args::BASE64_WORD_STR))
@@ -106,7 +104,7 @@ bool write_to_output_state::update(randomizer& rng, [[maybe_unused]] double delt
     request_stack_pop();
     if (state_utils::advance_args(get_context()))
     {
-        request_stack_push(state::ID::PARSE);
+        request_stack_push(ID::PARSE);
     }
 
     return true;

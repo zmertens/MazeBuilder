@@ -5,11 +5,8 @@
 #include <iterator>
 #include <string_view>
 #include <unordered_set>
-#include <cmath>
-#include <cstdint>
 #include <filesystem>
 #include <ranges>
-#include <sstream>
 #include <tuple>
 #include <vector>
 
@@ -18,7 +15,6 @@
 #include <MazeBuilder/barriers.h>
 #include <MazeBuilder/grid_interface.h>
 #include <MazeBuilder/grid_operations.h>
-#include <MazeBuilder/output_formats.h>
 #include <MazeBuilder/randomizer.h>
 
 using namespace mazes;
@@ -80,8 +76,8 @@ std::string string_utils::stringify_grid(const grid_interface& grid)
                 top.append(padding / 2, ' ');
                 top += content;
                 top.append(padding - padding / 2, ' ');
-                top += (c && east && c->is_linked(east)) ? ' ' : V_WALL;
-                bottom += (c && south && c->is_linked(south)) ? horizontal_gap : horizontal_wall;
+                top += c && east && c->is_linked(east) ? ' ' : V_WALL;
+                bottom += c && south && c->is_linked(south) ? horizontal_gap : horizontal_wall;
                 bottom += CORNER;
             }
             lines.push_back(std::move(top));
@@ -168,7 +164,7 @@ std::string string_utils::make_mask_source(const std::string& pattern) noexcept
         }
     }
 
-    randomizer rng{};
+    const randomizer rng{};
     rng.seed(std::string_view{seed_seq});
 
     const auto samples = rng.sample_int_n(0, 1, static_cast<int>(rows * cols));

@@ -4,7 +4,7 @@
 
 using namespace mazes;
 
-void cell_pool::acquire(std::uint8_t rows, std::uint8_t cols, std::uint8_t levels)
+void cell_pool::acquire(const std::uint8_t rows, const std::uint8_t cols, const std::uint8_t levels)
 {
     release();
 
@@ -44,7 +44,7 @@ void cell_pool::release() noexcept
 
 std::span<const std::shared_ptr<cell>> cell_pool::view() const noexcept
 {
-    return std::span<const std::shared_ptr<cell>>{m_cells}.first(m_active);
+    return std::span{m_cells}.first(m_active);
 }
 
 std::shared_ptr<cell> cell_pool::at(const int index) const noexcept

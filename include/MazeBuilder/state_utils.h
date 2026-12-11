@@ -53,7 +53,7 @@ namespace mazes
         // Reseeds rng from the parsed "seed" arg so repeated apply() calls with the same
         // seed reproduce identical topology; the rng is otherwise shared and keeps advancing.
         static void reseed_from_args(const std::unordered_map<std::string, std::string>& args,
-                                     randomizer& rng) noexcept;
+                                     const randomizer& rng) noexcept;
 
         template <typename... Mappers>
         static void validate_mappers(Mappers&&... mapper) noexcept;

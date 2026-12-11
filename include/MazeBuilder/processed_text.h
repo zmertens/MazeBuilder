@@ -54,9 +54,9 @@ namespace mazes
         /// @return True if the processed artifact is finalized, false otherwise
         [[nodiscard]] bool is_processed() const noexcept
         {
-            return std::visit([](const auto& value) -> bool
+            return std::visit([]<typename T0>(const T0& value) -> bool
             {
-                using T = std::decay_t<decltype(value)>;
+                using T = std::decay_t<T0>;
                 if constexpr (std::is_same_v<T, std::monostate>)
                 {
                     return false;
@@ -78,9 +78,9 @@ namespace mazes
 
         static std::string to_string(const artifacts& artifact) noexcept
         {
-            return std::visit([](const auto& value) -> std::string
+            return std::visit([]<typename T0>(const T0& value) -> std::string
             {
-                using T = std::decay_t<decltype(value)>;
+                using T = std::decay_t<T0>;
                 if constexpr (std::is_same_v<T, std::monostate>)
                 {
                     return {};
