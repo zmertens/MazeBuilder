@@ -7,6 +7,7 @@
 #include <unordered_set>
 #include <filesystem>
 #include <ranges>
+#include <stdexcept>
 #include <tuple>
 #include <vector>
 
@@ -22,6 +23,65 @@ using namespace mazes;
 std::string string_utils::concat(const std::string& a, const std::string& b) noexcept
 {
     return fmt::format("{}{}", a, b);
+}
+
+std::string string_utils::ensure_mask_source(const std::string_view pattern, const unsigned int repetitions)
+{
+    if (pattern.empty() || repetitions == 0)
+    {
+        throw std::invalid_argument("Mask pattern and repetition count must be nonempty and positive");
+    }
+
+    std::vector<std::string> rows;
+    strsplit(pattern, rows, '\n');
+    for (auto& row : rows)
+    {
+        if (row.ends_with('\r'))
+        {
+            row.pop_back();
+        }
+        if (row.empty() || row.size() != rows.front().size())
+        {
+            throw std::invalid_argument("Mask pattern must have nonempty rows of equal width");
+        }
+    }
+
+    const auto ensure_border = [&rows, repetitions]()
+    {
+        std::string result;
+        const auto limit = result.max_size();
+        if (rows.front().size() > (limit - 3) / repetitions ||
+            rows.size() > (limit - 2) / repetitions)
+        {
+            throw std::length_error("Replicated mask dimensions are too large");
+        }
+        const auto width = rows.front().size() * repetitions;
+        const auto height = rows.size() * repetitions;
+        if (height + 2 > limit / (width + 3))
+        {
+            throw std::length_error("Replicated mask string is too large");
+        }
+        result.reserve((height + 2) * (width + 3) - 1);
+        const std::string border(width + 2, 'X');
+        result += border;
+        for (unsigned int vertical = 0; vertical < repetitions; ++vertical)
+        {
+            for (const auto& row : rows)
+            {
+                result += "\nX";
+                for (unsigned int horizontal = 0; horizontal < repetitions; ++horizontal)
+                {
+                    result += row;
+                }
+                result += 'X';
+            }
+        }
+        result += '\n';
+        result += border;
+        return result;
+    };
+
+    return ensure_border();
 }
 
 std::string string_utils::stringify_grid(const grid_interface& grid)

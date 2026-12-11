@@ -34,13 +34,11 @@ TEST_CASE("E2E benchmarking with runtime_app->apply", "[apply]")
         "{\"rows\":\"100\",\"columns\":\"101\",\"levels\":\"8\",\"seed\":\"3\",\"algo\":\"dfs\"},"
         "{\"rows\":\"100\",\"columns\":\"101\",\"levels\":\"4\",\"seed\":\"5\",\"algo\":\"binary_tree\"},"
         "{\"mask\":\"" +
-        mask_src + "\",\"distances\":\"[]\",\"seed\":\"8\",\"algo\":\"prims\"}"
-        "]`";
+        mask_src + R"(","distances":"[]","seed":"8","algo":"prims"}]`)";
 
     auto printer = [input](auto&& time, const auto iterations)
     {
         const double total_ms = mazes::progress<>::to_double_from_duration(time);
-        fmt::println("Benchmark: input={}", input);
         fmt::print("Benchmark: runtime apply took {:.4f} milliseconds total for {} iterations ({:.6f} ms/apply)\n",
                    total_ms,
                    iterations,
@@ -49,7 +47,7 @@ TEST_CASE("E2E benchmarking with runtime_app->apply", "[apply]")
 
     constexpr auto ITERATIONS = 100;
 
-    auto benchmark = [=](auto sv, auto iterations) -> void
+    auto benchmark = [=](const auto& sv, auto iterations) -> void
     {
         std::ranges::for_each(std::views::iota(0, iterations), [sv](auto)
         {
