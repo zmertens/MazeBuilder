@@ -38,14 +38,14 @@ namespace mazes
         /// @param map
         /// @param pretty_print Number of spaces to use for indenting the JSON string
         /// @return JSON string representation of the map
-        static std::string from(const std::unordered_map<std::string, std::string>& map,
+        static std::string dump_s(const std::unordered_map<std::string, std::string>& map,
                                 int pretty_print = 4) noexcept;
 
         /// @brief Get the contents of a vector of maps as a JSON string
-        /// @param arr
+        /// @param vec
         /// @param pretty_print Number of spaces to use for indenting the JSON string
         /// @return JSON string representation of the vector of maps
-        static std::string from(const std::vector<std::unordered_map<std::string, std::string>>& arr,
+        static std::string dump_s(const std::vector<std::unordered_map<std::string, std::string>>& vec,
                                 int pretty_print = 4) noexcept;
 
         /// @brief Parse and set a JSON string into a C++ map

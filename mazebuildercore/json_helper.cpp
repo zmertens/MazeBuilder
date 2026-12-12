@@ -27,15 +27,15 @@ public:
         return my_json.dump(pretty_print);
     }
 
-    static std::string dump_s(const std::vector<std::unordered_map<std::string, std::string>>& arr,
+    static std::string dump_s(const std::vector<std::unordered_map<std::string, std::string>>& vec,
                               const int pretty_print = 4) noexcept
     {
         nlohmann::json array_json = nlohmann::json::array();
 
-        for (const auto& config_map : arr)
+        for (const auto& array_of_args : vec)
         {
             nlohmann::json obj;
-            for (const auto& [key, value_str] : config_map)
+            for (const auto& [key, value_str] : array_of_args)
             {
                 try
                 {
@@ -203,19 +203,19 @@ json_helper& json_helper::operator=(const json_helper& other)
 /// @param map
 /// @param pretty_print 4
 /// @return
-std::string json_helper::from(const std::unordered_map<std::string, std::string>& map, const int pretty_print) noexcept
+std::string json_helper::dump_s(const std::unordered_map<std::string, std::string>& map, const int pretty_print) noexcept
 {
     return json_helper_impl::dump_s(std::cref(map), pretty_print);
 }
 
 /// @brief Dump a vector of maps to a JSON string
-/// @param arr
+/// @param vec
 /// @param pretty_print 4
 /// @return
-std::string json_helper::from(const std::vector<std::unordered_map<std::string, std::string>>& arr,
+std::string json_helper::dump_s(const std::vector<std::unordered_map<std::string, std::string>>& vec,
                               const int pretty_print) noexcept
 {
-    return json_helper_impl::dump_s(std::cref(arr), pretty_print);
+    return json_helper_impl::dump_s(std::cref(vec), pretty_print);
 }
 
 bool json_helper::from(const std::string& s, std::unordered_map<std::string, std::string>& m) noexcept
