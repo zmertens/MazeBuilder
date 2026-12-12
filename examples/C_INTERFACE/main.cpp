@@ -1,4 +1,4 @@
-#include "maze_dll.h"
+#include "maze_builder_wrapper.h"
 
 #include <cstdio>
 #include <cstdlib>

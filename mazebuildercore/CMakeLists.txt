@@ -138,6 +138,7 @@ add_library(MazeBuilder::MazeBuilder_obj ALIAS ${MAZE_BUILDER_LIB_OUT}_obj)
 # Shared build
 if(NOT EMSCRIPTEN)
     add_library(${MAZE_BUILDER_LIB_OUT}_shared SHARED)
+    set_target_properties(${MAZE_BUILDER_LIB_OUT}_shared PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
     target_link_libraries(${MAZE_BUILDER_LIB_OUT}_shared PUBLIC ${MAZE_BUILDER_LIB_OUT}_obj PRIVATE fmt::fmt)
     add_library(MazeBuilder::MazeBuilder_shared ALIAS ${MAZE_BUILDER_LIB_OUT}_shared)
 endif()

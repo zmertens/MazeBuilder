@@ -1,6 +1,6 @@
 // Simple C-wrapper style functions for making a Lua binding
 
-#include "maze_dll.h"
+#include "maze_builder_wrapper.h"
 
 #include <algorithm>
 #include <MazeBuilder/bytes.h>

@@ -172,7 +172,7 @@ This same runtime facade is used by the CLI and example applications.
 | `MAZE_BUILDER_MEMCHECK` | `OFF` | Enable Valgrind / Memcheck support |
 | `MAZE_BUILDER_WARNINGS_AS_ERRORS` | `OFF` | Treat GCC/Clang (`-Wall -Wextra -Wpedantic`) and MSVC (`/W4`) warnings as errors |
 | `MAZE_BUILDER_SANITIZE` | `OFF` | Build with AddressSanitizer and UndefinedBehaviorSanitizer (GCC/Clang) |
-| `MAZE_BUILDER_BUILD_SHARED` | `OFF` | Build shared library instead of static library |
+| `MAZE_BUILDER_BUILD_SHARED` | `OFF` | Link the default MazeBuilder target to the shared library instead of the static library |
 
 ### Build commands
 
@@ -192,9 +192,11 @@ By default, the static library is built.
 
 | Platform | static lib | shared lib |
 | -------- | ---------- | ---------- |
-| Windows | `mazebuildercore_static.lib` | `mazebuildercore_shared.dll` |
+| Windows | `mazebuildercore_static.lib` | `mazebuildercore_shared.dll` and import library `mazebuildercore_shared.lib` |
 | Linux | `libmazebuildercore_static.a` | `libmazebuildercore_shared.so` |
 | MacOS | `libmazebuildercore_static.a` | `libmazebuildercore_shared.dylib` |
+
+On Windows, executables using the shared library need `mazebuildercore_shared.dll` beside the executable or in `PATH` at runtime.
 
 ### Testing
 

@@ -1,4 +1,4 @@
-// Simple C-wrapper style functions for making a shared-DLL file
+// Simple C-wrapper style functions for making a shared-library file
 
 #pragma once
 #ifdef _WIN32
@@ -7,7 +7,7 @@
 #define MAZE_API __attribute__((visibility("default")))
 #endif
 
-/// @file maze_dll.h
+/// @file maze_builder_wrapper.h
 /// @brief C-style interface for MazeBuilder
 
 #ifdef __cplusplus
