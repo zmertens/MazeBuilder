@@ -7,7 +7,7 @@ Maze Builder is a maze generation library with random number generation (seeds).
 Here is a help message from the included command-line interface (CLI) program `mazebuildercli`:
 
 ```shell
-mazebuildercli v8.12.814 - '7c6d7ef'
+mazebuildercli v8.13.0 - 'f6be5ba'
 
 Converts mazes to terminal output and into simple data formats
 

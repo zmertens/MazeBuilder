@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <array>
-#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -12,7 +11,6 @@
 #include <ranges>
 #include <string>
 #include <string_view>
-#include <vector>
 
 #include <MazeBuilder/runtime_app.h>
 #include <MazeBuilder/bytes.h>
