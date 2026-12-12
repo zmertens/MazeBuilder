@@ -11,12 +11,18 @@ add_executable(test_c_interface main.cpp maze_builder_wrapper.cpp)
 target_compile_features(test_c_interface PRIVATE cxx_std_20)
 target_link_libraries(test_c_interface PRIVATE MazeBuilder::MazeBuilder)
 
-# On Windows, copy the MazeBuilder shared libraries next to the executable
-if (WIN32 AND BUILD_SHARED_LIBS)
-    add_custom_command(
-            TARGET test_c_interface POST_BUILD
-            COMMAND "${CMAKE_COMMAND}" -E copy
-            $<TARGET_FILE:MazeBuilder::MazeBuilder>
-            $<TARGET_FILE_DIR:test_c_interface>
-            VERBATIM)
-endif ()
+# Deploy shared dependencies next to each Windows runtime target.
+if(WIN32)
+    foreach(dependency MazeBuilder::MazeBuilder fmt::fmt)
+        get_target_property(dependency_type ${dependency} TYPE)
+        if(dependency_type STREQUAL "SHARED_LIBRARY")
+            foreach(consumer test_c_interface maze_builder_wrapper)
+                add_custom_command(TARGET ${consumer} POST_BUILD
+                    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                        "$<TARGET_FILE:${dependency}>"
+                        "$<TARGET_FILE_DIR:${consumer}>"
+                    VERBATIM)
+            endforeach()
+        endif()
+    endforeach()
+endif()

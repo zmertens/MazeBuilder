@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -10,6 +11,8 @@
 /// @namespace mazes
 namespace mazes
 {
+    enum class output_format : unsigned int;
+
     /// @class io_utils
     /// @brief Handles file writing for text, stdout, and object files
     class io_utils
@@ -46,6 +49,11 @@ namespace mazes
         /// @param file_path Full file path
         /// @return The file contents as bytes, or an empty vector on failure
         static std::vector<std::uint8_t> read_file_to_bytes(const std::filesystem::path& file_path) noexcept;
+
+        /// @brief Encode RGBA pixels as PNG, JPEG, or BMP bytes in memory.
+        /// @return True on success; false for unsupported formats or encoding failures.
+        static bool encode_image(output_format format, const std::vector<std::uint8_t>& pixels,
+                                 int width, int height, std::string& output) noexcept;
 
         /// @brief Writes pixel data to a PNG image file.
         /// @param file_path The filesystem path where the PNG file will be written.

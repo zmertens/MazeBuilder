@@ -7,6 +7,7 @@
 #include <MazeBuilder/create_contract.h>
 #include <MazeBuilder/grid_interface.h>
 #include <MazeBuilder/grid_operations.h>
+#include <MazeBuilder/io_utils.h>
 #include <MazeBuilder/output_formats.h>
 #include <MazeBuilder/processed_text.h>
 #include <MazeBuilder/randomizer.h>
@@ -17,6 +18,7 @@
 
 #include <fmt/format.h>
 
+#include <filesystem>
 #include <string>
 
 using namespace mazes;
@@ -56,6 +58,12 @@ void write_to_output_state::draw() const noexcept
     // Implementation of the draw function
 }
 
+bool write_to_output_state::prepare_base64_content([[maybe_unused]] const std::string& output_target,
+                                                   [[maybe_unused]] std::string& output_content) noexcept
+{
+    return true;
+}
+
 bool write_to_output_state::update(randomizer& rng, [[maybe_unused]] double delta_time) noexcept
 {
     const auto& parsed_args{args_mapper->get(args_identifier::PARSED)};
@@ -78,24 +86,44 @@ bool write_to_output_state::update(randomizer& rng, [[maybe_unused]] double delt
         const auto stdout_format = stdout_format_from_sv(it->second);
         output_target = stdout_format != output_format::TOTAL ? "" : it->second;
     }
-    if (parsed_args_front.contains(args::BASE64_WORD_STR))
+    const bool base64 = parsed_args_front.contains(args::BASE64_WORD_STR);
+    bool content_ready = true;
+    if (base64)
     {
-        out = bytes::encode(out);
+        content_ready = prepare_base64_content(output_target, out);
+        if (content_ready)
+        {
+            out = bytes::encode(out);
+        }
+        else
+        {
+            async_logger::instance()->log("Failed to prepare Base64 output for " + output_target);
+            out.clear();
+        }
     }
 
     // Image states produce no text content but still write their pixels to the target
-    if (!output_target.empty())
+    if (!output_target.empty() && content_ready)
     {
-        if (write_output(output_target, out))
+        auto destination = output_target;
+        if (base64)
+        {
+            destination = std::filesystem::path(output_target).replace_extension(".base64").string();
+        }
+        if (base64 ? io_utils::write_file(destination, out) : write_output(destination, out))
         {
             if (out.empty())
             {
-                out = "Successfully wrote maze to " + output_target;
+                out = "Successfully wrote maze to " + destination;
             }
         }
         else
         {
-            async_logger::instance()->log("Failed to write maze to " + output_target);
+            async_logger::instance()->log("Failed to write maze to " + destination);
+            if (base64)
+            {
+                out.clear();
+            }
         }
     }
 

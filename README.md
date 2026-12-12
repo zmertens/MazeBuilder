@@ -2,14 +2,9 @@
 
 Maze Builder is a maze generation library with random number generation (seeds). It is used for converting mazes into visualizable 2D or 3D objects (see output formats in [CLI Quick Start](#cli-quick-start)). The objects can be imported into game engines, image and text processors, and art.
 
-This repository contains:
-
-- **Core library**: reusable data structures, generation algorithms, and output pipelines as found in `include/MazeBuilder`
-- **Examples**: The examples contain a command-line program which can be built as a desktop executable, or as a WebAssemly module and ran with the included NodeJS script. There is a graphics app called `amazing`. Run `amazing` and press *B* to build and visualize mazes with cool SFML shader effects and maze solving with physics.
-
 ## CLI Quick Start
 
-Printing out the help and version messages.
+Here is a help message from the included command-line interface (CLI) program `mazebuildercli`:
 
 ```shell
 mazebuildercli v8.12.796 - 'fd91fba'
@@ -28,7 +23,7 @@ Example: mazebuildercli --mask="X....\n.XXX.\n....X" --output=stdout
 
 	-a, --algo         algorithm to apply to maze links
 	                     [binary_tree, sidewinder, dfs, prims]
-	-b, --base64       output maze as base64 encoded string (stdout, text, or obj)
+	-b, --base64       encode output as base64 (files use the .base64 extension)
 	-c, --columns      columns [max: 100]
 	-d, --distances    count cells with optional [start, end] inclusive
 	                     example: '-d [0:10]'
@@ -58,6 +53,10 @@ The library is organized around a few core concepts:
 - **`runtime_app`**: the main application facade that parses input and produces output
 
 Output routing is based on `--output`; file extensions select the formatting automatically.
+With `--base64`, the selected output is encoded after formatting. For example,
+`-o out.png -b` writes the Base64-encoded PNG bytes to `out.base64`, while
+`-o out.txt -b` writes encoded maze text to `out.base64`. The original file is
+not written. Without a file target, the encoded text or OBJ is returned on stdout.
 
 ### Masked maze details
 
@@ -126,7 +125,9 @@ Array-style JSON files can be used to store multiple configurations.
 ```json
 [
   { "rows": 10, "columns": 10, "algo": "dfs", "output": "maze1.txt" },
-  { "rows": 20, "columns": 12, "algo": "sidewinder", "output": "maze2.txt" }
+  { "rows": 20, "columns": 11, "algo": "sidewinder", "output": "maze2.jpg", "seed": 1 },
+  { "rows": 30, "columns": 12, "algo": "prims", "output": "maze3.png", "distances": true },
+  { "rows": 40, "columns": 13, "algo": "binary_tree", "output": "maze4.obj" }
 ]
 ```
 
@@ -155,6 +156,7 @@ This same runtime facade is used by the CLI and example applications.
 | Executable | Location | Purpose |
 |---|---|---|
 | `amazing` | `examples/Amazing` | 2D maze visualization |
+| `test_c_interface` | `examples/C_INTERFACE` | wrapper for a C interface |
 | `mazebuildercli` | `examples/CLI` | Command-line maze generation |
 
 ## Build and test

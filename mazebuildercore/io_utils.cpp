@@ -1,4 +1,5 @@
 #include <MazeBuilder/io_utils.h>
+#include <MazeBuilder/output_formats.h>
 
 #include <filesystem>
 #include <fstream>
@@ -20,6 +21,31 @@
 
 
 using namespace mazes;
+
+namespace
+{
+    struct image_buffer
+    {
+        std::string data;
+        bool failed{false};
+    };
+
+    void append_image_data(void* context, void* data, int size) noexcept
+    {
+        auto& buffer = *static_cast<image_buffer*>(context);
+        if (!buffer.failed)
+        {
+            try
+            {
+                buffer.data.append(static_cast<const char*>(data), static_cast<std::size_t>(size));
+            }
+            catch (const std::exception&)
+            {
+                buffer.failed = true;
+            }
+        }
+    }
+}
 
 // delimiter = "\n"
 bool io_utils::write(std::ostream& oss, const std::string_view data, const std::string_view delimiter) noexcept
@@ -110,6 +136,40 @@ std::vector<std::uint8_t> io_utils::read_file_to_bytes(const std::filesystem::pa
     }
 
     return buffer;
+}
+
+bool io_utils::encode_image(const output_format format, const std::vector<std::uint8_t>& pixels,
+                            const int width, const int height, std::string& output) noexcept
+{
+    output.clear();
+    if (width <= 0 || height <= 0 || pixels.size() / 4u < static_cast<std::size_t>(width) * static_cast<std::size_t>(height))
+    {
+        return false;
+    }
+
+    image_buffer buffer;
+    int success = 0;
+    switch (format)
+    {
+    case output_format::PNG:
+        success = stbi_write_png_to_func(append_image_data, &buffer, width, height, 4, pixels.data(), width * 4);
+        break;
+    case output_format::JPG:
+    case output_format::JPEG:
+        success = stbi_write_jpg_to_func(append_image_data, &buffer, width, height, 4, pixels.data(), 95);
+        break;
+    case output_format::BMP:
+        success = stbi_write_bmp_to_func(append_image_data, &buffer, width, height, 4, pixels.data());
+        break;
+    default:
+        return false;
+    }
+    if (success == 0 || buffer.failed || buffer.data.empty())
+    {
+        return false;
+    }
+    output = std::move(buffer.data);
+    return true;
 }
 
 bool io_utils::write_png(const std::filesystem::path& file_path, const std::vector<std::uint8_t>& pixels, const int width,

@@ -35,6 +35,11 @@ namespace
         std::string token;
         while (input >> std::quoted(token))
         {
+            if (token == "-b" || token == "--base64" || token.starts_with("--base64=") ||
+                token.starts_with("-b="))
+            {
+                return true;
+            }
             if (token == "--output" || token == "-o")
             {
                 if (!(input >> std::quoted(token)))

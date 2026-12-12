@@ -117,6 +117,7 @@ bool pixels_create_state::write_output(const std::string& output_target,
             case output_format::PNG:
                 return io_utils::write_png(output_target, pixels, m_image_width, m_image_height);
             case output_format::JPG:
+            case output_format::JPEG:
                 return io_utils::write_jpg(output_target, pixels, m_image_width, m_image_height);
             case output_format::BMP: [[fallthrough]];
             default:
@@ -130,11 +131,29 @@ bool pixels_create_state::write_output(const std::string& output_target,
         return false;
     }
 
-    return true;
+    return false;
+}
+
+bool pixels_create_state::prepare_base64_content(const std::string& output_target, std::string& output_content) noexcept
+{
+    try
+    {
+        const auto ext = std::filesystem::path(output_target).extension().string();
+        const auto format = to_output_format_from_sv(ext.empty() ? "" : ext.substr(1));
+        const auto pixels = grid_mapper->get(current_grid_id).operations().get_pixels();
+        return io_utils::encode_image(format, pixels, m_image_width, m_image_height, output_content);
+    }
+    catch (const std::exception& e)
+    {
+        async_logger::instance()->log(fmt::format("Failed to encode image '{}': {}\n", output_target, e.what()));
+        return false;
+    }
 }
 
 std::any pixels_create_state::create(const args& a, randomizer& rng) noexcept
 {
+    m_image_width = 0;
+    m_image_height = 0;
     const auto config = make_config(a);
 
     if (!grid_mapper)
@@ -261,6 +280,8 @@ std::any pixels_create_state::create(const args& a, randomizer& rng) noexcept
     }
     catch (const std::exception& e)
     {
+        m_image_width = 0;
+        m_image_height = 0;
         async_logger::instance()->log(fmt::format("Pixel generation failed: {}\n", e.what()));
         return {};
     }

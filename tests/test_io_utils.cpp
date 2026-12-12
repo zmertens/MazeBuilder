@@ -108,3 +108,13 @@ TEST_CASE (
 
     REQUIRE(oss.str() == data + "\n");
 }
+
+TEST_CASE("Image encoding rejects invalid input", "[io_utils][image]")
+{
+    const std::vector<std::uint8_t> pixels(4, 255);
+    std::string output{"old"};
+    REQUIRE_FALSE(io_utils::encode_image(output_format::PNG, pixels, 0, 1, output));
+    REQUIRE(output.empty());
+    REQUIRE_FALSE(io_utils::encode_image(output_format::PNG, pixels, 2, 1, output));
+    REQUIRE_FALSE(io_utils::encode_image(output_format::OBJ, pixels, 1, 1, output));
+}

@@ -87,7 +87,7 @@ namespace
                 "\t-a, --algo         algorithm to apply to maze links\n"
                 "\t                     [" +
                 help_parts.at(HelpPartsIndex::ALGOS) + "]\n"
-                "\t-b, --base64       output maze as base64 encoded string (stdout, text, or obj)\n"
+                "\t-b, --base64       encode output as base64 (files use the .base64 extension)\n"
                 "\t-c, --columns      columns [max: " +
                 std::to_string(mazes::configurator::MAX_COLUMNS) + "]\n"
                 "\t-d, --distances    count cells with optional [start, end] inclusive\n"

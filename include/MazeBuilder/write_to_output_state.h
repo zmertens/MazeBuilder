@@ -54,6 +54,10 @@ namespace mazes
         [[nodiscard]] virtual bool write_output(const std::string& output_target,
                                                 const std::string& output_content) noexcept = 0;
 
+        /// @brief Prepare the original-format bytes before Base64 encoding.
+        [[nodiscard]] virtual bool prepare_base64_content(const std::string& output_target,
+                                                          std::string& output_content) noexcept;
+
         args_manager* args_mapper;
         grid_manager* grid_mapper;
         processed_text_manager* processed_text_mapper;

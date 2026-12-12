@@ -3,8 +3,11 @@
 Build with `-DMAZE_BUILDER_EXAMPLES=ON` .
 
 Targets:
-- `mazebuilder_dll_test`: wraps user arguments and sends to the `maze` function
-- `maze.dll`: loadable module
+- `test_c_interface`: wraps user arguments and sends to the `maze` function
+- `maze_builder_wrapper`: loadable module (DLL file on Windows)
+
+On Windows, shared MazeBuilder and fmt libraries are copied beside each target
+when it is built.
 
 ```lua
 local ffi = require("ffi")
@@ -25,11 +28,4 @@ local function maze(args)
 end
 
 print(maze("--rows=10 --columns=10 --algo=dfs"))
-```
-
-
-`maze(args)` takes CLI-style arguments and returns the result as a string:
-
-```lua
-print(maze("--rows=5 --columns=5 --algo=dfs --seed=1"))
 ```

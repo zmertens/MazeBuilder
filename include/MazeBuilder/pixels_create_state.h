@@ -35,6 +35,9 @@ namespace mazes
         [[nodiscard]] bool
         write_output(const std::string& output_target, const std::string& output_content) noexcept override;
 
+        [[nodiscard]] bool
+        prepare_base64_content(const std::string& output_target, std::string& output_content) noexcept override;
+
     private:
         int m_image_width{0};
         int m_image_height{0};

@@ -114,9 +114,113 @@ TEST_CASE("Base64 output flag encodes supported text and OBJ output", "[apply][b
         mazes::bytes::encode(plain));
 
     test_output_dir output_dir{"test_runtime_base64_text"};
-    const auto text_path = output_dir.path / "encoded.txt";
-    REQUIRE(app->apply("-r 3 -c 4 -s 7 -o " + text_path.string() + " -b") == mazes::bytes::encode(plain));
-    std::ifstream text_file{text_path};
-    const std::string encoded_file{std::istreambuf_iterator<char>{text_file}, std::istreambuf_iterator<char>{}};
-    REQUIRE(mazes::bytes::decode(encoded_file) == plain);
+    for (const std::string extension : {".txt", ".text", ".json", ".obj", ".unknown", ""})
+    {
+        const auto text_path = output_dir.path / ("encoded" + extension);
+        auto encoded_path = text_path;
+        encoded_path.replace_extension(".base64");
+        const std::string expected = extension == ".obj" ? plain_obj : plain;
+        const std::string result{app->apply("-r 3 -c 4 -s 7 -o " + text_path.string() + " -b")};
+        REQUIRE(result == mazes::bytes::encode(expected));
+        REQUIRE_FALSE(std::filesystem::exists(text_path));
+        std::ifstream text_file{encoded_path, std::ios::binary};
+        REQUIRE(text_file.is_open());
+        const std::string encoded_file{std::istreambuf_iterator<char>{text_file}, std::istreambuf_iterator<char>{}};
+        REQUIRE(encoded_file == result);
+        REQUIRE(mazes::bytes::decode(encoded_file) == expected);
+        text_file.close();
+        REQUIRE(std::filesystem::remove(encoded_path));
+    }
+}
+
+TEST_CASE("Base64 files contain the original image format", "[apply][base64][image]")
+{
+    const auto app = mazes::runtime_app::instance();
+    test_output_dir output_dir{"test_runtime_base64_images"};
+    for (const std::string extension : {".png", ".jpg", ".jpeg", ".bmp", ".PNG"})
+    {
+        const auto plain_path = output_dir.path / ("plain" + extension);
+        const auto image_path = output_dir.path / ("encoded" + extension);
+        auto encoded_path = image_path;
+        encoded_path.replace_extension(".base64");
+        const std::string args = "-r 3 -c 4 -s 7 -a dfs -o ";
+
+        REQUIRE_FALSE(app->apply(args + plain_path.string()).empty());
+        std::ifstream plain_file{plain_path, std::ios::binary};
+        REQUIRE(plain_file.is_open());
+        const std::string image_bytes{std::istreambuf_iterator<char>{plain_file}, std::istreambuf_iterator<char>{}};
+        REQUIRE(image_bytes.size() > 8);
+        if (extension == ".jpg" || extension == ".jpeg")
+        {
+            REQUIRE(image_bytes.substr(0, 3) == std::string("\xff\xd8\xff", 3));
+        }
+        else if (extension == ".bmp")
+        {
+            REQUIRE(image_bytes.substr(0, 2) == "BM");
+        }
+        else
+        {
+            REQUIRE(image_bytes.substr(0, 8) == std::string("\x89PNG\r\n\x1a\n", 8));
+        }
+
+        const std::string result{app->apply(args + image_path.string() + " --base64")};
+        REQUIRE_FALSE(result.empty());
+        REQUIRE_FALSE(std::filesystem::exists(image_path));
+        std::ifstream encoded_file{encoded_path, std::ios::binary};
+        REQUIRE(encoded_file.is_open());
+        const std::string encoded{std::istreambuf_iterator<char>{encoded_file}, std::istreambuf_iterator<char>{}};
+        REQUIRE(encoded == result);
+        REQUIRE(mazes::bytes::decode(encoded) == image_bytes);
+        encoded_file.close();
+        REQUIRE(std::filesystem::remove(encoded_path));
+    }
+}
+
+TEST_CASE("Base64 output preserves an existing original file", "[apply][base64]")
+{
+    const auto app = mazes::runtime_app::instance();
+    test_output_dir output_dir{"test_runtime_base64_existing"};
+    const auto image_path = output_dir.path / "maze.png";
+    {
+        std::ofstream original{image_path, std::ios::binary};
+        REQUIRE(original.is_open());
+        original << "keep";
+    }
+
+    const std::string result{app->apply("-r 3 -c 4 -s 7 -o " + image_path.string() + " -b")};
+    REQUIRE_FALSE(result.empty());
+    std::ifstream original{image_path, std::ios::binary};
+    REQUIRE(original.is_open());
+    const std::string contents{std::istreambuf_iterator<char>{original}, std::istreambuf_iterator<char>{}};
+    REQUIRE(contents == "keep");
+    REQUIRE(std::filesystem::exists(output_dir.path / "maze.base64"));
+}
+
+TEST_CASE("JSON requests can write Base64 image files", "[apply][base64][image]")
+{
+    const auto app = mazes::runtime_app::instance();
+    test_output_dir output_dir{"test_runtime_base64_json"};
+    const auto image_path = output_dir.path / "maze.jpeg";
+    const auto encoded_path = output_dir.path / "maze.base64";
+    const std::string args = "--json=`{\"rows\":\"3\",\"columns\":\"4\",\"seed\":\"7\","
+        "\"output\":\"" + image_path.generic_string() + "\",\"base64\":\"true\"}`";
+
+    const std::string result{app->apply(args)};
+    REQUIRE_FALSE(result.empty());
+    REQUIRE_FALSE(std::filesystem::exists(image_path));
+    std::ifstream file{encoded_path, std::ios::binary};
+    REQUIRE(file.is_open());
+    const std::string encoded{std::istreambuf_iterator<char>{file}, std::istreambuf_iterator<char>{}};
+    REQUIRE(encoded == result);
+    REQUIRE(mazes::bytes::decode(encoded).substr(0, 3) == std::string("\xff\xd8\xff", 3));
+}
+
+TEST_CASE("A failed Base64 file write does not return a successful result", "[apply][base64]")
+{
+    const auto app = mazes::runtime_app::instance();
+    test_output_dir output_dir{"test_runtime_base64_write_failure"};
+    const auto image_path = output_dir.path / "missing" / "maze.png";
+    REQUIRE(app->apply("-r 3 -c 4 -o " + image_path.string() + " -b").empty());
+    REQUIRE_FALSE(std::filesystem::exists(image_path));
+    REQUIRE_FALSE(std::filesystem::exists(output_dir.path / "missing" / "maze.base64"));
 }
