@@ -25,7 +25,8 @@ std::string string_utils::concat(const std::string& a, const std::string& b) noe
     return fmt::format("{}{}", a, b);
 }
 
-std::string string_utils::ensure_mask_source(const std::string_view pattern, const unsigned int repetitions)
+std::string string_utils::ensure_mask_source(
+    const std::string_view pattern, const unsigned int repetitions, const bool ensure_border)
 {
     if (pattern.empty() || repetitions == 0)
     {
@@ -46,42 +47,48 @@ std::string string_utils::ensure_mask_source(const std::string_view pattern, con
         }
     }
 
-    const auto ensure_border = [&rows, repetitions]()
+    std::string result;
+    const auto limit = result.max_size();
+    const std::size_t border_size = ensure_border ? 2u : 0u;
+    if (rows.front().size() > (limit - border_size - 1) / repetitions ||
+        rows.size() > (limit - border_size) / repetitions)
     {
-        std::string result;
-        const auto limit = result.max_size();
-        if (rows.front().size() > (limit - 3) / repetitions ||
-            rows.size() > (limit - 2) / repetitions)
-        {
-            throw std::length_error("Replicated mask dimensions are too large");
-        }
-        const auto width = rows.front().size() * repetitions;
-        const auto height = rows.size() * repetitions;
-        if (height + 2 > limit / (width + 3))
-        {
-            throw std::length_error("Replicated mask string is too large");
-        }
-        result.reserve((height + 2) * (width + 3) - 1);
+        throw std::length_error("Replicated mask dimensions are too large");
+    }
+    const auto width = rows.front().size() * repetitions;
+    const auto height = rows.size() * repetitions;
+    if (height + border_size > limit / (width + border_size + 1))
+    {
+        throw std::length_error("Replicated mask string is too large");
+    }
+    result.reserve((height + border_size) * (width + border_size + 1) - 1);
+    if (ensure_border)
+    {
         const std::string border(width + 2, 'X');
         result += border;
-        for (unsigned int vertical = 0; vertical < repetitions; ++vertical)
+    }
+    for (unsigned int vertical = 0; vertical < repetitions; ++vertical)
+    {
+        for (const auto& row : rows)
         {
-            for (const auto& row : rows)
+            if (!result.empty())
             {
-                result += "\nX";
-                for (unsigned int horizontal = 0; horizontal < repetitions; ++horizontal)
-                {
-                    result += row;
-                }
-                result += 'X';
+                result += '\n';
             }
+            if (ensure_border) result += 'X';
+            for (unsigned int horizontal = 0; horizontal < repetitions; ++horizontal)
+            {
+                result += row;
+            }
+            if (ensure_border) result += 'X';
         }
+    }
+    if (ensure_border)
+    {
         result += '\n';
-        result += border;
-        return result;
-    };
-
-    return ensure_border();
+        result.append(width + 2, 'X');
+    }
+    return result;
 }
 
 std::string string_utils::stringify_grid(const grid_interface& grid)
