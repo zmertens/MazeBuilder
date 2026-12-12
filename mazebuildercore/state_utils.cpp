@@ -270,6 +270,11 @@ state::ID state_utils::output_state_for(const std::unordered_map<std::string, st
             e = ext.substr(1);
         }
         const auto bare_format = stdout_format_from_sv(it->second);
+        if (args.contains(args::BASE64_WORD_STR) &&
+            base64_stdout_image_format(it->second) != output_format::TOTAL)
+        {
+            return state::ID::WRITE_TO_IMAGE;
+        }
         // TOTAL is excluded, so to_sv_from_output_format cannot throw
         const auto output = bare_format != output_format::TOTAL
                                 // cppcheck-suppress throwInNoexceptFunction

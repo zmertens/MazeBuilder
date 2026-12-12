@@ -79,25 +79,27 @@ bool write_to_output_state::update(randomizer& rng, [[maybe_unused]] double delt
 
     auto out = creator->create_as<std::string>(parsed_args, rng).value_or(std::string{});
 
+    const bool base64 = parsed_args_front.contains(args::BASE64_WORD_STR);
     std::string output_target;
+    std::string format_target;
     if (const auto it = parsed_args_front.find(args::OUTPUT_ID_WORD_STR); it != parsed_args_front.cend())
     {
-        // Bare keywords (stdout, text, obj) print to stdout instead of writing a file.
+        format_target = it->second;
         const auto stdout_format = stdout_format_from_sv(it->second);
-        output_target = stdout_format != output_format::TOTAL ? "" : it->second;
+        const bool stdout_image = base64 && base64_stdout_image_format(it->second) != output_format::TOTAL;
+        output_target = stdout_format != output_format::TOTAL || stdout_image ? "" : it->second;
     }
-    const bool base64 = parsed_args_front.contains(args::BASE64_WORD_STR);
     bool content_ready = true;
     if (base64)
     {
-        content_ready = prepare_base64_content(output_target, out);
+        content_ready = prepare_base64_content(format_target, out);
         if (content_ready)
         {
             out = bytes::encode(out);
         }
         else
         {
-            async_logger::instance()->log("Failed to prepare Base64 output for " + output_target);
+            async_logger::instance()->log("Failed to prepare Base64 output for " + format_target);
             out.clear();
         }
     }

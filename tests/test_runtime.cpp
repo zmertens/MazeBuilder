@@ -176,6 +176,47 @@ TEST_CASE("Base64 files contain the original image format", "[apply][base64][ima
     }
 }
 
+TEST_CASE("Bare image formats return Base64 images without writing files", "[apply][base64][image]")
+{
+    const auto app = mazes::runtime_app::instance();
+    test_output_dir output_dir{"test_runtime_base64_image_stdout"};
+    struct restore_current_path
+    {
+        std::filesystem::path original = std::filesystem::current_path();
+        ~restore_current_path() { std::filesystem::current_path(original); }
+    } restore;
+    std::filesystem::current_path(output_dir.path);
+
+    for (const std::string format : {"png", "PNG", "jpg", "JPG", "jpeg", "JPEG", "bmp", "BMP"})
+    {
+        const auto image_path = output_dir.path / ("reference." + format);
+        const std::string args = "-s 303 -a prims -r 64 -c 100 -d [:] -o ";
+        REQUIRE_FALSE(app->apply(args + image_path.string()).empty());
+        std::ifstream image_file{image_path, std::ios::binary};
+        REQUIRE(image_file.is_open());
+        const std::string expected{std::istreambuf_iterator<char>{image_file}, std::istreambuf_iterator<char>{}};
+        REQUIRE(expected.size() > 8);
+
+        const std::string encoded{app->apply(args + format + " -b")};
+        REQUIRE_FALSE(encoded.empty());
+        REQUIRE(mazes::bytes::decode(encoded) == expected);
+        REQUIRE_FALSE(std::filesystem::exists(format));
+        REQUIRE_FALSE(std::filesystem::exists(format + ".base64"));
+    }
+
+    const std::string encoded{app->apply("-s 303 -a prims -r 64 -c 100 -b -o PNG -d [:]")};
+    REQUIRE(mazes::bytes::decode(encoded).substr(0, 8) == std::string("\x89PNG\r\n\x1a\n", 8));
+    REQUIRE_FALSE(std::filesystem::exists("PNG.base64"));
+
+    const std::string json_encoded{app->apply(
+        "--json=`{\"rows\":\"3\",\"columns\":\"4\",\"output\":\"PNG\",\"base64\":\"true\"}`")};
+    REQUIRE(mazes::bytes::decode(json_encoded).substr(0, 8) == std::string("\x89PNG\r\n\x1a\n", 8));
+    REQUIRE_FALSE(std::filesystem::exists("PNG.base64"));
+
+    REQUIRE_FALSE(app->apply("-r 3 -c 4 -o PNG").empty());
+    REQUIRE(std::filesystem::exists("PNG"));
+}
+
 TEST_CASE("Base64 output preserves an existing original file", "[apply][base64]")
 {
     const auto app = mazes::runtime_app::instance();

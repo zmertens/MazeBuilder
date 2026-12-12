@@ -21,7 +21,8 @@ namespace mazes
     /// This state encapsulates the common setup, creation, and output-writing logic
     /// for states that generate maze output in various formats.
     /// The output argument is either a file path (the extension selects the format) or a bare
-    /// keyword that prints to stdout: "stdout" or "text" (plain string), or "obj" (Wavefront OBJ)
+    /// keyword that prints to stdout: "stdout" or "text" (plain string), or "obj" (Wavefront OBJ).
+    /// With Base64, bare image format keywords also select stdout.
     class write_to_output_state : public state
     {
     public:
@@ -54,7 +55,7 @@ namespace mazes
         [[nodiscard]] virtual bool write_output(const std::string& output_target,
                                                 const std::string& output_content) noexcept = 0;
 
-        /// @brief Prepare the original-format bytes before Base64 encoding.
+        /// @brief Prepare original-format bytes using the output path or bare format keyword.
         [[nodiscard]] virtual bool prepare_base64_content(const std::string& output_target,
                                                           std::string& output_content) noexcept;
 

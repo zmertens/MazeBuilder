@@ -7,7 +7,7 @@ Maze Builder is a maze generation library with random number generation (seeds).
 Here is a help message from the included command-line interface (CLI) program `mazebuildercli`:
 
 ```shell
-mazebuildercli v8.12.796 - 'fd91fba'
+mazebuildercli v8.12.814 - '7c6d7ef'
 
 Converts mazes to terminal output and into simple data formats
 
@@ -24,9 +24,10 @@ Example: mazebuildercli --mask="X....\n.XXX.\n....X" --output=stdout
 	-a, --algo         algorithm to apply to maze links
 	                     [binary_tree, sidewinder, dfs, prims]
 	-b, --base64       encode output as base64 (files use the .base64 extension)
+	                     bare png, jpg, jpeg, or bmp selects Base64 image on stdout
 	-c, --columns      columns [max: 100]
 	-d, --distances    count cells with optional [start, end] inclusive
-	                     example: '-d [0:10]'
+	                     example: '-d [0:10]' or '-d[1:]'
 	-h, --help         display this help message
 	-j, --json         run with arguments in JSON format
 	-l, --levels       levels [max: 100]
@@ -56,7 +57,10 @@ Output routing is based on `--output`; file extensions select the formatting aut
 With `--base64`, the selected output is encoded after formatting. For example,
 `-o out.png -b` writes the Base64-encoded PNG bytes to `out.base64`, while
 `-o out.txt -b` writes encoded maze text to `out.base64`. The original file is
-not written. Without a file target, the encoded text or OBJ is returned on stdout.
+not written. For stdout, use `-o png -b` (also `jpg`, `jpeg`, or `bmp`) to
+encode image bytes, or use `-o text -b` or `-o obj -b` to encode text or OBJ.
+Image format keywords are case-insensitive; without `-b`, use a filename such
+as `out.png` to write an image.
 
 ### Masked maze details
 

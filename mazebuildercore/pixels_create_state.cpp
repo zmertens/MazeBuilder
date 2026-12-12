@@ -139,7 +139,8 @@ bool pixels_create_state::prepare_base64_content(const std::string& output_targe
     try
     {
         const auto ext = std::filesystem::path(output_target).extension().string();
-        const auto format = to_output_format_from_sv(ext.empty() ? "" : ext.substr(1));
+        const auto format = ext.empty() ? base64_stdout_image_format(output_target)
+                                        : to_output_format_from_sv(ext.substr(1));
         const auto pixels = grid_mapper->get(current_grid_id).operations().get_pixels();
         return io_utils::encode_image(format, pixels, m_image_width, m_image_height, output_content);
     }
