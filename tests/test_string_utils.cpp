@@ -43,6 +43,18 @@ TEST_CASE("ensure_mask rejects invalid patterns and repetition counts", "[string
         std::length_error);
 }
 
+TEST_CASE("ensure_mask optionally omits the X border", "[string_utils][ensure_mask][mask]")
+{
+    REQUIRE(string_utils::ensure_mask_source(".", 1u, false) == ".");
+    REQUIRE(string_utils::ensure_mask_source(".X\r\n..\r\n", 2u, false) == ".X.X\n....\n.X.X\n....");
+    REQUIRE(string_utils::ensure_mask_source(".X\n..", 2u, true) ==
+        string_utils::ensure_mask_source(".X\n..", 2u));
+    REQUIRE_THROWS_AS(string_utils::ensure_mask_source(".\n..", 1u, false), std::invalid_argument);
+    REQUIRE_THROWS_AS(string_utils::ensure_mask_source(".", 0u, false), std::invalid_argument);
+    REQUIRE_THROWS_AS(string_utils::ensure_mask_source(".X\n..", std::numeric_limits<unsigned int>::max(), false),
+        std::length_error);
+}
+
 TEST_CASE (
 "string_utils template split functions"
 ,
