@@ -1,13 +1,15 @@
 #include <MazeBuilder/stringify_create_state.h>
-
+#include <MazeBuilder/async_logger.h>
 #include <MazeBuilder/configurator.h>
 #include <MazeBuilder/grid_interface.h>
 #include <MazeBuilder/io_utils.h>
-#include <MazeBuilder/randomizer.h>
 #include <MazeBuilder/resource_identifiers.h>
 #include <MazeBuilder/runtime_stack.h>
 #include <MazeBuilder/string_utils.h>
 
+#include <fmt/format.h>
+
+#include <exception>
 #include <string>
 
 using namespace mazes;
@@ -32,8 +34,9 @@ std::any stringify_create_state::create(const args& a, [[maybe_unused]] randomiz
         m_output = string_utils::stringify_grid(grid_mapper->get(grid_id));
         return m_output;
     }
-    catch (...)
+    catch (const std::exception& e)
     {
+        async_logger::instance()->log(fmt::format("Stringify failed: {}\n", e.what()));
         return {};
     }
 }

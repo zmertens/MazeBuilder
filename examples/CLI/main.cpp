@@ -87,7 +87,8 @@ namespace
                 "\t-a, --algo         algorithm to apply to maze links\n"
                 "\t                     [" +
                 help_parts.at(HelpPartsIndex::ALGOS) + "]\n"
-                "\t-b, --base64       output maze as base64 encoded string (stdout, text, or obj)\n"
+                "\t-b, --base64       encode output as base64 (files use the .base64 extension)\n"
+                "\t                     bare png, jpg, jpeg, or bmp selects Base64 image on stdout\n"
                 "\t-c, --columns      columns [max: " +
                 std::to_string(mazes::configurator::MAX_COLUMNS) + "]\n"
                 "\t-d, --distances    count cells with optional [start, end] inclusive\n"
@@ -174,13 +175,14 @@ int main(const int argc, char* argv[])
     static constexpr auto VERSION_FLAG{"-v"};
     static constexpr auto VERSION_OPTION{"--version"};
 
+    std::string output;
     if (args_vec.empty() || check_for_matches(std::cref(args_vec), HELP_FLAG, HELP_OPTION))
     {
-        logger->log(parser->help());
+        output = parser->help();
     }
     else if (check_for_matches(std::cref(args_vec), VERSION_FLAG, VERSION_OPTION))
     {
-        logger->log(parser->version());
+        output = parser->version();
     }
     else
     {
@@ -190,10 +192,7 @@ int main(const int argc, char* argv[])
             concatenated_args += arg + " ";
         });
 
-        if (const auto results = maze->apply(concatenated_args); !results.empty())
-        {
-            logger->log(std::string{results});
-        }
+        output = maze->apply(concatenated_args);
     }
 
 #if defined(MAZE_DEBUG)
@@ -204,8 +203,12 @@ int main(const int argc, char* argv[])
 
     std::ranges::for_each(std::as_const(logs), [](const auto& msg)
     {
-        std::cout << msg << "\n";
+        std::cerr << msg << "\n";
     });
+    if (!output.empty())
+    {
+        std::cout << output << "\n";
+    }
 
     return EXIT_SUCCESS;
 } // main

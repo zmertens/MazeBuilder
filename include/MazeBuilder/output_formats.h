@@ -169,6 +169,21 @@ namespace mazes
             return fallback;
         }
     }
+
+    /// @brief Identify bare image selectors used for Base64 output on stdout.
+    inline output_format base64_stdout_image_format(const std::string_view sv) noexcept
+    {
+        switch (const auto format = output_format_or_default(sv, output_format::TOTAL))
+        {
+        case output_format::PNG:
+        case output_format::JPG:
+        case output_format::JPEG:
+        case output_format::BMP:
+            return format;
+        default:
+            return output_format::TOTAL;
+        }
+    }
 } // namespace mazes
 
 #endif // OUTPUT_FORMATS_H

@@ -10,7 +10,6 @@
 #include <memory>
 #include <ranges>
 #include <string>
-#include <string_view>
 #include <unordered_map>
 #include <vector>
 
@@ -57,7 +56,7 @@ namespace mazes
         template <typename T>
         void register_state(state::ID state_id)
         {
-            m_factories.insert_or_assign(state_id, [this]()
+            m_factories.insert_or_assign(state_id, [this]
             {
                 return std::make_unique<T>(runtime_context, this);
             });
@@ -85,7 +84,7 @@ namespace mazes
     private:
         struct pending_change
         {
-            explicit pending_change(Operation action, state::ID id = state::ID::TOTAL)
+            explicit pending_change(const Operation action, const state::ID id = state::ID::TOTAL)
                 : action(action), state_id(id)
             {
             }
@@ -119,9 +118,9 @@ namespace mazes
         runtime_app::context runtime_context;
 
         std::unordered_map<state::ID,
-                           std::function < std::unique_ptr<state>()>
-        ,
-        state_id_hash
+                           std::function<std::unique_ptr<state>()>
+                           ,
+                           state_id_hash
         >
         m_factories;
 

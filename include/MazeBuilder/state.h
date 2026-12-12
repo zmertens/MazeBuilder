@@ -42,6 +42,7 @@ namespace mazes
         virtual void draw() const noexcept = 0;
 
         /// @brief Update the state with the elapsed time
+        /// @param rng The randomizer for the algorithm
         /// @param delta_time The elapsed time since the last update
         /// @return True if the state should continue updating, false otherwise
         [[nodiscard]] virtual bool update(randomizer& rng, double delta_time) noexcept = 0;

@@ -5,11 +5,9 @@
 #include <iterator>
 #include <string_view>
 #include <unordered_set>
-#include <cmath>
-#include <cstdint>
 #include <filesystem>
 #include <ranges>
-#include <sstream>
+#include <stdexcept>
 #include <tuple>
 #include <vector>
 
@@ -18,7 +16,6 @@
 #include <MazeBuilder/barriers.h>
 #include <MazeBuilder/grid_interface.h>
 #include <MazeBuilder/grid_operations.h>
-#include <MazeBuilder/output_formats.h>
 #include <MazeBuilder/randomizer.h>
 
 using namespace mazes;
@@ -26,6 +23,65 @@ using namespace mazes;
 std::string string_utils::concat(const std::string& a, const std::string& b) noexcept
 {
     return fmt::format("{}{}", a, b);
+}
+
+std::string string_utils::ensure_mask_source(const std::string_view pattern, const unsigned int repetitions)
+{
+    if (pattern.empty() || repetitions == 0)
+    {
+        throw std::invalid_argument("Mask pattern and repetition count must be nonempty and positive");
+    }
+
+    std::vector<std::string> rows;
+    strsplit(pattern, rows, '\n');
+    for (auto& row : rows)
+    {
+        if (row.ends_with('\r'))
+        {
+            row.pop_back();
+        }
+        if (row.empty() || row.size() != rows.front().size())
+        {
+            throw std::invalid_argument("Mask pattern must have nonempty rows of equal width");
+        }
+    }
+
+    const auto ensure_border = [&rows, repetitions]()
+    {
+        std::string result;
+        const auto limit = result.max_size();
+        if (rows.front().size() > (limit - 3) / repetitions ||
+            rows.size() > (limit - 2) / repetitions)
+        {
+            throw std::length_error("Replicated mask dimensions are too large");
+        }
+        const auto width = rows.front().size() * repetitions;
+        const auto height = rows.size() * repetitions;
+        if (height + 2 > limit / (width + 3))
+        {
+            throw std::length_error("Replicated mask string is too large");
+        }
+        result.reserve((height + 2) * (width + 3) - 1);
+        const std::string border(width + 2, 'X');
+        result += border;
+        for (unsigned int vertical = 0; vertical < repetitions; ++vertical)
+        {
+            for (const auto& row : rows)
+            {
+                result += "\nX";
+                for (unsigned int horizontal = 0; horizontal < repetitions; ++horizontal)
+                {
+                    result += row;
+                }
+                result += 'X';
+            }
+        }
+        result += '\n';
+        result += border;
+        return result;
+    };
+
+    return ensure_border();
 }
 
 std::string string_utils::stringify_grid(const grid_interface& grid)
@@ -80,8 +136,8 @@ std::string string_utils::stringify_grid(const grid_interface& grid)
                 top.append(padding / 2, ' ');
                 top += content;
                 top.append(padding - padding / 2, ' ');
-                top += (c && east && c->is_linked(east)) ? ' ' : V_WALL;
-                bottom += (c && south && c->is_linked(south)) ? horizontal_gap : horizontal_wall;
+                top += c && east && c->is_linked(east) ? ' ' : V_WALL;
+                bottom += c && south && c->is_linked(south) ? horizontal_gap : horizontal_wall;
                 bottom += CORNER;
             }
             lines.push_back(std::move(top));
@@ -138,7 +194,7 @@ std::string string_utils::make_mask_source(const std::string& pattern) noexcept
 
     std::string blocked_bits;
     blocked_bits.reserve(rows * cols);
-    std::ranges::transform(pattern | std::views::take(rows * cols), std::back_inserter(blocked_bits), [](char c)
+    std::ranges::transform(pattern | std::views::take(rows * cols), std::back_inserter(blocked_bits), [](const char c)
     {
         return std::toupper(static_cast<unsigned char>(c)) == static_cast<char>(Barrier::BLOCKED)
                    ? '1'
@@ -168,7 +224,7 @@ std::string string_utils::make_mask_source(const std::string& pattern) noexcept
         }
     }
 
-    randomizer rng{};
+    const randomizer rng{};
     rng.seed(std::string_view{seed_seq});
 
     const auto samples = rng.sample_int_n(0, 1, static_cast<int>(rows * cols));

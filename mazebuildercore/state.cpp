@@ -3,7 +3,7 @@
 #include <MazeBuilder/runtime_app.h>
 #include <MazeBuilder/runtime_stack.h>
 
-void mazes::state::request_stack_push(const mazes::state::ID state_id) const noexcept
+void mazes::state::request_stack_push(const ID state_id) const noexcept
 {
     _runtime_stack->push_state(state_id);
 }

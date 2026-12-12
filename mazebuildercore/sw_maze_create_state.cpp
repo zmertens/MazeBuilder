@@ -18,7 +18,7 @@ algo sw_maze_create_state::get_algo_id() const noexcept
 
 std::any sw_maze_create_state::create([[maybe_unused]] const args& a, randomizer& rng) noexcept
 {
-    return run_link_algorithm([&rng](grid_operations& ops)
+    return run_link_algorithm([&rng](const grid_operations& ops)
     {
         return lab::sidewinder(ops, rng);
     });

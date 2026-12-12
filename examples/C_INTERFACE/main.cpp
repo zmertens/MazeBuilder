@@ -1,4 +1,8 @@
-#include "maze_dll.h"
+// Example integration of MazeBuilder with a C interface
+// 'test_c_interface' is a simple maze generator with RNG support
+// Provides data transformation with an internal JSON handler
+
+#include "maze_builder_wrapper.h"
 
 #include <cstdio>
 #include <cstdlib>

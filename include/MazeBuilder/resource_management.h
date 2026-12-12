@@ -2,7 +2,6 @@
 #define RESOURCE_MANAGEMENT_H
 
 #include <memory>
-#include <string_view>
 #include <stdexcept>
 #include <unordered_map>
 #include <utility>

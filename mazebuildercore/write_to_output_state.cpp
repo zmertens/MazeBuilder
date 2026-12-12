@@ -7,7 +7,9 @@
 #include <MazeBuilder/create_contract.h>
 #include <MazeBuilder/grid_interface.h>
 #include <MazeBuilder/grid_operations.h>
+#include <MazeBuilder/io_utils.h>
 #include <MazeBuilder/output_formats.h>
+#include <MazeBuilder/processed_text.h>
 #include <MazeBuilder/randomizer.h>
 #include <MazeBuilder/resource_identifiers.h>
 #include <MazeBuilder/resource_management.h>
@@ -16,9 +18,8 @@
 
 #include <fmt/format.h>
 
+#include <filesystem>
 #include <string>
-#include <type_traits>
-#include <variant>
 
 using namespace mazes;
 
@@ -44,8 +45,9 @@ configurator write_to_output_state::make_config(const args& a) noexcept
         const auto [rows, cols, levels] = grid_mapper->get(current_grid_id).operations().get_dimensions();
         cfg.ensure_rows(rows).ensure_columns(cols).ensure_levels(levels);
     }
-    catch (...)
+    catch (const std::exception& e)
     {
+        async_logger::instance()->log(fmt::format("Could not read grid dimensions: {}\n", e.what()));
     }
 
     return cfg;
@@ -54,6 +56,12 @@ configurator write_to_output_state::make_config(const args& a) noexcept
 void write_to_output_state::draw() const noexcept
 {
     // Implementation of the draw function
+}
+
+bool write_to_output_state::prepare_base64_content([[maybe_unused]] const std::string& output_target,
+                                                   [[maybe_unused]] std::string& output_content) noexcept
+{
+    return true;
 }
 
 bool write_to_output_state::update(randomizer& rng, [[maybe_unused]] double delta_time) noexcept
@@ -71,32 +79,52 @@ bool write_to_output_state::update(randomizer& rng, [[maybe_unused]] double delt
 
     auto out = creator->create_as<std::string>(parsed_args, rng).value_or(std::string{});
 
-    std::string output_target;
-    auto stdout_format = output_format::TOTAL;
-    if (const auto it = parsed_args_front.find(mazes::args::OUTPUT_ID_WORD_STR); it != parsed_args_front.cend())
+    const bool base64 = parsed_args_front.contains(args::BASE64_WORD_STR);
+    std::string output_target, format_target;
+    if (const auto it = parsed_args_front.find(args::OUTPUT_ID_WORD_STR); it != parsed_args_front.cend())
     {
-        // Bare keywords (stdout, text, obj) print to stdout instead of writing a file.
-        stdout_format = stdout_format_from_sv(it->second);
-        output_target = stdout_format != output_format::TOTAL ? "" : it->second;
+        format_target = it->second;
+        const auto stdout_format = stdout_format_from_sv(it->second);
+        const bool stdout_image = base64 && base64_stdout_image_format(it->second) != output_format::TOTAL;
+        output_target = stdout_format != output_format::TOTAL || stdout_image ? "" : it->second;
     }
-    if (parsed_args_front.contains(args::BASE64_WORD_STR))
+    bool content_ready = true;
+    if (base64)
     {
-        out = bytes::encode(out);
+        content_ready = prepare_base64_content(format_target, out);
+        if (content_ready)
+        {
+            out = bytes::encode(out);
+        }
+        else
+        {
+            async_logger::instance()->log("Failed to prepare Base64 output for " + format_target);
+            out.clear();
+        }
     }
 
     // Image states produce no text content but still write their pixels to the target
-    if (!output_target.empty())
+    if (!output_target.empty() && content_ready)
     {
-        if (write_output(output_target, out))
+        auto destination = output_target;
+        if (base64)
+        {
+            destination = std::filesystem::path(output_target).replace_extension(".base64").string();
+        }
+        if (base64 ? io_utils::write_file(destination, out) : write_output(destination, out))
         {
             if (out.empty())
             {
-                out = "Successfully wrote maze to " + output_target;
+                out = "Successfully wrote maze to " + destination;
             }
         }
         else
         {
-            async_logger::instance()->log("Failed to write maze to " + output_target);
+            async_logger::instance()->log("Failed to write maze to " + destination);
+            if (base64)
+            {
+                out.clear();
+            }
         }
     }
 
@@ -105,7 +133,7 @@ bool write_to_output_state::update(randomizer& rng, [[maybe_unused]] double delt
     request_stack_pop();
     if (state_utils::advance_args(get_context()))
     {
-        request_stack_push(state::ID::PARSE);
+        request_stack_push(ID::PARSE);
     }
 
     return true;

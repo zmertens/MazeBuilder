@@ -2,9 +2,11 @@
 
 #include <MazeBuilder/runtime_app.h>
 
+#include <MazeBuilder/args.h>
+#include <MazeBuilder/async_logger.h>
 #include <MazeBuilder/bt_maze_create_state.h>
 #include <MazeBuilder/dfs_maze_create_state.h>
-#include <MazeBuilder/distance_grid.h>
+#include <MazeBuilder/grid_interface.h>
 #include <MazeBuilder/loading_state.h>
 #include <MazeBuilder/masked_maze_and_create_state.h>
 #include <MazeBuilder/parsing_state.h>
@@ -23,17 +25,11 @@
 
 #include <fmt/format.h>
 
-#include <algorithm>
-#include <any>
-#include <cstring>
 #include <functional>
 #include <memory>
 #include <mutex>
-#include <ranges>
-#include <stdexcept>
 #include <string>
 #include <string_view>
-#include <unordered_map>
 #include <variant>
 #include <vector>
 
@@ -71,7 +67,7 @@ runtime_app::~runtime_app()
 {
     // The logger singleton outlives this object and its sink captures `this`:
     // deliver pending logs, then detach the sink before members are destroyed.
-    auto logger = async_logger::instance();
+    const auto logger = async_logger::instance();
     logger->flush();
     logger->set_sink({});
     logger->flush();
@@ -98,7 +94,7 @@ std::string_view runtime_app::apply(const std::string_view unformatted_args) noe
     async_logger::instance()->log(fmt::format("runtime received unformatted args: {}\n", unformatted_args));
 #endif
 
-    auto& raw_args = args_mapper.get(args_identifier::RAW);
+    const auto& raw_args = args_mapper.get(args_identifier::RAW);
     args_mapper.get(args_identifier::PARSED).clear();
 
     raw_args.set({args::arg_map{{args::RAW_WORD_STR, std::string{unformatted_args}}}});
@@ -124,7 +120,7 @@ void runtime_app::visit_states() noexcept
     last_result_buffer.clear();
 
     {
-        std::lock_guard<std::mutex> lock(logging_mtx);
+        std::lock_guard lock(logging_mtx);
         received_logs.clear();
     }
 
@@ -165,7 +161,7 @@ void runtime_app::dump_logs() noexcept
     // Ensure the async logger worker has delivered all queued messages
     // into the in-memory sink before we consume and print them.
     async_logger::instance()->flush();
-    std::lock_guard<std::mutex> lock(logging_mtx);
+    std::lock_guard lock(logging_mtx);
     for (const auto& log : received_logs)
     {
         async_logger::instance()->log(log);

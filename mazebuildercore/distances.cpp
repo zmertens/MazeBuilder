@@ -75,8 +75,8 @@ std::shared_ptr<distances> distances::path_to(grid_interface* g, const std::int3
 
     const auto& ops = g->operations();
 
-    if (const auto total_cells = ops.num_cells(); start_index < 0 || goal_index < 0 || start_index >= total_cells ||
-        goal_index >= total_cells)
+    if (const auto total_cells = ops.num_cells(); start_index < 0 || goal_index < 0 ||
+        static_cast<std::size_t>(start_index) >= total_cells || static_cast<std::size_t>(goal_index) >= total_cells)
     {
         return path;
     }

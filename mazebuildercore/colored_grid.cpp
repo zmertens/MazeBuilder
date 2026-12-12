@@ -16,7 +16,7 @@ using namespace mazes;
 /// @param width 1
 /// @param length 1
 /// @param levels 1
-colored_grid::colored_grid(unsigned int width, unsigned int length, unsigned int levels)
+colored_grid::colored_grid(const unsigned int width, const unsigned int length, const unsigned int levels)
     : m_distances{std::make_shared<distances>(0)}, m_grid{
           std::make_unique<grid>(static_cast<std::uint8_t>(width), static_cast<std::uint8_t>(length),
                                  static_cast<std::uint8_t>(levels))
@@ -38,7 +38,7 @@ std::string colored_grid::contents_of(const std::shared_ptr<cell>& c) const noex
     return m_grid->contents_of(c);
 }
 
-void colored_grid::initialize_distance_coloring(int start_index, int goal_index) noexcept
+void colored_grid::initialize_distance_coloring(const int start_index, const int goal_index) noexcept
 {
     m_distances = distances::path_to(m_grid.get(), start_index, goal_index);
 }
@@ -70,11 +70,13 @@ std::uint32_t colored_grid::background_color_for(const std::shared_ptr<cell>& c)
         0xFF1A00u // red
     };
 
+    // Compute the normalized distance of the cell along the path from start to goal, and map it to a color in the palette.
     const int distance = (*m_distances)[m_grid->operations().index_of(c)];
     const int max_dist = m_distances->max().second;
     float normalized = max_dist > 0 ? static_cast<float>(distance) / static_cast<float>(max_dist) : 0.0f;
     normalized = std::clamp(normalized, 0.0f, 1.0f);
 
+    // Map the normalized distance to a color in the palette
     const auto bucket = static_cast<std::size_t>(lround(normalized * static_cast<float>(COLOR_PALETTE.size() - 1)));
     return COLOR_PALETTE[std::min(bucket, COLOR_PALETTE.size() - 1)];
 }

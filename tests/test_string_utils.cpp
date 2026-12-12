@@ -4,14 +4,44 @@
 #include <cctype>
 #include <deque>
 #include <list>
+#include <limits>
 #include <memory>
 #include <random>
-#include <type_traits>
+#include <stdexcept>
 
 #include <MazeBuilder/string_utils.h>
 
 using namespace mazes;
 using namespace std;
+
+TEST_CASE("ensure_mask tiles patterns inside an X border", "[string_utils][ensure_mask][mask]")
+{
+    REQUIRE(string_utils::ensure_mask_source(".", 1u) == "XXX\nX.X\nXXX");
+    REQUIRE(string_utils::ensure_mask_source(".X\n..", 2u) ==
+        "XXXXXX\nX.X.XX\nX....X\nX.X.XX\nX....X\nXXXXXX");
+    REQUIRE(string_utils::ensure_mask_source(".X.\n...", 1u) ==
+        "XXXXX\nX.X.X\nX...X\nXXXXX");
+    REQUIRE(string_utils::ensure_mask_source(".X\r\n..\r\n", 2u) ==
+        string_utils::ensure_mask_source(".X\n..\n", 2u));
+    REQUIRE(string_utils::ensure_mask_source("XX\nXX", 1u) == "XXXX\nXXXX\nXXXX\nXXXX");
+
+    const std::string storage = "ignored.X\n..ignored";
+    REQUIRE(string_utils::ensure_mask_source(std::string_view{storage}.substr(7, 5), 1u) ==
+        "XXXX\nX.XX\nX..X\nXXXX");
+}
+
+TEST_CASE("ensure_mask rejects invalid patterns and repetition counts", "[string_utils][ensure_mask][mask]")
+{
+    REQUIRE_THROWS_AS(string_utils::ensure_mask_source("", 1u), std::invalid_argument);
+    REQUIRE_THROWS_AS(string_utils::ensure_mask_source(".", 0u), std::invalid_argument);
+    REQUIRE_THROWS_AS(string_utils::ensure_mask_source("\n", 1u), std::invalid_argument);
+    REQUIRE_THROWS_AS(string_utils::ensure_mask_source("\n.", 1u), std::invalid_argument);
+    REQUIRE_THROWS_AS(string_utils::ensure_mask_source(".\n\n.", 1u), std::invalid_argument);
+    REQUIRE_THROWS_AS(string_utils::ensure_mask_source(".\n\n", 1u), std::invalid_argument);
+    REQUIRE_THROWS_AS(string_utils::ensure_mask_source(".\n..", 1u), std::invalid_argument);
+    REQUIRE_THROWS_AS(string_utils::ensure_mask_source(".X\n..", std::numeric_limits<unsigned int>::max()),
+        std::length_error);
+}
 
 TEST_CASE (
 "string_utils template split functions"

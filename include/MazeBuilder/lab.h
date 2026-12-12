@@ -37,10 +37,10 @@ namespace mazes
         /// @details An optional cell_filter restricts the maze to cells whose index it accepts
         ///          (e.g. to honor a mask); an empty filter accepts every cell.
         /// @return False if the grid has no accepted cell to work on
-        static bool binary_tree(grid_operations& ops, randomizer& rng, const cell_filter& open = {});
-        static bool sidewinder(grid_operations& ops, randomizer& rng, const cell_filter& open = {});
-        static bool dfs(grid_operations& ops, randomizer& rng, const cell_filter& open = {});
-        static bool prims(grid_operations& ops, randomizer& rng, const cell_filter& open = {});
+        static bool binary_tree(const grid_operations& ops, const randomizer& rng, const cell_filter& open = {}) noexcept;
+        static bool sidewinder(const grid_operations& ops, const randomizer& rng, const cell_filter& open = {}) noexcept;
+        static bool dfs(const grid_operations& ops, const randomizer& rng, const cell_filter& open = {}) noexcept;
+        static bool prims(const grid_operations& ops, const randomizer& rng, const cell_filter& open = {}) noexcept;
     }; // class lab
 }
 

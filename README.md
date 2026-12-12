@@ -1,18 +1,13 @@
 # Maze Builder
 
-Maze Builder is a maze generation library for representing mazes as 2d objects with game engines, text processors, and art.
+Maze Builder is a maze generation library with random number generation (seeds). It is used for converting mazes into visualizable 2D or 3D objects (see output formats in [CLI Quick Start](#cli-quick-start)). The objects can be imported into game engines, image and text processors, and art.
 
-This repository contains:
+## CLI Quick Start
 
-- **Core library**: reusable maze data structures, generation algorithms, and output pipelines as found in `include/MazeBuilder`
-- **Examples**: The project contains a command-line program which can be built as a desktop executable, or as a WebAssemly module and ran with the included NodeJS script. The graphics app is called `Amazing`. Run `Amazing` and press *B* to rebuild mazes with cool shader effects.
-
-## CLI Quick start
-
-Printing out the help and version messages.
+Here is a help message from the included command-line interface (CLI) program `mazebuildercli`:
 
 ```shell
-mazebuildercli v8.12.597 - 'b4fd0fc'
+mazebuildercli v8.13.0 - 'f6be5ba'
 
 Converts mazes to terminal output and into simple data formats
 
@@ -28,10 +23,11 @@ Example: mazebuildercli --mask="X....\n.XXX.\n....X" --output=stdout
 
 	-a, --algo         algorithm to apply to maze links
 	                     [binary_tree, sidewinder, dfs, prims]
-	-b, --base64       output maze as base64 encoded string (stdout, text, or obj)
+	-b, --base64       encode output as base64 (files use the .base64 extension)
+	                     bare png, jpg, jpeg, or bmp selects Base64 image on stdout
 	-c, --columns      columns [max: 100]
 	-d, --distances    count cells with optional [start, end] inclusive
-	                     example: '-d [0:10]'
+	                     example: '-d [0:10]' or '-d[1:]'
 	-h, --help         display this help message
 	-j, --json         run with arguments in JSON format
 	-l, --levels       levels [max: 100]
@@ -50,40 +46,21 @@ The library is organized around a few core concepts:
 - **`lab`**: helper operations for linking and unlinking cells with algorithms
 - **`grid` / `grid_interface`**: the main expression point for maze contents and background coloring
 - **`grid_operations`**: getters/setters for properties like dimensions, face, verticies, cells, grids, and strings
+- **`json_helper`**: JSON serialization and deserialization support
 - **`distance_grid` / `distances`**: distance and shortest-path annotation support
 - **`mask` / `masked_grid`**: masked mazes driven by source strings or text files
 - **`args` / `configurator`**: normalized CLI and JSON configuration handling
+- **`randomizer`**: a seeded random number generator for reproducible mazes
 - **`runtime_app`**: the main application facade that parses input and produces output
 
 Output routing is based on `--output`; file extensions select the formatting automatically.
-
-### Function-call example
-
-```cpp
-using namespace mazes;
-
-#include <format>
-
-// 1. Set the arguments.
-const std::string mask_src = "X....\n.XXX.\n.X...\n.XXX.\n....X";
-const args::arg_map my_args_map{{args::MASK_WORD_STR, mask_src}};
-args my_args;
-my_args.set({my_args_map});
-
-// 2. Construct the grid.
-masked_grid my_grid(mask::from_string(my_args.get(args::MASK_WORD_STR).value()));
-
-// 3. Link the cells.
-randomizer rng;
-rng.seed(42);
-if (!lab::binary_tree(my_grid.operations(), rng))
-{
-  throw std::runtime_error("Mask contains no open cells");
-}
-
-// 4. Stringify and print the text
-std::println(string_utils::stringify_grid(my_grid));
-```
+With `--base64`, the selected output is encoded after formatting. For example,
+`-o out.png -b` writes the Base64-encoded PNG bytes to `out.base64`, while
+`-o out.txt -b` writes encoded maze text to `out.base64`. The original file is
+not written. For stdout, use `-o png -b` (also `jpg`, `jpeg`, or `bmp`) to
+encode image bytes, or use `-o text -b` or `-o obj -b` to encode text or OBJ.
+Image format keywords are case-insensitive; without `-b`, use a filename such
+as `out.png` to write an image.
 
 ### Masked maze details
 
@@ -115,13 +92,15 @@ mazebuildercli -m mask1.txt -o output.jpg --seed=1
 
 ![mask output](scripts/mask_output.jpg)
 
-**With distances (masked grids index linkable cells, skipping blocked cells):**
+**With distances:**
+
 ```sh
-mazebuildercli -m mask1.txt -d -o output2.jpg --seed=1
+mazebuildercli -m mask1.txt -d [0:-1] -o output2.jpg --seed=1
 ```
 
 ![mask output distances](scripts/mask_output_distances.jpg)
 
+Masked grids index linkable cells, skipping blocked cells, so the given parameters `[0:-1]` apply only to the linkable cells (where 0 is the first and -1 refers to the last linkable cell in the grid).
 
 ## JSON input
 
@@ -145,12 +124,14 @@ Example usage:
 mazebuildercli -j in.json -o 3x5_with_distances.json
 ```
 
-Array-style JSON files can be used to store multiple configurations. This is covered by the parser tests in `tests/test_args_can_parse.cpp`.
+Array-style JSON files can be used to store multiple configurations.
 
 ```json
 [
   { "rows": 10, "columns": 10, "algo": "dfs", "output": "maze1.txt" },
-  { "rows": 20, "columns": 12, "algo": "sidewinder", "output": "maze2.txt" }
+  { "rows": 20, "columns": 11, "algo": "sidewinder", "output": "maze2.jpg", "seed": 1 },
+  { "rows": 30, "columns": 12, "algo": "prims", "output": "maze3.png", "distances": true },
+  { "rows": 40, "columns": 13, "algo": "binary_tree", "output": "maze4.obj" }
 ]
 ```
 
@@ -179,6 +160,7 @@ This same runtime facade is used by the CLI and example applications.
 | Executable | Location | Purpose |
 |---|---|---|
 | `amazing` | `examples/Amazing` | 2D maze visualization |
+| `test_c_interface` | `examples/C_INTERFACE` | wrapper for a C interface |
 | `mazebuildercli` | `examples/CLI` | Command-line maze generation |
 
 ## Build and test
@@ -191,9 +173,12 @@ This same runtime facade is used by the CLI and example applications.
 |--------------|---------|-------------|
 | `MAZE_BUILDER_EXAMPLES` | `OFF` | Build the example applications |
 | `MAZE_BUILDER_COVERAGE` | `OFF` | Enable coverage flags and add the run_cppcheck target |
-| `MAZE_BUILDER_TESTS` | `OFF` | Build tests with Catch2 |
+| `MAZE_BUILDER_TESTS` | `OFF` | Build tests (Catch2) |
 | `MAZE_BUILDER_DOCS` | `OFF` | Build Doxygen documentation |
 | `MAZE_BUILDER_MEMCHECK` | `OFF` | Enable Valgrind / Memcheck support |
+| `MAZE_BUILDER_WARNINGS_AS_ERRORS` | `OFF` | Treat GCC/Clang (`-Wall -Wextra -Wpedantic`) and MSVC (`/W4`) warnings as errors |
+| `MAZE_BUILDER_SANITIZE` | `OFF` | Build with AddressSanitizer and UndefinedBehaviorSanitizer (GCC/Clang) |
+| `MAZE_BUILDER_BUILD_SHARED` | `OFF` | Link the default MazeBuilder target to the shared library instead of the static library |
 
 ### Build commands
 
@@ -209,13 +194,15 @@ Build:
 cmake --build build-ninja --config Release
 ```
 
-By default, both a shared and static library are produced.
+By default, the static library is built.
 
 | Platform | static lib | shared lib |
 | -------- | ---------- | ---------- |
-| Windows | `mazebuildercore_static.lib` | `mazebuildercore_shared.dll` |
+| Windows | `mazebuildercore_static.lib` | `mazebuildercore_shared.dll` and import library `mazebuildercore_shared.lib` |
 | Linux | `libmazebuildercore_static.a` | `libmazebuildercore_shared.so` |
 | MacOS | `libmazebuildercore_static.a` | `libmazebuildercore_shared.dylib` |
+
+On Windows, executables using the shared library need `mazebuildercore_shared.dll` beside the executable or in `PATH` at runtime.
 
 ### Testing
 

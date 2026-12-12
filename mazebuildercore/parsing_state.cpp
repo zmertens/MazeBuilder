@@ -3,11 +3,8 @@
 #include <MazeBuilder/algos.h>
 #include <MazeBuilder/args.h>
 #include <MazeBuilder/async_logger.h>
-#include <MazeBuilder/configurator.h>
 #include <MazeBuilder/create_contract.h>
 #include <MazeBuilder/json_helper.h>
-#include <MazeBuilder/output_formats.h>
-#include <MazeBuilder/processed_text.h>
 #include <MazeBuilder/resource_identifiers.h>
 #include <MazeBuilder/resource_management.h>
 #include <MazeBuilder/runtime_app.h>
@@ -16,17 +13,14 @@
 #include <MazeBuilder/string_utils.h>
 
 #include <algorithm>
-#include <array>
 #include <cctype>
 #include <charconv>
 #include <filesystem>
 #include <memory>
 #include <optional>
 #include <regex>
-#include <sstream>
 #include <string>
 #include <vector>
-#include <variant>
 
 #include <fmt/format.h>
 
@@ -64,18 +58,18 @@ namespace
         return patterns;
     }
 
-    bool is_option(std::string_view token) noexcept
+    bool is_option(const std::string_view token) noexcept
     {
         return token.starts_with('-');
     }
 
-    bool is_numeric_key(std::string_view key) noexcept
+    bool is_numeric_key(const std::string_view key) noexcept
     {
         return key == args::ROW_WORD_STR || key == args::COLUMN_WORD_STR || key == args::LEVEL_WORD_STR ||
             key == args::SEED_WORD_STR;
     }
 
-    bool is_valid(std::string_view key, std::string_view value) noexcept
+    bool is_valid(const std::string_view key, const std::string_view value) noexcept
     {
         if (value.empty())
         {
@@ -88,7 +82,7 @@ namespace
     }
 
     // The quote character that opens a value: at the token start or right after '=' ("--json=`{...}`")
-    char opening_quote(std::string_view token) noexcept
+    char opening_quote(const std::string_view token) noexcept
     {
         std::size_t pos = 0;
         if (token.starts_with('-'))
@@ -149,9 +143,9 @@ namespace
     }
 
     // Test-environment friendly lookup of a JSON file relative to common roots.
-    std::filesystem::path resolve_json_file_path(std::string_view candidate)
+    std::filesystem::path resolve_json_file_path(const std::string_view candidate)
     {
-        const std::filesystem::path raw_path{std::string(candidate)};
+        std::filesystem::path raw_path{std::string(candidate)};
         if (raw_path.empty() || path_exists(raw_path))
         {
             return raw_path;
@@ -189,22 +183,22 @@ namespace
         std::vector<args::arg_map> array;
         if (is_file)
         {
-            if (jh.load(path.string(), single))
+            if (json_helper::load(path.string(), single))
             {
                 return {std::move(single)};
             }
-            if (jh.load_array(path.string(), array))
+            if (json_helper::load_array(path.string(), array))
             {
                 return array;
             }
         }
         else
         {
-            if (jh.from(text, single))
+            if (json_helper::from(text, single))
             {
                 return {std::move(single)};
             }
-            if (jh.from_array(text, array))
+            if (json_helper::from_array(text, array))
             {
                 return array;
             }
@@ -371,7 +365,7 @@ void parsing_state::draw() const noexcept
 
 bool parsing_state::update(randomizer& rng, [[maybe_unused]] double delta_time) noexcept
 {
-    args* parsed_args{nullptr};
+    args* parsed_args;
     try
     {
         parsed_args = &args_mapper->get(args_identifier::PARSED);
@@ -405,12 +399,12 @@ bool parsing_state::update(randomizer& rng, [[maybe_unused]] double delta_time) 
 
     const auto current_args = parsed_args->front();
 
-    if (const auto it = current_args.find(mazes::args::SEED_WORD_STR); it != current_args.cend() && !it->second.empty())
+    if (const auto it = current_args.find(args::SEED_WORD_STR); it != current_args.cend() && !it->second.empty())
     {
         rng.seed(it->second);
     }
 
-    const auto mask_it = current_args.find(mazes::args::MASK_WORD_STR);
+    const auto mask_it = current_args.find(args::MASK_WORD_STR);
     const bool has_mask = mask_it != current_args.cend() && !mask_it->second.empty();
 
     // Stack is LIFO: the output state runs after the algorithm state pushed below
@@ -418,25 +412,25 @@ bool parsing_state::update(randomizer& rng, [[maybe_unused]] double delta_time) 
 
     if (has_mask)
     {
-        request_stack_push(state::ID::LINK_WITH_MASKED);
+        request_stack_push(ID::LINK_WITH_MASKED);
     }
-    else if (const auto it = current_args.find(mazes::args::ALGO_ID_WORD_STR); it != current_args.cend())
+    else if (const auto it = current_args.find(args::ALGO_ID_WORD_STR); it != current_args.cend())
     {
         try
         {
             switch (to_algo_from_sv(it->second))
             {
             case algo::BINARY_TREE:
-                request_stack_push(state::ID::LINK_WITH_BINARY_TREE);
+                request_stack_push(ID::LINK_WITH_BINARY_TREE);
                 break;
             case algo::DFS:
-                request_stack_push(state::ID::LINK_WITH_DFS);
+                request_stack_push(ID::LINK_WITH_DFS);
                 break;
             case algo::SIDEWINDER:
-                request_stack_push(state::ID::LINK_WITH_SIDEWINDER);
+                request_stack_push(ID::LINK_WITH_SIDEWINDER);
                 break;
             case algo::PRIMS:
-                request_stack_push(state::ID::LINK_WITH_PRIMS);
+                request_stack_push(ID::LINK_WITH_PRIMS);
                 break;
             default:
                 async_logger::instance()->log(fmt::format("Parsing update - Unrecognized algo '{}'", it->second));
@@ -450,7 +444,7 @@ bool parsing_state::update(randomizer& rng, [[maybe_unused]] double delta_time) 
     }
     else
     {
-        request_stack_push(state::ID::LINK_WITH_BINARY_TREE);
+        request_stack_push(ID::LINK_WITH_BINARY_TREE);
     }
 
     return true;

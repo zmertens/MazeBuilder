@@ -3,7 +3,6 @@
 #include <MazeBuilder/cell.h>
 #include <MazeBuilder/grid.h>
 #include <MazeBuilder/mask.h>
-#include <MazeBuilder/randomizer.h>
 
 using namespace mazes;
 

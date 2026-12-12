@@ -5,16 +5,15 @@
 #include <MazeBuilder/write_to_output_state.h>
 
 #include <string>
-#include <string_view>
-
-class configurator;
-class randomizer;
-class runtime_stack;
 
 /// @file wavefront_object_create_state.h
 /// @namespace mazes
 namespace mazes
 {
+    class args;
+    class randomizer;
+    class runtime_stack;
+
     /// @brief State for creating a maze using the Wavefront Object algorithm
     class wavefront_object_create_state final : public create_contract, public write_to_output_state
     {
@@ -22,7 +21,7 @@ namespace mazes
         explicit wavefront_object_create_state(const runtime_app::context& ctx, runtime_stack* rs);
 
         /// @brief Create a maze using the Wavefront Object algorithm
-        /// @param config The configurator containing the maze configuration
+        /// @param a The arguments for maze creation
         /// @param rng The randomizer to use for generating random values
         /// @return A string view with the OBJ content
         std::any create(const args& a, randomizer& rng) noexcept override;

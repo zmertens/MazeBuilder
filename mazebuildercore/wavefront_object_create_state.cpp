@@ -1,16 +1,19 @@
 #include <MazeBuilder/wavefront_object_create_state.h>
-
+#include <MazeBuilder/async_logger.h>
+#include <MazeBuilder/buildinfo.h>
 #include <MazeBuilder/configurator.h>
 #include <MazeBuilder/grid_interface.h>
 #include <MazeBuilder/grid_operations.h>
 #include <MazeBuilder/io_utils.h>
 #include <MazeBuilder/output_formats.h>
 #include <MazeBuilder/randomizer.h>
-#include <MazeBuilder/resource_identifiers.h>
 #include <MazeBuilder/runtime_stack.h>
 
+#include <fmt/format.h>
+
+#include <array>
+#include <exception>
 #include <sstream>
-#include <tuple>
 #include <vector>
 
 using namespace mazes;
@@ -23,7 +26,9 @@ wavefront_object_create_state::wavefront_object_create_state(const runtime_app::
 bool wavefront_object_create_state::write_output(const std::string& output_target,
                                                  const std::string& output_content) noexcept
 {
+    // STDOUT is valid, so to_sv_from_output_format cannot throw
     if (output_target.empty()
+        // cppcheck-suppress throwInNoexceptFunction
         || output_target == to_sv_from_output_format(output_format::STDOUT))
     {
         return true;
@@ -41,7 +46,6 @@ std::any wavefront_object_create_state::create(const args& a, randomizer& rng) n
         auto& grid_ops = grid_ref.operations();
 
         constexpr float WALL_HEIGHT = 1.0f;
-        constexpr float LEVEL_GAP = 2.0f;
         float wall_thickness = rng.get_float(0.05f, 0.1f);
 
         std::vector<std::array<float, 3>> vertices;
@@ -83,6 +87,7 @@ std::any wavefront_object_create_state::create(const args& a, randomizer& rng) n
 
         for (unsigned int lv = 0; lv < config.levels(); ++lv)
         {
+            constexpr float LEVEL_GAP = 2.0f;
             const float y_base = static_cast<float>(lv) * LEVEL_GAP;
 
             for (unsigned int row = 0; row < config.rows(); ++row)
@@ -97,10 +102,10 @@ std::any wavefront_object_create_state::create(const args& a, randomizer& rng) n
                         continue;
                     }
 
-                    const float x0 = static_cast<float>(col);
-                    const float x1 = static_cast<float>(col + 1u);
-                    const float z0 = static_cast<float>(row);
-                    const float z1 = static_cast<float>(row + 1u);
+                    const auto x0 = static_cast<float>(col);
+                    const auto x1 = static_cast<float>(col + 1u);
+                    const auto z0 = static_cast<float>(row);
+                    const auto z1 = static_cast<float>(row + 1u);
 
                     const auto north = grid_ops.get_north(current);
                     const auto south = grid_ops.get_south(current);
@@ -133,7 +138,7 @@ std::any wavefront_object_create_state::create(const args& a, randomizer& rng) n
         }
 
         std::ostringstream result;
-        result << "# MazeBuilder Wavefront OBJ\n";
+        result << fmt::format("# Maze Builder v{} ({})\n", buildinfo::VERSION, buildinfo::COMMIT_SHA);
         result << "# rows=" << config.rows() << " columns=" << config.columns() << " levels=" << config.levels() <<
             "\n\n";
 
@@ -151,8 +156,9 @@ std::any wavefront_object_create_state::create(const args& a, randomizer& rng) n
         m_output = result.str();
         return m_output;
     }
-    catch (...)
+    catch (const std::exception& e)
     {
+        async_logger::instance()->log(fmt::format("Wavefront generation failed: {}\n", e.what()));
         return {};
     }
 }

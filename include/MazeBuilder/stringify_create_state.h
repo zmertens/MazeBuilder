@@ -5,7 +5,6 @@
 #include <MazeBuilder/write_to_output_state.h>
 
 #include <string>
-#include <string_view>
 
 /// @file stringify_create_state.h
 /// @namespace mazes

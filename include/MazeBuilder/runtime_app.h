@@ -1,10 +1,7 @@
 #ifndef RUNTIME_APP_H
 #define RUNTIME_APP_H
 
-#include <MazeBuilder/args.h>
 #include <MazeBuilder/app_contract.h>
-#include <MazeBuilder/async_logger.h>
-#include <MazeBuilder/processed_text.h>
 #include <MazeBuilder/randomizer.h>
 #include <MazeBuilder/resource_identifiers.h>
 #include <MazeBuilder/resource_management.h>
@@ -12,7 +9,6 @@
 
 #include <memory>
 #include <mutex>
-#include <optional>
 #include <string>
 #include <vector>
 
@@ -26,7 +22,7 @@ namespace mazes
     /// @brief The main application class for the maze builder, responsible for managing the runtime stack and resources
     class runtime_app final : public app_contract, public singleton_base<runtime_app>
     {
-        friend class singleton_base<runtime_app>;
+        friend class singleton_base;
 
     public:
         /// @brief struct representing the context passed to states in the runtime_app stack

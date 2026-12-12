@@ -39,7 +39,7 @@ namespace mazes
         /// @param rng The randomizer for the algorithm
         /// @param delta_time Time elapsed since the last update
         /// @return False to indicate the state has completed (pops itself from the stack)
-        bool update(randomizer& rng, double delta_time) noexcept override final;
+        bool update(randomizer& rng, double delta_time) noexcept final;
 
         void draw() const noexcept override;
 
@@ -58,7 +58,7 @@ namespace mazes
         /// @param link_algorithm Links the grid's cells; returns false if it could not
         /// @return A result message, or an empty string on failure
         [[nodiscard]] std::string run_link_algorithm(
-            const std::function<bool(grid_operations&)>& link_algorithm) noexcept;
+            const std::function<bool(grid_operations&)>& link_algorithm) const noexcept;
 
         args_manager* args_mapper;
         grid_manager* grid_mapper;

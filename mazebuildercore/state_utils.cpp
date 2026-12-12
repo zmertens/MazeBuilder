@@ -1,7 +1,5 @@
 #include <MazeBuilder/state_utils.h>
 
-using namespace mazes;
-
 #include <MazeBuilder/algos.h>
 #include <MazeBuilder/args.h>
 #include <MazeBuilder/async_logger.h>
@@ -14,14 +12,31 @@ using namespace mazes;
 #include <MazeBuilder/runtime_app.h>
 #include <MazeBuilder/state.h>
 
+#include <fmt/format.h>
+
 #include <algorithm>
+#include <exception>
 #include <filesystem>
-#include <optional>
-#include <ranges>
 #include <string>
+#include <string_view>
+#include <unordered_map>
+
+using namespace mazes;
 
 namespace
 {
+    void log_ignored(const std::string_view what, const std::string_view value, const std::exception& e) noexcept
+    {
+        try
+        {
+            async_logger::instance()->log(fmt::format("Ignoring invalid {} '{}': {}\n", what, value, e.what()));
+        }
+        catch (...)
+        {
+            // Logging must never terminate the application.
+        }
+    }
+
     state::ID to_state_from_output_format(output_format of) noexcept
     {
         switch (of)
@@ -55,11 +70,11 @@ namespace
     {
         distance_settings settings{};
 
-        settings.enabled = args.find(mazes::args::DISTANCES_WORD_STR) != args.cend();
+        settings.enabled = args.contains(args::DISTANCES_WORD_STR);
 
         if (settings.enabled)
         {
-            if (const auto it = args.find(mazes::args::DISTANCES_WORD_STR); it != args.cend())
+            if (const auto it = args.find(args::DISTANCES_WORD_STR); it != args.cend())
             {
                 std::string range = it->second;
                 if (range.starts_with('='))
@@ -69,8 +84,7 @@ namespace
                 if (range.size() >= 3 && range.front() == '[' && range.back() == ']')
                 {
                     range = range.substr(1, range.size() - 2);
-                    const auto colon = range.find(':');
-                    if (colon != std::string::npos)
+                    if (const auto colon = range.find(':'); colon != std::string::npos)
                     {
                         const auto start_text = range.substr(0, colon);
                         const auto end_text = range.substr(colon + 1);
@@ -85,32 +99,35 @@ namespace
                                 settings.end = std::stoi(end_text);
                             }
                         }
-                        catch (...)
+                        catch (const std::exception& e)
                         {
+                            log_ignored("distances range", it->second, e);
                         }
                     }
                 }
             }
         }
 
-        if (const auto it = args.find(mazes::args::DISTANCES_START_VAL_STR); it != args.cend())
+        if (const auto it = args.find(args::DISTANCES_START_VAL_STR); it != args.cend())
         {
             try
             {
                 settings.start = std::stoi(it->second);
             }
-            catch (...)
+            catch (const std::exception& e)
             {
+                log_ignored("distances start", it->second, e);
             }
         }
-        if (const auto it = args.find(mazes::args::DISTANCES_END_VAL_STR); it != args.cend())
+        if (const auto it = args.find(args::DISTANCES_END_VAL_STR); it != args.cend())
         {
             try
             {
                 settings.end = std::stoi(it->second);
             }
-            catch (...)
+            catch (const std::exception& e)
             {
+                log_ignored("distances end", it->second, e);
             }
         }
 
@@ -127,34 +144,37 @@ void state_utils::parse_dimensions(const std::unordered_map<std::string, std::st
                                    unsigned int& cols,
                                    unsigned int& levels) noexcept
 {
-    if (const auto it = args.find(mazes::args::ROW_WORD_STR); it != args.cend())
+    if (const auto it = args.find(args::ROW_WORD_STR); it != args.cend())
     {
         try
         {
             rows = static_cast<unsigned int>(std::stoul(it->second));
         }
-        catch (...)
+        catch (const std::exception& e)
         {
+            log_ignored("rows", it->second, e);
         }
     }
-    if (const auto it = args.find(mazes::args::COLUMN_WORD_STR); it != args.cend())
+    if (const auto it = args.find(args::COLUMN_WORD_STR); it != args.cend())
     {
         try
         {
             cols = static_cast<unsigned int>(std::stoul(it->second));
         }
-        catch (...)
+        catch (const std::exception& e)
         {
+            log_ignored("columns", it->second, e);
         }
     }
-    if (const auto it = args.find(mazes::args::LEVEL_WORD_STR); it != args.cend())
+    if (const auto it = args.find(args::LEVEL_WORD_STR); it != args.cend())
     {
         try
         {
             levels = static_cast<unsigned int>(std::stoul(it->second));
         }
-        catch (...)
+        catch (const std::exception& e)
         {
+            log_ignored("levels", it->second, e);
         }
     }
 
@@ -181,8 +201,9 @@ bool state_utils::has_distances(const std::unordered_map<std::string, std::strin
     {
         front = a.front();
     }
-    catch (...)
+    catch (const std::exception& e)
     {
+        log_ignored("arguments", "", e);
     }
 
     unsigned int rows = configurator::MAX_ROWS;
@@ -190,7 +211,7 @@ bool state_utils::has_distances(const std::unordered_map<std::string, std::strin
     unsigned int levels = 1u;
 
     std::string mask_source;
-    if (const auto it = front.find(mazes::args::MASK_WORD_STR); it != front.cend() && !it->second.empty())
+    if (const auto it = front.find(args::MASK_WORD_STR); it != front.cend() && !it->second.empty())
     {
         mask_source = it->second;
         try
@@ -199,8 +220,9 @@ bool state_utils::has_distances(const std::unordered_map<std::string, std::strin
             rows = temp_mask.rows();
             cols = temp_mask.columns();
         }
-        catch (...)
+        catch (const std::exception& e)
         {
+            log_ignored("mask", "", e);
         }
     }
     else
@@ -211,14 +233,15 @@ bool state_utils::has_distances(const std::unordered_map<std::string, std::strin
     const auto distances = parse_distance_settings(front);
 
     auto selected_algo = default_algo;
-    if (const auto it = front.find(mazes::args::ALGO_ID_WORD_STR); it != front.cend())
+    if (const auto it = front.find(args::ALGO_ID_WORD_STR); it != front.cend())
     {
         try
         {
             selected_algo = to_algo_from_sv(it->second);
         }
-        catch (...)
+        catch (const std::exception& e)
         {
+            log_ignored("algorithm", it->second, e);
         }
     }
 
@@ -238,16 +261,23 @@ bool state_utils::has_distances(const std::unordered_map<std::string, std::strin
 /// @return The corresponding state::ID for the output.
 state::ID state_utils::output_state_for(const std::unordered_map<std::string, std::string>& args) noexcept
 {
-    state::ID output_state = state::ID::WRITE_TO_STRING;
-    if (const auto it = args.find(mazes::args::OUTPUT_ID_WORD_STR); it != args.cend() && !it->second.empty())
+    auto output_state = state::ID::WRITE_TO_STRING;
+    if (const auto it = args.find(args::OUTPUT_ID_WORD_STR); it != args.cend() && !it->second.empty())
     {
-        std::string e = "";
+        std::string e;
         if (const auto ext{std::filesystem::path(it->second).extension().string()}; !ext.empty())
         {
             e = ext.substr(1);
         }
         const auto bare_format = stdout_format_from_sv(it->second);
+        if (args.contains(args::BASE64_WORD_STR) &&
+            base64_stdout_image_format(it->second) != output_format::TOTAL)
+        {
+            return state::ID::WRITE_TO_IMAGE;
+        }
+        // TOTAL is excluded, so to_sv_from_output_format cannot throw
         const auto output = bare_format != output_format::TOTAL
+                                // cppcheck-suppress throwInNoexceptFunction
                                 ? std::string{to_sv_from_output_format(bare_format)}
                                 : e;
         output_state = to_state_from_output_format(output_format_or_default(output));
@@ -266,11 +296,12 @@ bool state_utils::advance_args(const runtime_app::context& ctx) noexcept
     {
         try
         {
-            auto& parsed_args = args_mapper->get(args_identifier::PARSED);
+            const auto& parsed_args = args_mapper->get(args_identifier::PARSED);
             return parsed_args.pop_front() && parsed_args.count() > 0;
         }
-        catch (...)
+        catch (const std::exception& e)
         {
+            log_ignored("parsed arguments", "", e);
         }
     }
     return false;
@@ -278,16 +309,17 @@ bool state_utils::advance_args(const runtime_app::context& ctx) noexcept
 
 // Reseeds rng from the parsed "seed" arg so repeated apply() calls with the same
 // seed reproduce identical topology; the rng is otherwise shared and keeps advancing.
-void state_utils::reseed_from_args(const std::unordered_map<std::string, std::string>& args, randomizer& rng) noexcept
+void state_utils::reseed_from_args(const std::unordered_map<std::string, std::string>& args, const randomizer& rng) noexcept
 {
-    if (const auto it = args.find(mazes::args::SEED_WORD_STR); it != args.cend())
+    if (const auto it = args.find(args::SEED_WORD_STR); it != args.cend())
     {
         try
         {
             rng.seed(std::stoull(it->second));
         }
-        catch (...)
+        catch (const std::exception& e)
         {
+            log_ignored(args::SEED_WORD_STR, it->second, e);
         }
     }
 }
@@ -301,8 +333,8 @@ void state_utils::reseed_from_args(const std::unordered_map<std::string, std::st
 /// @param rows Desired number of rows.
 /// @param cols Desired number of columns.
 /// @param levels Desired number of levels.
-void state_utils::check_before_resize(grid_operations* ops, unsigned int rows, unsigned int cols,
-                                      unsigned int levels) noexcept
+void state_utils::check_before_resize(grid_operations* ops, const unsigned int rows, const unsigned int cols,
+                                      const unsigned int levels) noexcept
 {
     if (ops == nullptr)
     {

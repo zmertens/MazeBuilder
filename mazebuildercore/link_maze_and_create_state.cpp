@@ -1,18 +1,19 @@
 #include <MazeBuilder/link_maze_and_create_state.h>
-
-#include <MazeBuilder/algos.h>
+#include <MazeBuilder/async_logger.h>
 #include <MazeBuilder/args.h>
 #include <MazeBuilder/configurator.h>
 #include <MazeBuilder/distance_grid.h>
 #include <MazeBuilder/grid_operations.h>
 #include <MazeBuilder/grid_interface.h>
-#include <MazeBuilder/mask.h>
-#include <MazeBuilder/randomizer.h>
+#include <MazeBuilder/processed_text.h>
 #include <MazeBuilder/resource_identifiers.h>
 #include <MazeBuilder/resource_management.h>
 #include <MazeBuilder/runtime_stack.h>
 #include <MazeBuilder/state_utils.h>
-#include <MazeBuilder/string_utils.h>
+
+#include <fmt/format.h>
+
+#include <exception>
 
 using namespace mazes;
 
@@ -37,7 +38,7 @@ void link_maze_and_create_state::draw() const noexcept
 }
 
 std::string link_maze_and_create_state::run_link_algorithm(
-    const std::function<bool(grid_operations&)>& link_algorithm)
+    const std::function<bool(grid_operations&)>& link_algorithm) const
     noexcept
 {
     if (!grid_mapper)
@@ -62,8 +63,9 @@ std::string link_maze_and_create_state::run_link_algorithm(
         }
         return "Maze generated";
     }
-    catch (...)
+    catch (const std::exception& e)
     {
+        async_logger::instance()->log(fmt::format("Maze generation failed: {}\n", e.what()));
         return {};
     }
 }
@@ -81,6 +83,7 @@ bool link_maze_and_create_state::update(randomizer& rng, [[maybe_unused]] double
     m_mask_source = cfg.mask_source();
     current_grid_id = m_use_distances ? grid_identifier::DISTANCE : grid_identifier::BASIC;
 
+    // cppcheck-suppress throwInNoexceptFunction
     state_utils::check_before_resize(&grid_mapper->get(current_grid_id).operations(), cfg.rows(), cfg.columns(),
                                      cfg.levels());
 

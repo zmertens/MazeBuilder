@@ -1,8 +1,12 @@
 #include <MazeBuilder/runtime_stack.h>
 
+#include <MazeBuilder/async_logger.h>
 #include <MazeBuilder/randomizer.h>
 #include <MazeBuilder/runtime_app.h>
 
+#include <fmt/format.h>
+
+#include <exception>
 #include <functional>
 #include <ranges>
 
@@ -18,7 +22,7 @@ namespace
 }
 
 // Fully qualify runtime_stack to avoid ambiguity
-mazes::runtime_stack::runtime_stack(const mazes::runtime_app::context& ctx)
+mazes::runtime_stack::runtime_stack(const runtime_app::context& ctx)
     : runtime_context(ctx)
 {
 }
@@ -54,8 +58,9 @@ void mazes::runtime_stack::apply_pending_changes() noexcept
             {
                 m_states.push_back(create_state(change.state_id));
             }
-            catch (...)
+            catch (const std::exception& e)
             {
+                async_logger::instance()->log(fmt::format("Failed to push state: {}\n", e.what()));
             }
             break;
 

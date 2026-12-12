@@ -20,13 +20,13 @@ namespace mazes
         ~async_logger() override;
 
         /// Queue a message for asynchronous logging.
-        void log(std::string_view message);
+        void log(std::string_view message) const;
 
         /// Flush all pending messages.
-        void flush();
+        void flush() const;
 
         /// Stop the logger.
-        void stop() noexcept;
+        void stop() const noexcept;
 
         /// Replace the message sink.
         void set_sink(sink_type sink);

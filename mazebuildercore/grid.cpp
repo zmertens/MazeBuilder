@@ -4,23 +4,22 @@
 #include <MazeBuilder/configurator.h>
 
 #include <random>
-#include <ranges>
 #include <string>
 #include <tuple>
 #include <vector>
 
 using namespace mazes;
 
-/// @param rows 2u
-/// @param columns 2u
-/// @param levels 1u
-grid::grid(std::uint8_t x, std::uint8_t y, std::uint8_t z)
-    : grid(grid_operations::row_col_level{x, y, z})
+/// @param x 2
+/// @param y 2
+/// @param z 1
+grid::grid(const std::uint8_t x, const std::uint8_t y, const std::uint8_t z)
+    : grid(row_col_level{x, y, z})
 {
 }
 
 /// @param dimens A tuple containing the dimensions of the grid (rows, columns, levels)
-grid::grid(const grid_operations::row_col_level& dimens)
+grid::grid(const row_col_level& dimens)
     : m_dimensions(dimens)
 {
     m_pool.acquire(std::get<0>(dimens), std::get<1>(dimens), std::get<2>(dimens));
@@ -276,7 +275,7 @@ void grid::set_pixels(const std::vector<std::uint8_t>& pixels) noexcept
     m_pixels = pixels;
 }
 
-void grid::resize(grid_operations::row_col_level new_size) noexcept
+void grid::resize(const row_col_level new_size) noexcept
 {
     m_topology.clear();
     m_dimensions = new_size;

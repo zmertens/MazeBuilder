@@ -32,13 +32,13 @@ namespace mazes
         };
 
         /// @brief Default equality predicate for split functions
-        static constexpr auto eq = [](const auto& el, const auto& sep) -> bool
+        static constexpr auto eq = []<typename T0, typename T1>(const T0& el, const T1& sep) -> bool
         {
             using std::is_convertible_v;
             using std::is_same_v;
 
-            using ElType = decltype(el);
-            using SepType = decltype(sep);
+            using ElType = T0;
+            using SepType = T1;
 
             if constexpr (is_same_v<ElType, SepType>)
             {
@@ -74,6 +74,14 @@ namespace mazes
         /// @return A string representing the generated mask.
         static std::string make_mask_source(const std::string& pattern) noexcept;
 
+        /// @brief Tile a rectangular pattern repetitions times across and down, adding an outer X border.
+        /// @param pattern Nonempty rows separated by newlines (LF or CRLF); a final newline is optional.
+        /// @param repetitions Positive number of copies in each dimension.
+        /// @return The bordered mask with LF row separators and no trailing newline.
+        /// @throws std::invalid_argument If the pattern is empty, ragged, or contains empty rows, or repetitions is zero.
+        /// @throws std::length_error If the resulting string would be too large.
+        [[nodiscard]] static std::string ensure_mask_source(std::string_view pattern, unsigned int repetitions);
+
         /// @brief Splits a range into slices based on a separator and stores the results in a destination container.
         /// @tparam It Type of the iterator for the input range.
         /// @tparam Oc Type of the output container that will store the slices.
@@ -91,7 +99,7 @@ namespace mazes
             using std::is_same_v;
             using std::string;
 
-            using SliceContainer = typename Oc::value_type;
+            using SliceContainer = Oc::value_type;
 
             while (it != end_it)
             {
@@ -197,14 +205,14 @@ namespace mazes
         /// @brief Removes consecutive whitespace characters from a string, leaving only single whitespace between non-whitespace characters.
         /// @param s The input string from which to strip consecutive whitespace.
         /// @return A new string with consecutive whitespace characters replaced by a single whitespace.
-        static std::string_view strip_whitespace(std::string_view sv)
+        static std::string_view strip_whitespace(const std::string_view sv)
         {
             std::string_view output_str{sv};
             output_str.remove_prefix(std::min(output_str.find_first_not_of(" \t\r\n\v\f"), output_str.size()));
             return output_str;
         }
 
-        static std::string_view strip_backticks(std::string_view sv)
+        static std::string_view strip_backticks(const std::string_view sv)
         {
             std::string_view output_str{sv};
             output_str.remove_prefix(std::min(output_str.find_first_not_of("\\`"), output_str.size()));
@@ -213,7 +221,7 @@ namespace mazes
             return output_str;
         }
 
-        static std::string_view strip_quotes(std::string_view sv)
+        static std::string_view strip_quotes(const std::string_view sv)
         {
             std::string_view output_str{sv};
             if (!output_str.empty() && ((output_str.front() == '"' && output_str.back() == '"') ||

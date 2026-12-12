@@ -1,6 +1,6 @@
 #include <MazeBuilder/pixels_create_state.h>
 
-#include <MazeBuilder/args.h>
+#include <MazeBuilder/async_logger.h>
 #include <MazeBuilder/configurator.h>
 #include <MazeBuilder/distance_grid.h>
 #include <MazeBuilder/distances.h>
@@ -9,18 +9,18 @@
 #include <MazeBuilder/io_utils.h>
 #include <MazeBuilder/output_formats.h>
 #include <MazeBuilder/randomizer.h>
-#include <MazeBuilder/resource_identifiers.h>
 #include <MazeBuilder/state_utils.h>
-#include <MazeBuilder/string_utils.h>
 
 #include <algorithm>
 #include <array>
-#include <cctype>
 #include <cmath>
 #include <cstdint>
+#include <exception>
 #include <filesystem>
 #include <string>
 #include <vector>
+
+#include <fmt/format.h>
 
 using namespace mazes;
 
@@ -85,7 +85,7 @@ namespace
 
         const auto to_byte = [](const float channel) -> std::uint8_t
         {
-            const int value_255 = static_cast<int>((channel * 255.0f) + 0.5f);
+            const int value_255 = static_cast<int>(std::lround(channel * 255.0f + 0.5f));
             return static_cast<std::uint8_t>(std::clamp(value_255, 0, 255));
         };
 
@@ -93,8 +93,8 @@ namespace
     }
 }
 
-pixels_create_state::pixels_create_state(const runtime_app::context& ctx, runtime_stack* stack)
-    : write_to_output_state(ctx, stack)
+pixels_create_state::pixels_create_state(const runtime_app::context& ctx, runtime_stack* rs)
+    : write_to_output_state(ctx, rs)
 {
 }
 
@@ -104,9 +104,8 @@ bool pixels_create_state::write_output(const std::string& output_target,
     try
     {
         auto& grid_ref = grid_mapper->get(current_grid_id);
-        const auto pixels = grid_ref.operations().get_pixels();
 
-        if (!pixels.empty() && m_image_width > 0 && m_image_height > 0)
+        if (const auto pixels = grid_ref.operations().get_pixels(); !pixels.empty() && m_image_width > 0 && m_image_height > 0)
         {
             std::string ext;
             if (const auto e{std::filesystem::path(output_target).extension().string()}; !e.empty())
@@ -118,6 +117,7 @@ bool pixels_create_state::write_output(const std::string& output_target,
             case output_format::PNG:
                 return io_utils::write_png(output_target, pixels, m_image_width, m_image_height);
             case output_format::JPG:
+            case output_format::JPEG:
                 return io_utils::write_jpg(output_target, pixels, m_image_width, m_image_height);
             case output_format::BMP: [[fallthrough]];
             default:
@@ -125,15 +125,36 @@ bool pixels_create_state::write_output(const std::string& output_target,
             };
         }
     }
-    catch (...)
+    catch (const std::exception& e)
     {
+        async_logger::instance()->log(fmt::format("Failed to write image '{}': {}\n", output_target, e.what()));
+        return false;
     }
 
-    return true;
+    return false;
+}
+
+bool pixels_create_state::prepare_base64_content(const std::string& output_target, std::string& output_content) noexcept
+{
+    try
+    {
+        const auto ext = std::filesystem::path(output_target).extension().string();
+        const auto format = ext.empty() ? base64_stdout_image_format(output_target)
+                                        : to_output_format_from_sv(ext.substr(1));
+        const auto pixels = grid_mapper->get(current_grid_id).operations().get_pixels();
+        return io_utils::encode_image(format, pixels, m_image_width, m_image_height, output_content);
+    }
+    catch (const std::exception& e)
+    {
+        async_logger::instance()->log(fmt::format("Failed to encode image '{}': {}\n", output_target, e.what()));
+        return false;
+    }
 }
 
 std::any pixels_create_state::create(const args& a, randomizer& rng) noexcept
 {
+    m_image_width = 0;
+    m_image_height = 0;
     const auto config = make_config(a);
 
     if (!grid_mapper)
@@ -258,8 +279,11 @@ std::any pixels_create_state::create(const args& a, randomizer& rng) noexcept
 
         return std::string{};
     }
-    catch (...)
+    catch (const std::exception& e)
     {
+        m_image_width = 0;
+        m_image_height = 0;
+        async_logger::instance()->log(fmt::format("Pixel generation failed: {}\n", e.what()));
         return {};
     }
 }

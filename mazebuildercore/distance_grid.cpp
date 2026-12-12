@@ -10,7 +10,6 @@
 #include <algorithm>
 #include <deque>
 #include <limits>
-#include <numeric>
 #include <stdexcept>
 #include <span>
 #include <vector>
@@ -21,7 +20,7 @@ using namespace mazes;
 /// @param width 1
 /// @param length 1
 /// @param levels 1
-distance_grid::distance_grid(unsigned int width, unsigned int length, unsigned int levels)
+distance_grid::distance_grid(const unsigned int width, const unsigned int length, const unsigned int levels)
     : m_grid{
         std::make_unique<grid>(static_cast<std::uint8_t>(width), static_cast<std::uint8_t>(length),
                                static_cast<std::uint8_t>(levels))
@@ -61,7 +60,7 @@ void distance_grid::calculate_distances(const int start_index, const int end_ind
 }
 
 void distance_grid::calculate_distances(const int start_index, const int end_index,
-                                        std::string_view mask_source) noexcept
+                                        const std::string_view mask_source) noexcept
 {
     try
     {
