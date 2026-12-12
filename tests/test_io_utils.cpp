@@ -100,8 +100,8 @@ TEST_CASE (
 "[io_utils to stdout]"
 )
 {
-    mazes::io_utils w;
-    std::string data = "Hello, world!";
+    io_utils w;
+    const std::string data = "Hello, world!";
     std::ostringstream oss;
 
     REQUIRE_NOTHROW(w.write(ref(oss), data));

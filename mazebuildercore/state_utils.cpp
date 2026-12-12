@@ -261,7 +261,7 @@ bool state_utils::has_distances(const std::unordered_map<std::string, std::strin
 /// @return The corresponding state::ID for the output.
 state::ID state_utils::output_state_for(const std::unordered_map<std::string, std::string>& args) noexcept
 {
-    state::ID output_state = state::ID::WRITE_TO_STRING;
+    auto output_state = state::ID::WRITE_TO_STRING;
     if (const auto it = args.find(args::OUTPUT_ID_WORD_STR); it != args.cend() && !it->second.empty())
     {
         std::string e;

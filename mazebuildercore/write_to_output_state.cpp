@@ -80,8 +80,7 @@ bool write_to_output_state::update(randomizer& rng, [[maybe_unused]] double delt
     auto out = creator->create_as<std::string>(parsed_args, rng).value_or(std::string{});
 
     const bool base64 = parsed_args_front.contains(args::BASE64_WORD_STR);
-    std::string output_target;
-    std::string format_target;
+    std::string output_target, format_target;
     if (const auto it = parsed_args_front.find(args::OUTPUT_ID_WORD_STR); it != parsed_args_front.cend())
     {
         format_target = it->second;

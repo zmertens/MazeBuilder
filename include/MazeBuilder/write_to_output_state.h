@@ -6,7 +6,6 @@
 #include <MazeBuilder/state.h>
 
 #include <string>
-#include <string_view>
 
 /// @namespace mazes
 /// @file write_to_output_state.h
@@ -38,7 +37,7 @@ namespace mazes
         /// @param rng The randomizer for the algorithm
         /// @param delta_time Time elapsed since the last update
         /// @return False to indicate the state has completed (pops itself from the stack)
-        bool update(randomizer& rng, double delta_time) noexcept override final;
+        bool update(randomizer& rng, double delta_time) noexcept final;
 
         void draw() const noexcept override;
 
