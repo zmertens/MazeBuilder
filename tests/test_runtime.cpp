@@ -170,7 +170,9 @@ TEST_CASE("Base64 files contain the original image format", "[apply][base64][ima
         REQUIRE(encoded_file.is_open());
         const std::string encoded{std::istreambuf_iterator<char>{encoded_file}, std::istreambuf_iterator<char>{}};
         REQUIRE(encoded == result);
-        REQUIRE(mazes::bytes::decode(encoded) == image_bytes);
+        const bool image_matches = mazes::bytes::decode(encoded) == image_bytes;
+        INFO("Image extension: " << extension);
+        REQUIRE(image_matches);
         encoded_file.close();
         REQUIRE(std::filesystem::remove(encoded_path));
     }
@@ -199,7 +201,9 @@ TEST_CASE("Bare image formats return Base64 images without writing files", "[app
 
         const std::string encoded{app->apply(args + format + " -b")};
         REQUIRE_FALSE(encoded.empty());
-        REQUIRE(mazes::bytes::decode(encoded) == expected);
+        const bool image_matches = mazes::bytes::decode(encoded) == expected;
+        INFO("Image format: " << format);
+        REQUIRE(image_matches);
         REQUIRE_FALSE(std::filesystem::exists(format));
         REQUIRE_FALSE(std::filesystem::exists(format + ".base64"));
     }
