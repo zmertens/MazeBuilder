@@ -5154,6 +5154,7 @@ static int stbi__parse_png_file(stbi__png *z, int scan, int req_comp)
                   palette[i*4+3] = stbi__get8(s);
             } else {
                if (!(s->img_n & 1)) return stbi__err("tRNS with alpha","Corrupt PNG");
+               if (s->img_n > 3) return stbi__err("bad tRNS", "Corrupt PNG");
                if (c.length != (stbi__uint32) s->img_n*2) return stbi__err("bad tRNS len","Corrupt PNG");
                has_trans = 1;
                // non-paletted with tRNS = constant alpha. if header-scanning, we can stop now.
