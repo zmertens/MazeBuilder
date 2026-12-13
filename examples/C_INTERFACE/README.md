@@ -1,4 +1,4 @@
-# C-style interface DLL export
+# C-style interface for a shared library
 
 Build with `-DMAZE_BUILDER_EXAMPLES=ON` .
 
