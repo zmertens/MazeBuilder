@@ -21,6 +21,21 @@
 
 #include <fmt/format.h>
 
+#define STB_IMAGE_STATIC
+#define STB_IMAGE_IMPLEMENTATION
+#define STBI_ONLY_PNG
+#define STBI_ONLY_JPEG
+#define STBI_ONLY_BMP
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-function"
+#pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+#endif
+#include <stb/stb_image.h>
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
+
 #if defined(MAZE_BENCHMARK)
 
 TEST_CASE("E2E benchmarking with runtime_app->apply", "[apply]")
@@ -174,6 +189,68 @@ TEST_CASE("Base64 files contain the original image format", "[apply][base64][ima
         encoded_file.close();
         REQUIRE(std::filesystem::remove(encoded_path));
     }
+}
+
+TEST_CASE("Image output tiles all maze levels", "[apply][image][levels]")
+{
+    const auto app = mazes::runtime_app::instance();
+    test_output_dir output_dir{"test_runtime_image_levels"};
+
+    for (const std::string extension : {".png", ".jpg", ".jpeg", ".bmp", ".PNG"})
+    {
+        const auto image_path = output_dir.path / ("maze" + extension);
+        const std::string args = "-r 2 -c 2 -l 3 -s 7 -a dfs -d [0:0] -o ";
+        REQUIRE_FALSE(app->apply(args + image_path.string()).empty());
+        std::ifstream image_file{image_path, std::ios::binary};
+        REQUIRE(image_file.is_open());
+        const std::string bytes{std::istreambuf_iterator<char>{image_file}, std::istreambuf_iterator<char>{}};
+        int width = 0, height = 0, channels = 0;
+        const std::unique_ptr<stbi_uc, decltype(&stbi_image_free)> pixels{
+            stbi_load_from_memory(reinterpret_cast<const stbi_uc*>(bytes.data()), static_cast<int>(bytes.size()),
+                                  &width, &height, &channels, 4), stbi_image_free};
+        INFO("Image extension: " << extension);
+        REQUIRE(pixels);
+        REQUIRE(width == 60);
+        REQUIRE(height == 60);
+        const auto pixel = [&](const int x, const int y)
+        {
+            const auto* p = pixels.get() + (y * width + x) * 4;
+            return std::array<int, 3>{p[0], p[1], p[2]};
+        };
+        for (const auto& [x, y] : {std::pair{8, 8}, std::pair{38, 8}, std::pair{8, 38}})
+        {
+            const auto floor = pixel(x, y);
+            const auto wall = pixel(x - 7, y);
+            REQUIRE(floor != wall);
+        }
+        if (extension == ".png" || extension == ".PNG" || extension == ".bmp")
+        {
+            REQUIRE(pixel(38, 38) == pixel(45, 45));
+            REQUIRE(pixel(8, 8) == pixel(38, 8));
+            REQUIRE(pixel(8, 8) == pixel(8, 38));
+            REQUIRE(pixel(8, 8) != pixel(22, 8));
+            REQUIRE(pixel(14, 8) == pixel(1, 8));
+            REQUIRE(pixel(44, 8) == pixel(38, 8));
+            REQUIRE(pixel(14, 38) == pixel(8, 38));
+        }
+
+        const std::string encoded{app->apply(args + image_path.string() + " -b")};
+        REQUIRE(mazes::bytes::decode(encoded) == bytes);
+    }
+
+    const std::string encoded{app->apply("-r 2 -c 2 -l 3 -s 7 -a dfs -d [0:0] -o PNG -b")};
+    std::ifstream png_file{output_dir.path / "maze.png", std::ios::binary};
+    const std::string png_bytes{std::istreambuf_iterator<char>{png_file}, std::istreambuf_iterator<char>{}};
+    REQUIRE(mazes::bytes::decode(encoded) == png_bytes);
+
+    const std::string single{app->apply("-r 2 -c 2 -l 1 -s 7 -o PNG -b")};
+    REQUIRE(single == app->apply("-r 2 -c 2 -s 7 -o PNG -b"));
+    const auto single_bytes = mazes::bytes::decode(single);
+    int width = 0, height = 0, channels = 0;
+    REQUIRE(stbi_info_from_memory(reinterpret_cast<const stbi_uc*>(single_bytes.data()),
+                                  static_cast<int>(single_bytes.size()), &width, &height, &channels));
+    REQUIRE(width == 30);
+    REQUIRE(height == 30);
 }
 
 TEST_CASE("Bare image formats return Base64 images without writing files", "[apply][base64][image]")
