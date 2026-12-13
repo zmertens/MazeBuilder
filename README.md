@@ -61,6 +61,9 @@ not written. For stdout, use `-o png -b` (also `jpg`, `jpeg`, or `bmp`) to
 encode image bytes, or use `-o text -b` or `-o obj -b` to encode text or OBJ.
 Image format keywords are case-insensitive; without `-b`, use a filename such
 as `out.png` to write an image.
+For multiple levels, image output contains all levels in one image, tiled
+left to right in rows of up to the maze's column count. Single-level image
+dimensions and filenames are unchanged.
 
 ### Masked maze details
 

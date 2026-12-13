@@ -167,10 +167,11 @@ std::any pixels_create_state::create(const args& a, randomizer& rng) noexcept
         auto& grid_ref = grid_mapper->get(current_grid_id);
         auto& grid_ops = grid_ref.operations();
 
-        m_image_width = static_cast<int>(config.columns()) * cell_size_px + (static_cast<int>(config.columns()) + 1) *
-            wall_size_px;
-        m_image_height = static_cast<int>(config.rows()) * cell_size_px + (static_cast<int>(config.rows()) + 1) *
-            wall_size_px;
+        const int level_width = static_cast<int>(config.columns()) * (cell_size_px + wall_size_px) + wall_size_px;
+        const int level_height = static_cast<int>(config.rows()) * (cell_size_px + wall_size_px) + wall_size_px;
+        const int tiles_per_row = static_cast<int>(std::min(config.columns(), config.levels()));
+        m_image_width = level_width * tiles_per_row;
+        m_image_height = level_height * ((static_cast<int>(config.levels()) + tiles_per_row - 1) / tiles_per_row);
 
         std::vector<std::uint8_t> pixels(
             static_cast<std::size_t>(m_image_width) * static_cast<std::size_t>(m_image_height) * 4u, 0u);
@@ -233,11 +234,13 @@ std::any pixels_create_state::create(const args& a, randomizer& rng) noexcept
         const auto distance_map = distance_grid_ref ? distance_grid_ref->get_distances() : std::shared_ptr<distances>{};
         const auto max_distance = distance_map ? distance_map->max().second : 0;
 
-        for (unsigned int row = 0; row < config.rows(); ++row)
+        for (unsigned int level_row = 0; level_row < config.levels() * config.rows(); ++level_row)
         {
+            const auto level = level_row / config.rows();
+            const auto row = level_row % config.rows();
             for (unsigned int col = 0; col < config.columns(); ++col)
             {
-                const auto index = static_cast<int>(row * config.columns() + col);
+                const auto index = static_cast<int>(level_row * config.columns() + col);
                 const auto current = grid_ops.search(index);
                 if (!current)
                 {
@@ -258,8 +261,10 @@ std::any pixels_create_state::create(const args& a, randomizer& rng) noexcept
                     };
                 }
 
-                const int px = wall_size_px + static_cast<int>(col) * (cell_size_px + wall_size_px);
-                const int py = wall_size_px + static_cast<int>(row) * (cell_size_px + wall_size_px);
+                const int px = static_cast<int>(level % static_cast<unsigned int>(tiles_per_row)) * level_width +
+                    wall_size_px + static_cast<int>(col) * (cell_size_px + wall_size_px);
+                const int py = static_cast<int>(level / static_cast<unsigned int>(tiles_per_row)) * level_height +
+                    wall_size_px + static_cast<int>(row) * (cell_size_px + wall_size_px);
 
                 fill_rect(px, py, cell_size_px, cell_size_px, floor_color);
 
