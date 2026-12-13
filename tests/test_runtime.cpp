@@ -209,7 +209,8 @@ TEST_CASE("Image output tiles all maze levels", "[apply][image][levels]")
             stbi_load_from_memory(reinterpret_cast<const stbi_uc*>(bytes.data()), static_cast<int>(bytes.size()),
                                   &width, &height, &channels, 4), stbi_image_free};
         INFO("Image extension: " << extension);
-        REQUIRE(pixels);
+        const bool image_loaded = pixels != nullptr;
+        REQUIRE(image_loaded);
         REQUIRE(width == 60);
         REQUIRE(height == 60);
         const auto pixel = [&](const int x, const int y)
@@ -235,16 +236,19 @@ TEST_CASE("Image output tiles all maze levels", "[apply][image][levels]")
         }
 
         const std::string encoded{app->apply(args + image_path.string() + " -b")};
-        REQUIRE(mazes::bytes::decode(encoded) == bytes);
+        const bool image_matches = mazes::bytes::decode(encoded) == bytes;
+        REQUIRE(image_matches);
     }
 
     const std::string encoded{app->apply("-r 2 -c 2 -l 3 -s 7 -a dfs -d [0:0] -o PNG -b")};
     std::ifstream png_file{output_dir.path / "maze.png", std::ios::binary};
     const std::string png_bytes{std::istreambuf_iterator<char>{png_file}, std::istreambuf_iterator<char>{}};
-    REQUIRE(mazes::bytes::decode(encoded) == png_bytes);
+    const bool stdout_matches = mazes::bytes::decode(encoded) == png_bytes;
+    REQUIRE(stdout_matches);
 
     const std::string single{app->apply("-r 2 -c 2 -l 1 -s 7 -o PNG -b")};
-    REQUIRE(single == app->apply("-r 2 -c 2 -s 7 -o PNG -b"));
+    const bool single_matches = single == app->apply("-r 2 -c 2 -s 7 -o PNG -b");
+    REQUIRE(single_matches);
     const auto single_bytes = mazes::bytes::decode(single);
     int width = 0, height = 0, channels = 0;
     REQUIRE(stbi_info_from_memory(reinterpret_cast<const stbi_uc*>(single_bytes.data()),
