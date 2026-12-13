@@ -11,11 +11,11 @@ namespace mazes
     /// @brief Build information for the maze generation library
     struct buildinfo
     {
-        static constexpr std::string_view COMMIT_SHA = "'f6be5ba'";
+        static constexpr std::string_view COMMIT_SHA = "'ae19540'";
 
-        static constexpr std::string_view TIMESTAMP = "2026-12-12T07:46:27";
+        static constexpr std::string_view TIMESTAMP = "2026-12-13T09:13:37";
 
-        static constexpr std::string_view VERSION = "8.13.0";
+        static constexpr std::string_view VERSION = "8.13.213";
     };
 }
 

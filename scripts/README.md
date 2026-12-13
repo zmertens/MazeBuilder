@@ -27,11 +27,11 @@ Setup a virtual env:
 
 ### Features
 
-✅ **Multiple inversion methods**: Simple, RGB channel-selective, HSV, luminance-only  
-✅ **Preserves transparency**: Alpha channels are maintained  
-✅ **Command-line interface**: Easy to use with various options  
-✅ **Programmatic API**: Can be imported and used in other Python scripts  
-✅ **Error handling**: Clear error messages for common issues  
+✅ **Multiple inversion methods**: Simple, RGB channel-selective, HSV, luminance-only
+✅ **Preserves transparency**: Alpha channels are maintained
+✅ **Command-line interface**: Easy to use with various options
+✅ **Programmatic API**: Can be imported and used in other Python scripts
+✅ **Error handling**: Clear error messages for common issues
 
 ### Method Recommendations
 
@@ -46,11 +46,11 @@ Converts PNG images to BMP format while preserving image dimensions and properly
 
 ### Features
 
-✅ **Preserves dimensions**: Output BMP has identical width and height  
-✅ **Handles transparency**: Converts transparent areas to specified background color  
-✅ **Batch processing**: Convert multiple PNG files at once  
-✅ **Format validation**: Ensures input is valid PNG and output is proper BMP  
-✅ **Detailed reporting**: Shows file sizes, dimensions, and conversion status  
+✅ **Preserves dimensions**: Output BMP has identical width and height
+✅ **Handles transparency**: Converts transparent areas to specified background color
+✅ **Batch processing**: Convert multiple PNG files at once
+✅ **Format validation**: Ensures input is valid PNG and output is proper BMP
+✅ **Detailed reporting**: Shows file sizes, dimensions, and conversion status
 
 ### File Size Differences
 - **PNG**: Compressed, smaller file size
@@ -76,4 +76,12 @@ Run it with: `node test_cli.js <mazebuilder args>`
 
 ## `basic_maze_output.lua` and `require_module.lua`
 
-A usage of Maze Builder with Lua scripts
+A usage of Maze Builder with Lua scripts.
+
+`require_module.lua` contains the LuaJIT FFI bindings for the maze state tree in
+`../examples/MazeStates`, plus a LÖVE2D example (`run_love_example()`). Run it directly to
+self-check the bindings and print a maze:
+
+```sh
+MAZE_MODULE_DIR=path/to/build/bin/C_INTERFACE/Release luajit require_module.lua
+```

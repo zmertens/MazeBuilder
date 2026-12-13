@@ -163,7 +163,7 @@ This same runtime facade is used by the CLI and example applications.
 | Executable | Location | Purpose |
 |---|---|---|
 | `amazing` | `examples/Amazing` | 2D maze visualization |
-| `test_c_interface` | `examples/C_INTERFACE` | wrapper for a C interface |
+| `test_maze_state_tree` | `examples/MazeStates` | checks the C interface (maze state tree) used by Lua |
 | `mazebuildercli` | `examples/CLI` | Command-line maze generation |
 
 ## Build and test
