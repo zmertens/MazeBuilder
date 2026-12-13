@@ -9,6 +9,7 @@
 #include <iterator>
 #include <memory>
 #include <ranges>
+#include <sstream>
 #include <string>
 #include <string_view>
 
@@ -194,11 +195,23 @@ TEST_CASE("Image output tiles all maze levels", "[apply][image][levels]")
 {
     const auto app = mazes::runtime_app::instance();
     test_output_dir output_dir{"test_runtime_image_levels"};
+    const std::string args = "-r 2 -c 2 -l 3 -s 7 -a dfs -d [0:0] -o ";
+    std::istringstream text{std::string{app->apply(args + "stdout")}};
+    std::array<std::string, 11> lines;
+    for (auto& line : lines)
+    {
+        REQUIRE(static_cast<bool>(std::getline(text, line)));
+    }
+    REQUIRE(lines[1].size() == 20);
+    REQUIRE(lines[3].size() == 20);
+    REQUIRE(lines[2].size() == 20);
+    REQUIRE(lines[7].size() == 9);
+    REQUIRE(lines[8].size() == 9);
+    REQUIRE(lines[9].size() == 9);
 
     for (const std::string extension : {".png", ".jpg", ".jpeg", ".bmp", ".PNG"})
     {
         const auto image_path = output_dir.path / ("maze" + extension);
-        const std::string args = "-r 2 -c 2 -l 3 -s 7 -a dfs -d [0:0] -o ";
         REQUIRE_FALSE(app->apply(args + image_path.string()).empty());
         std::ifstream image_file{image_path, std::ios::binary};
         REQUIRE(image_file.is_open());
@@ -229,9 +242,27 @@ TEST_CASE("Image output tiles all maze levels", "[apply][image][levels]")
             REQUIRE(pixel(8, 8) == pixel(38, 8));
             REQUIRE(pixel(8, 8) == pixel(8, 38));
             REQUIRE(pixel(8, 8) != pixel(22, 8));
-            REQUIRE(pixel(14, 8) == pixel(1, 8));
-            REQUIRE(pixel(44, 8) == pixel(38, 8));
-            REQUIRE(pixel(14, 38) == pixel(8, 38));
+            int passages = 0, walls = 0;
+            for (int level = 0; level < 3; ++level)
+            {
+                const int text_x = (level % 2) * 11;
+                const int text_y = (level / 2) * 6;
+                const int image_x = (level % 2) * 30;
+                const int image_y = (level / 2) * 30;
+                for (int cell = 0; cell < 2; ++cell)
+                {
+                    const bool east_open = lines[text_y + 1 + cell * 2][text_x + 4] == ' ';
+                    const bool south_open = lines[text_y + 2][text_x + 1 + cell * 4] == ' ';
+                    REQUIRE(pixel(image_x + 14, image_y + 8 + cell * 14) ==
+                        (east_open ? pixel(image_x + 8, image_y + 8 + cell * 14) : pixel(1, 8)));
+                    REQUIRE(pixel(image_x + 8 + cell * 14, image_y + 14) ==
+                        (south_open ? pixel(image_x + 8 + cell * 14, image_y + 8) : pixel(1, 8)));
+                    passages += static_cast<int>(east_open) + static_cast<int>(south_open);
+                    walls += static_cast<int>(!east_open) + static_cast<int>(!south_open);
+                }
+            }
+            REQUIRE(passages > 0);
+            REQUIRE(walls > 0);
         }
 
         const std::string encoded{app->apply(args + image_path.string() + " -b")};
