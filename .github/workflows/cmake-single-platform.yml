@@ -152,11 +152,13 @@ jobs:
       run: sudo apt-get update && sudo apt-get install -y cppcheck
 
     - name: cppcheck
-      run: >
-        cppcheck --std=c++20 --enable=warning,performance,portability
-        --inline-suppr --suppress=missingInclude --suppress='*:*deps/*'
-        -I include --error-exitcode=1 -j"$(nproc)" mazebuildercore 2> cppcheck.txt;
-        status=$?; cat cppcheck.txt; exit $status
+      run: |
+        status=0
+        cppcheck --std=c++20 --enable=warning,performance,portability \
+          --inline-suppr --suppress=missingInclude --suppress='*:*deps/*' \
+          -I include --error-exitcode=1 -j"$(nproc)" mazebuildercore 2> cppcheck.txt || status=$?
+        cat cppcheck.txt
+        exit "$status"
 
     - uses: actions/upload-artifact@v7
       if: always()

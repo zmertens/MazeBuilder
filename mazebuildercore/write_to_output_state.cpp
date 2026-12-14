@@ -113,7 +113,7 @@ bool write_to_output_state::update(randomizer& rng, [[maybe_unused]] double delt
         }
         if (base64 ? io_utils::write_file(destination, out) : write_output(destination, out))
         {
-            if (out.empty())
+            if (!base64)
             {
                 out = "Successfully wrote maze to " + destination;
             }
@@ -121,10 +121,7 @@ bool write_to_output_state::update(randomizer& rng, [[maybe_unused]] double delt
         else
         {
             async_logger::instance()->log("Failed to write maze to " + destination);
-            if (base64)
-            {
-                out.clear();
-            }
+            out.clear();
         }
     }
 
