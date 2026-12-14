@@ -278,12 +278,8 @@ state::ID state_utils::output_state_for(const std::unordered_map<std::string, st
         {
             return state::ID::WRITE_TO_IMAGE;
         }
-        // TOTAL is excluded, so to_sv_from_output_format cannot throw
-        const auto output = bare_format != output_format::TOTAL
-                                // cppcheck-suppress throwInNoexceptFunction
-                                ? std::string{to_sv_from_output_format(bare_format)}
-                                : e;
-        output_state = to_state_from_output_format(output_format_or_default(output));
+        const auto output = bare_format != output_format::TOTAL ? bare_format : output_format_or_default(e);
+        output_state = to_state_from_output_format(output);
         if (output_state == state::ID::EMPTY)
         {
             output_state = state::ID::WRITE_TO_STRING;
