@@ -64,6 +64,8 @@ as `out.png` to write an image.
 For multiple levels, image output contains all levels in one image, tiled
 left to right in rows of up to the maze's column count. Single-level image
 dimensions and filenames are unchanged.
+OBJ output stacks the maze levels along the positive Y axis, with each level
+one wall-height above the previous one.
 
 ### Masked maze details
 

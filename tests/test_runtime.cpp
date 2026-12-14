@@ -4,15 +4,22 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <memory>
 #include <ranges>
+#include <set>
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <tuple>
+#include <vector>
 
+#include <MazeBuilder/grid.h>
+#include <MazeBuilder/lab.h>
+#include <MazeBuilder/randomizer.h>
 #include <MazeBuilder/runtime_app.h>
 #include <MazeBuilder/bytes.h>
 #include <MazeBuilder/string_utils.h>
@@ -144,6 +151,110 @@ TEST_CASE("Base64 output flag encodes supported text and OBJ output", "[apply][b
         text_file.close();
         REQUIRE(std::filesystem::remove(encoded_path));
     }
+}
+
+TEST_CASE("OBJ output stacks the actual maze levels", "[apply][obj][levels]")
+{
+    const auto app = mazes::runtime_app::instance();
+    for (const auto& [rows, cols, levels] : {std::tuple{3, 4, 3}, std::tuple{1, 1, 3}, std::tuple{3, 4, 1}})
+    {
+        INFO("rows=" << rows << " cols=" << cols << " levels=" << levels);
+        const auto args = fmt::format("-r {} -c {} -l {} -s 7 -a dfs -o OBJ", rows, cols, levels);
+        const std::string output{app->apply(args)};
+        REQUIRE(output.find(fmt::format("# rows={} columns={} levels={}", rows, cols, levels)) != std::string::npos);
+
+        mazes::grid grid{static_cast<std::uint8_t>(rows), static_cast<std::uint8_t>(cols),
+                         static_cast<std::uint8_t>(levels)};
+        mazes::randomizer rng;
+        rng.seed(7);
+        REQUIRE(mazes::lab::dfs(grid.operations(), rng));
+
+        using wall = std::tuple<int, int, int>;
+        std::vector<std::set<wall>> expected(static_cast<std::size_t>(levels));
+        for (int lv = 0; lv < levels; ++lv)
+        {
+            for (int row = 0; row < rows; ++row)
+            {
+                for (int col = 0; col < cols; ++col)
+                {
+                    const auto cell = grid.search(lv * rows * cols + row * cols + col);
+                    REQUIRE(cell);
+                    auto& walls = expected[static_cast<std::size_t>(lv)];
+                    if (row == 0) walls.emplace(0, row, col);
+                    if (col == 0) walls.emplace(1, col, row);
+                    if (!cell->is_linked(grid.get_east(cell))) walls.emplace(1, col + 1, row);
+                    if (!cell->is_linked(grid.get_south(cell))) walls.emplace(0, row + 1, col);
+                }
+            }
+        }
+
+        std::istringstream input{output};
+        std::vector<std::array<float, 3>> vertices;
+        std::string line;
+        std::size_t faces = 0;
+        while (std::getline(input, line))
+        {
+            if (line.starts_with("v "))
+            {
+                std::istringstream vertex{line.substr(2)};
+                std::array<float, 3> point{};
+                REQUIRE(static_cast<bool>(vertex >> point[0] >> point[1] >> point[2]));
+                vertices.push_back(point);
+            }
+            else if (line.starts_with("f "))
+            {
+                std::istringstream face{line.substr(2)};
+                std::size_t index = 0;
+                for (int i = 0; i < 4; ++i)
+                {
+                    REQUIRE(static_cast<bool>(face >> index));
+                    REQUIRE(index >= 1);
+                    REQUIRE(index <= vertices.size());
+                    REQUIRE((index - 1) / 8 == faces / 6);
+                }
+                ++faces;
+            }
+        }
+        REQUIRE_FALSE(vertices.empty());
+        REQUIRE(vertices.size() % 8 == 0);
+        REQUIRE(faces == vertices.size() / 8 * 6);
+
+        std::vector<std::set<wall>> actual(static_cast<std::size_t>(levels));
+        for (std::size_t i = 0; i < vertices.size(); i += 8)
+        {
+            const auto& p = vertices[i];
+            const auto lv = static_cast<int>(std::lround(p[1]));
+            REQUIRE(lv >= 0);
+            REQUIRE(lv < levels);
+            for (std::size_t j = 0; j < 8; ++j)
+            {
+                const float y = static_cast<float>(lv + ((j == 2 || j == 3 || j == 6 || j == 7) ? 1 : 0));
+                REQUIRE(vertices[i + j][1] == y);
+            }
+            const auto& opposite = vertices[i + 6];
+            wall w;
+            if (opposite[0] - p[0] > 0.9f)
+            {
+                w = {0, static_cast<int>(std::lround((p[2] + opposite[2]) / 2)),
+                     static_cast<int>(std::lround(p[0]))};
+            }
+            else
+            {
+                w = {1, static_cast<int>(std::lround((p[0] + opposite[0]) / 2)),
+                     static_cast<int>(std::lround(p[2]))};
+            }
+            REQUIRE(actual[static_cast<std::size_t>(lv)].insert(w).second);
+        }
+        REQUIRE(actual == expected);
+        if (rows == 3 && levels == 3)
+        {
+            REQUIRE(expected[0] != expected[1]);
+            REQUIRE(expected[1] != expected[2]);
+        }
+    }
+
+    const std::string single{app->apply("-r 3 -c 4 -s 7 -a dfs -o obj")};
+    REQUIRE(single == app->apply("-r 3 -c 4 -l 1 -s 7 -a dfs -o obj"));
 }
 
 TEST_CASE("Base64 files contain the original image format", "[apply][base64][image]")

@@ -178,10 +178,13 @@ void state_utils::parse_dimensions(const std::unordered_map<std::string, std::st
         }
     }
 
-    // 2D output tiles levels as mazes `cols` per row for at most `rows` rows
     rows = std::clamp(rows, 1u, configurator::MAX_ROWS);
     cols = std::clamp(cols, 1u, configurator::MAX_COLUMNS);
-    levels = std::clamp(levels, 1u, std::min(configurator::MAX_LEVELS, rows * cols));
+    // 2D output tiles levels as mazes `cols` per row for at most `rows` rows.
+    const auto max_levels = output_state_for(args) == state::ID::WRITE_TO_WF_OBJ
+                                ? configurator::MAX_LEVELS
+                                : std::min(configurator::MAX_LEVELS, rows * cols);
+    levels = std::clamp(levels, 1u, max_levels);
 }
 
 /// @brief Checks if the "distances" argument is present in the given arguments.

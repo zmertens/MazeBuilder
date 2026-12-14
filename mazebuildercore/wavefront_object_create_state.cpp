@@ -87,8 +87,7 @@ std::any wavefront_object_create_state::create(const args& a, randomizer& rng) n
 
         for (unsigned int lv = 0; lv < config.levels(); ++lv)
         {
-            constexpr float LEVEL_GAP = 2.0f;
-            const float y_base = static_cast<float>(lv) * LEVEL_GAP;
+            const float y_base = static_cast<float>(lv) * WALL_HEIGHT;
 
             for (unsigned int row = 0; row < config.rows(); ++row)
             {
