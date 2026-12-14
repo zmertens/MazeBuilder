@@ -12,6 +12,7 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include <MazeBuilder/runtime_app.h>
 #include <MazeBuilder/bytes.h>
@@ -143,6 +144,32 @@ TEST_CASE("Base64 output flag encodes supported text and OBJ output", "[apply][b
         REQUIRE(mazes::bytes::decode(encoded_file) == expected);
         text_file.close();
         REQUIRE(std::filesystem::remove(encoded_path));
+    }
+}
+
+TEST_CASE("File output returns a status instead of maze content", "[apply][output]")
+{
+    const auto app = mazes::runtime_app::instance();
+    test_output_dir output_dir{"test_runtime_file_status"};
+    const std::string args = "-r 3 -c 4 -s 7 -a dfs -o ";
+
+    for (const auto& [extension, format] :
+         {std::pair{".txt", "text"}, std::pair{".obj", "obj"}})
+    {
+        const std::string expected{app->apply(args + format)};
+        REQUIRE_FALSE(expected.empty());
+        const auto path = output_dir.path / (std::string{"maze"} + extension);
+        const std::string result{app->apply(args + path.string())};
+        REQUIRE(result == "Successfully wrote maze to " + path.string());
+
+        std::ifstream file{path};
+        REQUIRE(file.is_open());
+        const std::string contents{std::istreambuf_iterator<char>{file}, std::istreambuf_iterator<char>{}};
+        REQUIRE(contents == expected);
+
+        const auto missing_path = output_dir.path / "missing" / (std::string{"maze"} + extension);
+        REQUIRE(app->apply(args + missing_path.string()).empty());
+        REQUIRE_FALSE(std::filesystem::exists(missing_path));
     }
 }
 
