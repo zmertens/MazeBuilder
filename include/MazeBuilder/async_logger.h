@@ -19,7 +19,7 @@ namespace mazes
         async_logger();
         ~async_logger() override;
 
-        /// Queue a message for asynchronous logging.
+        /// Queue a message for asynchronous logging, or deliver immediately without thread support.
         void log(std::string_view message) const;
 
         /// Flush all pending messages.

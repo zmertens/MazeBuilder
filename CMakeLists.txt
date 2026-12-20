@@ -5,7 +5,7 @@ cmake_policy(SET CMP0058 NEW)
 # Prefers to use GLVND (OpenGL Vendor Neutral Dispatch) libraries for OpenGL.
 cmake_policy(SET CMP0072 NEW)
 
-set(MAZE_BUILDER_VERSION 8.13.213)
+set(MAZE_BUILDER_VERSION 8.13.327)
 
 project(MazeBuilder VERSION ${MAZE_BUILDER_VERSION} LANGUAGES C CXX)
 
@@ -26,6 +26,13 @@ option(MAZE_BUILDER_EXAMPLES "Build ${PROJECT_NAME} examples" OFF)
 option(MAZE_BUILDER_WARNINGS_AS_ERRORS "Treat compiler warnings in ${PROJECT_NAME} targets as errors" OFF)
 option(MAZE_BUILDER_SANITIZE "Build ${PROJECT_NAME} with AddressSanitizer and UndefinedBehaviorSanitizer (GCC/Clang)" OFF)
 option(MAZE_BUILDER_BUILD_SHARED "Make MazeBuilder::MazeBuilder the shared library (default: static)" OFF)
+
+if(EMSCRIPTEN)
+    set(MAZE_BUILDER_WITH_THREADS OFF CACHE INTERNAL "Platform supports MazeBuilder threads" FORCE)
+else()
+    set(MAZE_BUILDER_WITH_THREADS ON CACHE INTERNAL "Platform supports MazeBuilder threads" FORCE)
+    find_package(Threads REQUIRED)
+endif()
 
 include(NoInSourceBuilds)
 include(CompilerWarnings)

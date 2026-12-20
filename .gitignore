@@ -35,6 +35,8 @@ scripts/*.bmp
 !scripts/BreakingWallsMask.png
 !scripts/mask_output.jpg
 !scripts/mask_output_distances.jpg
+scripts/lua5*.dll
+scripts/luajit.exe
 
 # Ruby
 Gemfile.lock

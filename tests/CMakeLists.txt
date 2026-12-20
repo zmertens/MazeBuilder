@@ -14,8 +14,6 @@ if (NOT CATCH2_FOUND)
     list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 endif ()
 
-find_package(Threads REQUIRED)
-
 message(INFO ": Building tests")
 
 set(MAZE_BUILDER_TESTS_EXE "mazebuildertests")
@@ -33,7 +31,7 @@ add_test(NAME RUN_MAZE_TESTS COMMAND ${MAZE_BUILDER_TESTS_EXE}
 target_compile_features(${MAZE_BUILDER_TESTS_EXE} PRIVATE cxx_std_20)
 maze_builder_enable_warnings(${MAZE_BUILDER_TESTS_EXE})
 target_compile_definitions(${MAZE_BUILDER_TESTS_EXE} PRIVATE "$<$<CONFIG:Release>:MAZE_BENCHMARK>")
-target_link_libraries(${MAZE_BUILDER_TESTS_EXE} PRIVATE ${MAZE_BUILDER_CORE_LIB}_static Catch2::Catch2WithMain fmt::fmt Threads::Threads)
+target_link_libraries(${MAZE_BUILDER_TESTS_EXE} PRIVATE ${MAZE_BUILDER_CORE_LIB}_static Catch2::Catch2WithMain fmt::fmt)
 target_include_directories(${MAZE_BUILDER_TESTS_EXE} PRIVATE $<INSTALL_INTERFACE:include> $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>)
 target_include_directories(${MAZE_BUILDER_TESTS_EXE} PRIVATE $<INSTALL_INTERFACE:deps> $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/deps>)
 

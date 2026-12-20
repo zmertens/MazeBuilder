@@ -4,10 +4,36 @@ Build with `-DMAZE_BUILDER_EXAMPLES=ON` .
 
 Targets:
 - `maze_builder_wrapper`: loadable module `maze` (`maze.dll` / `maze.so`) exposing the maze state tree
-- `test_maze_state_tree`: checks the C API (registered with CTest when `MAZE_BUILDER_TESTS` is on)
+- `test_maze_state_tree`: C++ console REPL; `--self-test` runs the C API checks
+  (registered with CTest when `MAZE_BUILDER_TESTS` is on)
 
 On Windows, shared MazeBuilder and fmt libraries are copied beside each target
 when it is built.
+
+## C++ REPL
+
+From the repository root, build and run the example:
+
+```powershell
+cmake --build build-msvc --config Debug --target test_maze_state_tree
+.\build-msvc\bin\MazeStates\Debug\test_maze_state_tree.exe
+```
+
+The menu creates, lists, reads/decodes, updates and deletes maze states. Select
+states by their number in the in-order list. Creation accepts MazeBuilder CLI
+arguments, a finite epoch (blank uses the current time), and space-separated
+non-negative action IDs that fit in `size_t` (blank means no actions).
+
+Choose **6** to import a JSON file or **7** to export one. Enter the file path
+without surrounding quotes; spaces are supported. Import replaces the current
+tree only after the complete file has been successfully loaded; invalid JSON or
+file errors leave it unchanged. Export overwrites the chosen file with a
+pretty-printed JSON array, including base64, epochs, actions and depths in
+pre-order. Importing that export into an empty tree preserves its shape.
+
+Enter **h** to show the menu, or **q** (or end-of-input) to exit. States remain in
+memory only unless exported. Run `test_maze_state_tree.exe --self-test` for the
+original non-interactive checks.
 
 ## Maze state tree (TreeMap-style BST)
 
@@ -38,16 +64,19 @@ parent is a plain pointer, because a unique_ptr parent (as in your sketch) would
 
 ## Lua
 
-`scripts/require_module.lua` holds all Lua code: the LuaJIT FFI bindings (every result is copied
-into Lua tables), a self-check, and a LÖVE2D example (levels, hints, scoring, navigation,
-save/load). The library is loaded from `MAZE_MODULE_DIR`, else from the system search path.
+`scripts/require_maze_module.lua` contains LuaJIT FFI bindings (every result is copied
+into Lua tables), a self-check, and a console REPL. The library defaults to `maze.dll`
+or `maze.so` in `MAZE_MODULE_DIR`, else on the system search path.
 
-```sh
-MAZE_MODULE_DIR=path/to/build/bin/C_INTERFACE/Release luajit scripts/require_module.lua
+From the repository root, launch the menu with the actual path to the built wrapper:
+
+```powershell
+luajit scripts\run_mazes.lua (Resolve-Path build-msvc\bin\MazeStates\Debug\mazebuilder_8.13.213.dll).Path
 ```
 
 ```lua
-local states = require("require_module")         -- or states.load("/path/to/maze.dll")
+local states = require("scripts.require_maze_module")
+states.load("/path/to/mazebuilder_wrapper")
 local tree = states.new()                        -- freed by the Lua GC
 
 local level = tree:put_maze("--rows=8 --columns=8 --seed=42 --base64", os.time(), { 1 })
@@ -56,4 +85,5 @@ for _, s in ipairs(tree:history(level.b64)) do print(s.epoch, s.depth, #s.action
 print(states.decode(level.b64))
 ```
 
-For the LÖVE example, use a `main.lua` containing `require("require_module").run_love_example()`.
+The REPL creates, lists, reads, updates and deletes states in memory; its menu
+shows the available commands.

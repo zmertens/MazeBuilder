@@ -6,12 +6,12 @@ set_target_properties(maze_builder_wrapper PROPERTIES OUTPUT_NAME mazebuilder_${
 target_compile_features(maze_builder_wrapper PRIVATE cxx_std_20)
 target_link_libraries(maze_builder_wrapper PRIVATE MazeBuilder::MazeBuilder)
 
-# Maze state tree (TreeMap-style BST) checks
+# Maze state tree (TreeMap-style BST) REPL and non-interactive checks
 add_executable(test_maze_state_tree test_maze_state_tree.cpp maze_builder_wrapper.cpp maze_state.cpp)
 target_compile_features(test_maze_state_tree PRIVATE cxx_std_20)
-target_link_libraries(test_maze_state_tree PRIVATE MazeBuilder::MazeBuilder)
+target_link_libraries(test_maze_state_tree PRIVATE MazeBuilder::MazeBuilder fmt::fmt)
 if(MAZE_BUILDER_TESTS)
-    add_test(NAME test_maze_state_tree COMMAND test_maze_state_tree)
+    add_test(NAME test_maze_state_tree COMMAND test_maze_state_tree --self-test)
 endif()
 
 # Deploy shared dependencies next to each Windows runtime target.

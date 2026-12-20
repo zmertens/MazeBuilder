@@ -136,10 +136,10 @@ Array-style JSON files can be used to store multiple configurations.
 
 ```json
 [
-  { "rows": 10, "columns": 10, "algo": "dfs", "output": "maze1.txt" },
-  { "rows": 20, "columns": 11, "algo": "sidewinder", "output": "maze2.jpg", "seed": 1 },
-  { "rows": 30, "columns": 12, "algo": "prims", "output": "maze3.png", "distances": true },
-  { "rows": 40, "columns": 13, "algo": "binary_tree", "output": "maze4.obj" }
+    { "rows": 10, "columns": 10, "algo": "dfs", "output": "maze1.txt" },
+    { "rows": 20, "columns": 11, "algo": "sidewinder", "output": "maze2.jpg", "seed": 42 },
+    { "rows": 30, "columns": 12, "algo": "prims", "output": "maze3.png", "distances": true },
+    { "rows": 40, "columns": 13, "algo": "binary_tree", "output": "maze4.obj" }
 ]
 ```
 
@@ -163,7 +163,7 @@ std::string_view maze(std::string_view arguments) noexcept
 
 This same runtime facade is used by the CLI and example applications.
 
-## Lua and LÖVE2D integration
+## Lua integration
 
 The [maze state tree](examples/MazeStates/README.md) exposes a C-style API to
 LuaJIT through [`scripts/require_maze_module.lua`](scripts/require_maze_module.lua).
@@ -174,10 +174,9 @@ collector releases the native tree; `tree:free()` can release it sooner.
 
 Build the `maze_builder_wrapper` target with `MAZE_BUILDER_EXAMPLES=ON`. The
 result is named `mazebuilder_<version>.dll` on Windows or
-`mazebuilder_<version>.so` on Linux. Since the Lua module's default lookup
-expects `maze.dll` or `maze.so`, use `states.load` with the actual library path
-unless you have provided a library under the default name. Shared dependencies
-must also be available to the system loader.
+`mazebuilder_<version>.so` on Linux. Use `states.load` with its actual path;
+the default lookup expects `maze.dll` or `maze.so`. Shared dependencies must
+also be available to the system loader.
 
 From the repository root, for example:
 
@@ -196,10 +195,16 @@ print(states.decode(state.b64))
 ```
 
 Replace the version and build configuration in the path with those produced by
-your build. [`scripts/run_mazes.lua`](scripts/run_mazes.lua) demonstrates the
-LÖVE2D callbacks; the module also provides example difficulty and scoring
-functions based on state history. LÖVE projects need the script on Lua's module
-path and the native library available as described above.
+your build. To launch the console menu from the repository root, pass the
+library path explicitly:
+
+```powershell
+luajit scripts\run_mazes.lua (Resolve-Path build-msvc\bin\MazeStates\Debug\mazebuilder_8.13.213.dll).Path
+```
+
+The REPL creates, lists, reads, updates and deletes in-memory maze states.
+The module also provides example difficulty and scoring functions based on
+state history.
 
 ## Example applications
 
@@ -225,6 +230,12 @@ path and the native library available as described above.
 | `MAZE_BUILDER_WARNINGS_AS_ERRORS` | `OFF` | Treat GCC/Clang (`-Wall -Wextra -Wpedantic`) and MSVC (`/W4`) warnings as errors |
 | `MAZE_BUILDER_SANITIZE` | `OFF` | Build with AddressSanitizer and UndefinedBehaviorSanitizer (GCC/Clang) |
 | `MAZE_BUILDER_BUILD_SHARED` | `OFF` | Link the default MazeBuilder target to the shared library instead of the static library |
+
+`MAZE_BUILDER_WITH_THREADS` is an internal CMake setting, automatically forced
+`OFF` for Emscripten and `ON` for other platforms. Native builds define the
+`MAZE_BUILDER_WITH_THREADS` compiler macro and link the thread dependency through
+the core target. Emscripten builds leave the macro undefined and deliver logger
+messages synchronously, without compiling a logging worker thread.
 
 ### Build commands
 
@@ -280,7 +291,7 @@ Scripts are documented in `scripts/README.md`, and mainly fall into these groups
 - **Local web serving**: `secure_http_server.py`
 - **Make an icon**: `make_icon.rb`
 - **Test the CLI**: `test_cli.js`
-- **LuaJIT bindings and LÖVE2D example**: `require_maze_module.lua`, `run_mazes.lua`
+- **LuaJIT bindings and console REPL**: `require_maze_module.lua`, `run_mazes.lua`
 
 `make_icon.rb` is especially useful as a compact reference implementation: it mirrors concepts such as cells, grids, distances, masked grids, and several maze algorithms.
 

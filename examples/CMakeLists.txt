@@ -24,9 +24,6 @@ if(MAZE_BUILDER_EXAMPLES)
     else()
         message(INFO ": Building examples for the Desktop!")
 
-        # Find threads normally for desktop builds
-        find_package(Threads REQUIRED)
-
         include(FetchGitRepo)
 
         # Add Box2D dependency

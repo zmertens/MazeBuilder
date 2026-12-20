@@ -1,12 +1,15 @@
 #include <MazeBuilder/async_logger.h>
 
+#include <memory>
+#include <string>
+#include <utility>
+
+#if defined(MAZE_BUILDER_WITH_THREADS)
 #include <condition_variable>
 #include <deque>
-#include <memory>
 #include <mutex>
-#include <string>
 #include <thread>
-#include <utility>
+#endif
 
 #include <fmt/format.h>
 
@@ -26,7 +29,7 @@ public:
     explicit impl(sink_type sink)
         : msg_sink(std::move(sink))
     {
-#if !defined(__EMSCRIPTEN__)
+#if defined(MAZE_BUILDER_WITH_THREADS)
         worker = std::thread(
             [this]()
             {
@@ -42,15 +45,13 @@ public:
 
     void log(std::string message)
     {
-#if defined(__EMSCRIPTEN__)
-
-        sink_type sink;
-
+#if !defined(MAZE_BUILDER_WITH_THREADS)
+        if (stopped)
         {
-            std::lock_guard lock(mutex);
-            sink = msg_sink;
+            return;
         }
 
+        const sink_type sink = msg_sink;
         if (sink)
         {
             sink(message);
@@ -76,11 +77,7 @@ public:
 
     void flush()
     {
-#if defined(__EMSCRIPTEN__)
-
-        return;
-
-#else
+#if defined(MAZE_BUILDER_WITH_THREADS)
 
         std::unique_lock lock(mutex);
 
@@ -94,6 +91,7 @@ public:
 
     void stop() noexcept
     {
+#if defined(MAZE_BUILDER_WITH_THREADS)
         {
             std::lock_guard lock(mutex);
 
@@ -110,15 +108,21 @@ public:
             condition.notify_all();
             worker.join();
         }
+#else
+        stopped = true;
+#endif
     }
 
     void set_sink(sink_type sink)
     {
+#if defined(MAZE_BUILDER_WITH_THREADS)
         std::lock_guard lock(mutex);
+#endif
         msg_sink = std::move(sink);
     }
 
 private:
+#if defined(MAZE_BUILDER_WITH_THREADS)
     void run()
     {
         while (true)
@@ -179,8 +183,6 @@ private:
 
     mutable std::mutex mutex;
 
-    sink_type msg_sink;
-
     std::condition_variable condition;
     std::condition_variable drained;
 
@@ -188,6 +190,8 @@ private:
     std::thread worker;
 
     std::size_t active{0};
+#endif
+    sink_type msg_sink;
     bool stopped{false};
 };
 

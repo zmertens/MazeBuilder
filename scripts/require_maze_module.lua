@@ -1,9 +1,9 @@
--- require_module.lua: LuaJIT FFI bindings for the MazeBuilder maze state tree (TreeMap-style BST)
+-- require_maze_module.lua: LuaJIT FFI bindings for the MazeBuilder maze state tree (TreeMap-style BST)
 --
 -- Usage
---   As a module:      local states = require("require_module")   -- library is loaded lazily
---   As a script:      luajit require_module.lua                    -- runs a self-check and prints a maze
---   In LÖVE (11.x):   main.lua containing  require("require_module").run_love_example()
+--   As a module:      local states = require("require_maze_module") -- library is loaded lazily
+--   As a script:      luajit require_maze_module.lua              -- runs a self-check and prints a maze
+--   Console REPL:     luajit scripts/run_mazes.lua [library path]
 --
 -- The library (maze.dll / maze.so) is found in MAZE_MODULE_DIR, else on the system search path.
 -- Call states.load("/full/path/to/maze.dll") to choose it explicitly.
@@ -246,16 +246,7 @@ function M.decode(b64)
 end
 
 -- ---------------------------------------------------------------------------
--- LÖVE2D example: difficulty and scoring derived from maze state history
---
--- Controls
---   N          new level (generates a bigger maze each time)
---   H          use a hint on the current state (score penalty)
---   Space      mark the current maze solved (scores it)
---   Left/Right predecessor / successor state (in-order)
---   Tab        cycle hierarchy view: in-order / pre-order / post-order
---   Delete     remove the current state
---   S / L      save / load all states as JSON (love.filesystem save directory)
+-- Example difficulty and scoring derived from maze state history
 -- ---------------------------------------------------------------------------
 
 -- Game-defined enum values stored in each state's action ids
@@ -284,134 +275,122 @@ function M.score(tree, entry)
     return math.max(0, math.floor(M.difficulty(entry) * 1000 - elapsed * 10 - hints * 250))
 end
 
-function M.run_love_example()
-    assert(love, "run_love_example() must be called from a LÖVE main.lua")
-    local ACTION = M.ACTION
-    local ACTION_NAME = {}
-    for name, id in pairs(ACTION) do ACTION_NAME[id] = name end
-    local ORDERS = {
-        { id = M.IN_ORDER, name = "in-order" },
-        { id = M.PRE_ORDER, name = "pre-order" },
-        { id = M.POST_ORDER, name = "post-order" },
-    }
+function M.run_repl()
+    local tree = M.new()
+    local menu = [[
+Maze states (in memory)
+  1  Create a maze state
+  2  List states
+  3  Read a state
+  4  Update a state's action IDs
+  5  Delete a state
+  h  Print menu
+  q  Quit]]
 
-    local tree       -- GC-owned native tree; no manual free required
-    local current    -- plain Lua table copied out of the tree
-    local level, order_index, total_score, message = 0, 1, 0, ""
-    local epoch0     -- wall-clock seconds at love.timer zero
-
-    local function now() return epoch0 + love.timer.getTime() end
-
-    local function new_level()
-        level = level + 1
-        local size = 3 + level
-        local args = string.format("--rows=%d --columns=%d --seed=%d --base64", size, size,
-            love.math.random(1, 1e6))
-        local action = (level % 2 == 0) and ACTION.SLIDE or ACTION.FADE_IN
-        local entry = tree:put_maze(args, now(), { action })
-        if entry then
-            current = entry
-            message = string.format("level %d, difficulty %d", level, M.difficulty(entry))
-        else
-            message = "maze generation failed: " .. args
-        end
+    local function prompt(text)
+        io.write(text)
+        io.flush()
+        return io.read("*l")
     end
 
-    local function focus(entry)
-        if entry then current = entry end
-    end
-
-    local function actions_text(entry)
-        local names = {}
-        for _, a in ipairs(entry.actions) do names[#names + 1] = ACTION_NAME[a] or tostring(a) end
-        return table.concat(names, ",")
-    end
-
-    -- LÖVE's default font is proportional; place each character on a fixed grid instead
-    local function draw_text_grid(text, x, y, cell_w, cell_h)
-        local row = 0
-        for line in (text .. "\n"):gmatch("(.-)\r?\n") do
-            for col = 1, #line do
-                love.graphics.print(line:sub(col, col), x + (col - 1) * cell_w, y + row * cell_h)
+    local function read_actions()
+        while true do
+            local line = prompt("Action IDs (space-separated non-negative integers, blank for none): ")
+            if not line then return nil end
+            local actions, valid = {}, true
+            for token in line:gmatch("%S+") do
+                local id = tonumber(token)
+                if not token:match("^%d+$") or not id or id > 4294967295 then
+                    valid = false
+                    break
+                end
+                actions[#actions + 1] = id
             end
-            row = row + 1
+            if valid then return actions end
+            print("Invalid action ID; use integers from 0 to 4294967295.")
         end
     end
 
-    function love.load()
-        epoch0 = os.time() - love.timer.getTime()
-        tree = M.new()
-        new_level()
+    local function list()
+        local entries = tree:walk()
+        if #entries == 0 then print("No states.") end
+        for i, entry in ipairs(entries) do
+            print(string.format("%d: epoch %.17g  actions [%s]  maze %s...",
+                i, entry.epoch, table.concat(entry.actions, ", "), entry.b64:sub(1, 16)))
+        end
+        return entries
     end
 
-    function love.keypressed(key)
-        if key == "n" then
-            new_level()
-        elseif not current then
-            return
-        elseif key == "h" then
-            -- Record the hint as a new state of the same maze so history keeps timing information
-            local hinted_at = now()
-            tree:put(current.b64, hinted_at, { ACTION.HINT })
-            current = tree:get(current.b64, hinted_at)
-            message = "hint used"
-        elseif key == "space" then
-            local solved_at = now()
-            tree:put(current.b64, solved_at, { ACTION.SOLVED })
-            current = tree:get(current.b64, solved_at)
-            local points = M.score(tree, current)
-            total_score = total_score + points
-            message = string.format("solved! +%d", points)
-        elseif key == "left" then
-            focus(tree:predecessor(current.b64, current.epoch))
-        elseif key == "right" then
-            focus(tree:successor(current.b64, current.epoch))
-        elseif key == "tab" then
-            order_index = order_index % #ORDERS + 1
-        elseif key == "delete" then
-            local b64, epoch = current.b64, current.epoch
-            tree:remove(b64, epoch)
-            current = tree:floor(b64, epoch) or tree:first()
-        elseif key == "s" then
-            love.filesystem.write("maze_states.json", tree:to_json(2))
-            message = "saved " .. tree:size() .. " states to " .. love.filesystem.getSaveDirectory()
-        elseif key == "l" then
-            local json = love.filesystem.read("maze_states.json")
-            local loaded = M.new()
-            local count = json and loaded:from_json(json)
-            if count then
-                tree = loaded -- the previous tree is now unreachable and freed by the GC
-                current = tree:last()
-                message = "loaded " .. count .. " states"
+    local function select_entry()
+        local entries = list()
+        if #entries == 0 then return false end
+        while true do
+            local line = prompt("State number: ")
+            if not line then return nil end
+            local index = tonumber(line)
+            if index and index == math.floor(index) and entries[index] then return entries[index] end
+            print("Invalid state number.")
+        end
+    end
+
+    print(menu)
+    while true do
+        local command = prompt("\nCommand (h for menu): ")
+        if not command or command == "q" then break end
+        if command == "h" then
+            print(menu)
+        elseif command == "1" then
+            local args = prompt("Maze CLI arguments: ")
+            if not args then break end
+            local epoch
+            while not epoch do
+                local line = prompt("Epoch (blank for current time): ")
+                if not line then break end
+                epoch = line == "" and os.time() or tonumber(line)
+                if not epoch or epoch ~= epoch or epoch == math.huge or epoch == -math.huge then
+                    epoch = nil
+                    print("Epoch must be a finite number.")
+                end
+            end
+            if not epoch then break end
+            local actions = read_actions()
+            if not actions then break end
+            local entry, result = tree:put_maze(args, epoch, actions)
+            if entry then
+                print("State " .. result .. ".")
             else
-                message = "no valid save found"
+                print("Maze generation failed; check the CLI arguments.")
             end
+        elseif command == "2" then
+            list()
+        elseif command == "3" or command == "4" or command == "5" then
+            local entry = select_entry()
+            if entry == nil then break end
+            if entry then
+                if command == "3" then
+                    local text = M.decode(entry.b64)
+                    if text then print(text) else print("Could not decode the maze.") end
+                    print(string.format("Epoch: %.17g\nActions: [%s]\nBase64: %s",
+                        entry.epoch, table.concat(entry.actions, ", "), entry.b64))
+                elseif command == "4" then
+                    local actions = read_actions()
+                    if not actions then break end
+                    if tree:update(entry.b64, entry.epoch, actions) then
+                        print("State updated.")
+                    else
+                        print("State update failed.")
+                    end
+                elseif tree:remove(entry.b64, entry.epoch) then
+                    print("State deleted.")
+                else
+                    print("State deletion failed.")
+                end
+            end
+        else
+            print("Unknown command. Enter h to print the menu.")
         end
     end
-
-    function love.draw()
-        local g = love.graphics
-        g.print(string.format("states: %d  height: %d  score: %d   %s",
-            tree:size(), tree:height(), total_score, message), 10, 10)
-
-        if current then
-            draw_text_grid(M.decode(current.b64) or "?", 10, 40, 8, 14)
-            g.print(string.format("epoch %.2f  depth %d  difficulty %d  actions [%s]",
-                current.epoch, current.depth, M.difficulty(current), actions_text(current)), 10, 560)
-        end
-
-        -- Hierarchical view: depth from the walk is used as indentation
-        local order = ORDERS[order_index]
-        local x, y = 420, 40
-        g.print("tree (" .. order.name .. ")", x, y)
-        for _, e in ipairs(tree:walk(order.id)) do
-            y = y + 16
-            if y > 580 then break end
-            local marker = (current and e.b64 == current.b64 and e.epoch == current.epoch) and "> " or "  "
-            g.print(string.format("%s%s%s.. @%.1f [%s]", marker, string.rep("  ", e.depth),
-                e.b64:sub(1, 8), e.epoch - epoch0, actions_text(e)), x, y)
-        end
-    end
+    tree:free()
 end
 
 -- ---------------------------------------------------------------------------

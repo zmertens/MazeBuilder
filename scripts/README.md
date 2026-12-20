@@ -72,16 +72,19 @@ Provides a secure local HTTP server for testing.
 
 This script is copied automatically in Web builds to the CLI binary directory.
 
-Run it with: `node test_cli.js <mazebuilder args>`
+Run it with: `node test_cli.js <mazebuilder-args>`
 
-## `basic_maze_output.lua` and `require_module.lua`
+## `require_maze_module.lua` and `run_mazes.lua`
 
-A usage of Maze Builder with Lua scripts.
+`require_maze_module.lua` contains LuaJIT FFI bindings for the maze state tree in
+`../examples/MazeStates`. `run_mazes.lua` launches a console menu for creating,
+listing, reading, updating and deleting in-memory states. From the repository
+root, pass the path to the built wrapper:
 
-`require_module.lua` contains the LuaJIT FFI bindings for the maze state tree in
-`../examples/MazeStates`, plus a LÖVE2D example (`run_love_example()`). Run it directly to
-self-check the bindings and print a maze:
-
-```sh
-MAZE_MODULE_DIR=path/to/build/bin/C_INTERFACE/Release luajit require_module.lua
+```powershell
+luajit scripts\run_mazes.lua (Resolve-Path build-msvc\bin\MazeStates\Debug\mazebuilder_8.13.213.dll).Path
 ```
+
+Use the path and version produced by your build. The module defaults to
+`maze.dll` or `maze.so` when no path is supplied; its directory can be set with
+`MAZE_MODULE_DIR`. Running the module itself performs a self-check.

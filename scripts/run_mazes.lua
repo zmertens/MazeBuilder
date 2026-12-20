@@ -1,3 +1,7 @@
--- An example of maze building with LÖVE2D
+-- Launch the maze state console REPL from any working directory.
 
-require("require_maze_module").run_love_example()
+local script_dir = arg[0]:match("^(.*[/\\])") or ""
+package.path = script_dir .. "?.lua;" .. package.path
+local states = require("require_maze_module")
+if arg[1] then states.load(arg[1]) end
+states.run_repl()

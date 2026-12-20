@@ -69,7 +69,6 @@ if(MAZE_BUILDER_COVERAGE)
 
 endif()
 
-list(APPEND BASE_COMPILE_FLAGS "$<$<OR:$<CXX_COMPILER_ID:AppleClang>,$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>:-pthread>")
 list(APPEND BASE_COMPILE_FLAGS "$<$<CXX_COMPILER_ID:Emscripten>:-matomics;-mbulk-memory>")
 
 # Set position independent code globally for all targets
@@ -116,6 +115,10 @@ add_library(${MAZE_BUILDER_LIB_OUT}_obj OBJECT ${MAZE_BUILDER_CORE_SRCS} ${CPP_B
 # Add compile definition to disable problematic FMT_STRING usage
 target_compile_definitions(${MAZE_BUILDER_LIB_OUT}_obj PRIVATE "$<$<OR:$<STREQUAL:$<CONFIG>,Debug>,$<STREQUAL:$<CONFIG>,RelWithDebInfo>>:${MAZE_DEBUG_DEF}>")
 target_compile_definitions(${MAZE_BUILDER_LIB_OUT}_obj PRIVATE FMT_STRING_ALIAS=0)
+if(MAZE_BUILDER_WITH_THREADS)
+    target_compile_definitions(${MAZE_BUILDER_LIB_OUT}_obj PUBLIC MAZE_BUILDER_WITH_THREADS)
+    target_link_libraries(${MAZE_BUILDER_LIB_OUT}_obj PUBLIC Threads::Threads)
+endif()
 target_compile_features(${MAZE_BUILDER_LIB_OUT}_obj PRIVATE cxx_std_20)
 target_compile_options(${MAZE_BUILDER_LIB_OUT}_obj PRIVATE ${BASE_COMPILE_FLAGS})
 maze_builder_enable_warnings(${MAZE_BUILDER_LIB_OUT}_obj)
