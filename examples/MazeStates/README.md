@@ -71,7 +71,7 @@ or `maze.so` in `MAZE_MODULE_DIR`, else on the system search path.
 From the repository root, launch the menu with the actual path to the built wrapper:
 
 ```powershell
-luajit scripts\run_mazes.lua (Resolve-Path build-msvc\bin\MazeStates\Debug\mazebuilder_8.13.213.dll).Path
+luajit scripts\run_mazes.lua (Resolve-Path build-msvc\bin\MazeStates\Debug\mazebuilder_<version>.dll).Path
 ```
 
 ```lua

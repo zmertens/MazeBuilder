@@ -55,3 +55,6 @@ sources/cppcheck.xml
 # Rust
 rust/target/*
 
+
+# Generated at configure time (cmake/BuildInfo.cmake)
+include/MazeBuilder/buildinfo.h

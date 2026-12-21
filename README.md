@@ -1,13 +1,13 @@
 # Maze Builder
 
-Maze Builder is a maze generation library with random number generation (seeds). It is used for converting mazes into visualizable 2D or 3D objects (see output formats in [CLI Quick Start](#cli-quick-start)). The objects can be imported into game engines, image and text processors, and art.
+Maze Builder is a maze generation library with a built-in random number generator and algorithm selection. The library provides graphical 2D and 3D maze output formats as well as utilities for base64 encoding, JSON handling, and threading. The output objects are lightweight (kilobytes), and can be imported into game engines, image and text processors, and art.
 
 ## CLI Quick Start
 
-Here is a help message from the included command-line interface (CLI) program `mazebuildercli`:
+The help message has all the info for argument passing and output formats. Below is a sample message from the command-line interface (CLI) program `mazebuildercli`:
 
 ```shell
-mazebuildercli v8.13.0 - 'f6be5ba'
+mazebuildercli v8.13.x - 'abc1234'
 
 Converts mazes to terminal output and into simple data formats
 
@@ -54,16 +54,12 @@ The library is organized around a few core concepts:
 - **`runtime_app`**: the main application facade that parses input and produces output
 
 Output routing is based on `--output`; file extensions select the formatting automatically.
-Without `--base64`, successful file writes print the filename and status instead of
-the maze contents. Use a bare format such as `-o text` or `-o obj` to print the
-contents to stdout.
+Use a bare format such as `-o text` or `-o obj` to print the contents to stdout.
 With `--base64`, the selected output is encoded after formatting. For example,
 `-o out.png -b` writes the Base64-encoded PNG bytes to `out.base64`, while
-`-o out.txt -b` writes encoded maze text to `out.base64`. The original file is
-not written. For stdout, use `-o png -b` (also `jpg`, `jpeg`, or `bmp`) to
-encode image bytes, or use `-o text -b` or `-o obj -b` to encode text or OBJ.
-Image format keywords are case-insensitive; without `-b`, use a filename such
-as `out.png` to write an image.
+`-o out.txt -b` writes encoded maze text to `out.base64`. The original text or PNG file is
+not written - only the Base64-encoded output. For putting Base64-encoded output in the terminal,
+use `-o png -b` (also `jpg`, `jpeg`, or `bmp`) to encode image bytes, or use `-o text -b` or `-o obj -b` to encode text or OBJ.
 For multiple levels, image output contains all levels in one image, tiled
 left to right in rows of up to the maze's column count. Single-level image
 dimensions and filenames are unchanged.
@@ -165,46 +161,10 @@ This same runtime facade is used by the CLI and example applications.
 
 ## Lua integration
 
-The [maze state tree](examples/MazeStates/README.md) exposes a C-style API to
-LuaJIT through [`scripts/require_maze_module.lua`](scripts/require_maze_module.lua).
-It stores states keyed by Base64 maze and epoch, with game-defined action IDs.
-The Lua wrapper provides insertion, lookup, removal, ordered traversal, history
-and JSON save/load. Results are copied into Lua tables, and Lua's garbage
-collector releases the native tree; `tree:free()` can release it sooner.
-
-Build the `maze_builder_wrapper` target with `MAZE_BUILDER_EXAMPLES=ON`. The
-result is named `mazebuilder_<version>.dll` on Windows or
-`mazebuilder_<version>.so` on Linux. Use `states.load` with its actual path;
-the default lookup expects `maze.dll` or `maze.so`. Shared dependencies must
-also be available to the system loader.
-
-From the repository root, for example:
-
-```lua
-local states = require("scripts.require_maze_module")
-states.load([[build-msvc\bin\MazeStates\Debug\mazebuilder_8.13.213.dll]])
-
-local tree = states.new()
-local state = assert(tree:put_maze("--rows=8 --columns=8 --seed=42 --base64", os.time(), {1}))
-assert(tree:put(state.b64, state.epoch + 30, {4}))
-for _, entry in ipairs(tree:history(state.b64)) do
-    print(entry.epoch, entry.depth, #entry.actions)
-end
-local saved = tree:to_json(2)
-print(states.decode(state.b64))
-```
-
-Replace the version and build configuration in the path with those produced by
-your build. To launch the console menu from the repository root, pass the
-library path explicitly:
-
-```powershell
-luajit scripts\run_mazes.lua (Resolve-Path build-msvc\bin\MazeStates\Debug\mazebuilder_8.13.213.dll).Path
-```
-
-The REPL creates, lists, reads, updates and deletes in-memory maze states.
-The module also provides example difficulty and scoring functions based on
-state history.
+The maze state tree (`examples/MazeStates`) exposes a C-style API that LuaJIT
+loads through [`scripts/require_maze_module.lua`](scripts/require_maze_module.lua).
+See [docs/lua.md](docs/lua.md) for building the module, a usage example and the
+console REPL.
 
 ## Example applications
 
