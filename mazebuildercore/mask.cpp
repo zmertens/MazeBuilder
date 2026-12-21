@@ -143,120 +143,119 @@ namespace
 
 namespace mazes
 {
-mask::mask(const unsigned int rows, const unsigned int columns)
-    : m_bits(rows, std::vector<bool>(columns, true))
-{
-
-}
-
-bool mask::operator()(const unsigned int row, const unsigned int column) const noexcept
-{
-    if (row >= rows() || column >= columns())
+    mask::mask(const unsigned int rows, const unsigned int columns)
+        : m_bits(rows, std::vector<bool>(columns, true))
     {
-        return false;
     }
-    return m_bits[row][column];
-}
 
-void mask::set(const unsigned int row, const unsigned int column, const bool is_on) noexcept
-{
-    if (row < rows() && column < columns())
+    bool mask::operator()(const unsigned int row, const unsigned int column) const noexcept
     {
-        m_bits[row][column] = is_on;
-    }
-}
-
-int mask::count() const noexcept
-{
-    int total = 0;
-    for (unsigned int row = 0; row < rows(); ++row)
-    {
-        for (unsigned int col = 0; col < columns(); ++col)
+        if (row >= rows() || column >= columns())
         {
-            if (m_bits[row][col])
+            return false;
+        }
+        return m_bits[row][column];
+    }
+
+    void mask::set(const unsigned int row, const unsigned int column, const bool is_on) noexcept
+    {
+        if (row < rows() && column < columns())
+        {
+            m_bits[row][column] = is_on;
+        }
+    }
+
+    int mask::count() const noexcept
+    {
+        int total = 0;
+        for (unsigned int row = 0; row < rows(); ++row)
+        {
+            for (unsigned int col = 0; col < columns(); ++col)
             {
-                ++total;
+                if (m_bits[row][col])
+                {
+                    ++total;
+                }
+            }
+        }
+        return total;
+    }
+
+    unsigned int mask::rows() const noexcept
+    {
+        return static_cast<std::uint8_t>(m_bits.size());
+    }
+
+    unsigned int mask::columns() const noexcept
+    {
+        return m_bits.empty() ? 0 : static_cast<std::uint8_t>(m_bits.at(0).size());
+    }
+
+    std::pair<unsigned int, unsigned int> mask::random_location(randomizer& rng) const noexcept
+    {
+        while (true)
+        {
+            const auto row = static_cast<unsigned int>(rng.get_int(0, static_cast<int>(rows()) - 1));
+            if (const auto col = static_cast<unsigned int>(rng.get_int(0, static_cast<int>(columns()) - 1)); m_bits[row]
+            [
+                col])
+            {
+                return {row, col};
             }
         }
     }
-    return total;
-}
 
-unsigned int mask::rows() const noexcept
-{
-    return static_cast<std::uint8_t>(m_bits.size());
-}
-
-unsigned int mask::columns() const noexcept
-{
-    return m_bits.empty() ? 0 : static_cast<std::uint8_t>(m_bits.at(0).size());
-}
-
-std::pair<unsigned int, unsigned int> mask::random_location(randomizer& rng) const noexcept
-{
-    while (true)
+    mask mask::from_txt(const std::string& filename)
     {
-        const auto row = static_cast<unsigned int>(rng.get_int(0, static_cast<int>(rows()) - 1));
-        if (const auto col = static_cast<unsigned int>(rng.get_int(0, static_cast<int>(columns()) - 1)); m_bits[row][
-            col])
+        const auto resolved = resolve_mask_file_path(filename);
+        if (!resolved.has_value())
         {
-            return {row, col};
+            throw std::runtime_error("Could not open mask file: " + filename);
         }
-    }
-}
 
-mask mask::from_txt(const std::string& filename)
-{
-    const auto resolved = resolve_mask_file_path(filename);
-    if (!resolved.has_value())
+        std::ifstream file(*resolved);
+        const auto lines = read_mask_lines(file);
+        return build_mask_from_lines(lines, "Mask file is empty: " + filename);
+    }
+
+    mask mask::from_string(const std::string_view text)
     {
-        throw std::runtime_error("Could not open mask file: " + filename);
+        if (text.empty())
+        {
+            throw std::runtime_error("Mask string is empty");
+        }
+
+        std::string normalized{text};
+        strip_wrapping_pair(normalized, '"', '"');
+        strip_wrapping_pair(normalized, '\'', '\'');
+        strip_wrapping_pair(normalized, '`', '`');
+
+        normalized = string_utils::replace_all(normalized, "\\r\\n", "\n");
+        normalized = string_utils::replace_all(normalized, "\\n", "\n");
+        normalized = string_utils::replace_all(normalized, "\\r", "\n");
+
+        std::istringstream input{normalized};
+        const auto lines = read_mask_lines(input);
+        return build_mask_from_lines(lines, "Mask string is empty");
     }
 
-    std::ifstream file(*resolved);
-    const auto lines = read_mask_lines(file);
-    return build_mask_from_lines(lines, "Mask file is empty: " + filename);
-}
-
-mask mask::from_string(const std::string_view text)
-{
-    if (text.empty())
+    mask mask::from_source(const std::string_view source)
     {
-        throw std::runtime_error("Mask string is empty");
+        if (source.empty())
+        {
+            throw std::runtime_error("Mask input is empty");
+        }
+
+        if (const auto resolved = resolve_mask_file_path(source); resolved.has_value())
+        {
+            return from_txt(std::string{source});
+        }
+
+        if (looks_like_inline_mask(source))
+        {
+            return from_string(source);
+        }
+
+        throw std::runtime_error("Could not open mask file: " + std::string(source));
     }
-
-    std::string normalized{text};
-    strip_wrapping_pair(normalized, '"', '"');
-    strip_wrapping_pair(normalized, '\'', '\'');
-    strip_wrapping_pair(normalized, '`', '`');
-
-    normalized = string_utils::replace_all(normalized, "\\r\\n", "\n");
-    normalized = string_utils::replace_all(normalized, "\\n", "\n");
-    normalized = string_utils::replace_all(normalized, "\\r", "\n");
-
-    std::istringstream input{normalized};
-    const auto lines = read_mask_lines(input);
-    return build_mask_from_lines(lines, "Mask string is empty");
-}
-
-mask mask::from_source(const std::string_view source)
-{
-    if (source.empty())
-    {
-        throw std::runtime_error("Mask input is empty");
-    }
-
-    if (const auto resolved = resolve_mask_file_path(source); resolved.has_value())
-    {
-        return from_txt(std::string{source});
-    }
-
-    if (looks_like_inline_mask(source))
-    {
-        return from_string(source);
-    }
-
-    throw std::runtime_error("Could not open mask file: " + std::string(source));
-}
-
 } // namespace mazes
