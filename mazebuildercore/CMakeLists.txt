@@ -179,6 +179,11 @@ install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/MazeBuilder
   COMPONENT runtime
 )
 
+install(FILES "${BUILDINFO_HEADER}"
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/MazeBuilder
+  COMPONENT runtime
+)
+
 if (UNIX)
     install(CODE "execute_process(COMMAND ldconfig)" COMPONENT runtime)
 endif()

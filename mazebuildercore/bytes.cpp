@@ -5,8 +5,8 @@
 #include <algorithm>
 #include <ranges>
 
-using namespace mazes;
-
+namespace mazes
+{
 std::string bytes::encode(std::string_view sv) noexcept
 {
     return base64_encode(std::string{sv});
@@ -79,3 +79,5 @@ std::uint32_t bytes::from_base36_str(const std::string_view sv) noexcept
     }
     return result;
 }
+
+} // namespace mazes

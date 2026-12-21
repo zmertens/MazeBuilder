@@ -12,8 +12,8 @@
 #include <MazeBuilder/runtime_stack.h>
 #include <MazeBuilder/state_utils.h>
 
-using namespace mazes;
-
+namespace mazes
+{
 loading_state::loading_state(const runtime_app::context& ctx, runtime_stack* rs)
     : state(ctx, rs), grid_mapper{ctx.get_grid_manager()}, processed_text_mapper{ctx.get_text_manager()},
       args_mapper{ctx.get_args_manager()}
@@ -59,3 +59,5 @@ void loading_state::load_resources() const noexcept
     processed_text_mapper->load<processed_text>(processed_text_identifier::PROCESSING);
     processed_text_mapper->load<processed_text>(processed_text_identifier::UNKNOWN);
 }
+
+} // namespace mazes

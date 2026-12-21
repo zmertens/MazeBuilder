@@ -20,8 +20,8 @@
 #endif
 
 
-using namespace mazes;
-
+namespace mazes
+{
 namespace
 {
     struct image_buffer
@@ -189,3 +189,5 @@ bool io_utils::write_bmp(const std::filesystem::path& file_path, const std::vect
 {
     return stbi_write_bmp(file_path.string().c_str(), width, height, 4, pixels.data()) != 0;
 }
+
+} // namespace mazes

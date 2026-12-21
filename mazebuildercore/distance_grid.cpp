@@ -14,8 +14,8 @@
 #include <span>
 #include <vector>
 
-using namespace mazes;
-
+namespace mazes
+{
 /// @brief Constructs a distance_grid object with specified dimensions and initializes the distance calculations.
 /// @param width 1
 /// @param length 1
@@ -237,3 +237,5 @@ const grid_operations& distance_grid::operations() const noexcept
 {
     return m_grid->operations();
 }
+
+} // namespace mazes

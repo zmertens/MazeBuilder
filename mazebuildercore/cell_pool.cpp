@@ -2,8 +2,8 @@
 
 #include <MazeBuilder/cell.h>
 
-using namespace mazes;
-
+namespace mazes
+{
 void cell_pool::acquire(const std::uint8_t rows, const std::uint8_t cols, const std::uint8_t levels)
 {
     release();
@@ -61,3 +61,5 @@ int cell_pool::index_of(const cell* c) const noexcept
     const auto it = m_indices.find(c);
     return it == m_indices.end() ? -1 : it->second;
 }
+
+} // namespace mazes

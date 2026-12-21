@@ -10,8 +10,8 @@
 #include <string>
 #include <vector>
 
-using namespace mazes;
-
+namespace mazes
+{
 using arg_map = args::arg_map;
 
 class args::impl
@@ -218,3 +218,5 @@ std::size_t args::count() const noexcept
 
     return pimpl->arguments.size();
 }
+
+} // namespace mazes

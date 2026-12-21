@@ -12,8 +12,8 @@
 #include <exception>
 #include <string>
 
-using namespace mazes;
-
+namespace mazes
+{
 stringify_create_state::stringify_create_state(const runtime_app::context& ctx, runtime_stack* rs)
     : write_to_output_state(ctx, rs)
 {
@@ -40,3 +40,5 @@ std::any stringify_create_state::create(const args& a, [[maybe_unused]] randomiz
         return {};
     }
 }
+
+} // namespace mazes

@@ -15,8 +15,8 @@
 
 #include <exception>
 
-using namespace mazes;
-
+namespace mazes
+{
 link_maze_and_create_state::link_maze_and_create_state(const runtime_app::context& ctx, runtime_stack* stack)
     : state(ctx, stack),
       args_mapper{ctx.get_args_manager()},
@@ -99,3 +99,5 @@ bool link_maze_and_create_state::update(randomizer& rng, [[maybe_unused]] double
 
     return true;
 }
+
+} // namespace mazes

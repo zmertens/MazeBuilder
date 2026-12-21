@@ -4,8 +4,8 @@
 #include <MazeBuilder/grid.h>
 #include <MazeBuilder/mask.h>
 
-using namespace mazes;
-
+namespace mazes
+{
 masked_grid::masked_grid(
     std::uint8_t width,
     std::uint8_t length,
@@ -50,3 +50,5 @@ std::shared_ptr<cell> masked_grid::random_cell(randomizer& rng) const noexcept
     const int index = static_cast<int>(row * columns + col);
     return grid::search(index);
 }
+
+} // namespace mazes

@@ -16,8 +16,8 @@
 #include <sstream>
 #include <vector>
 
-using namespace mazes;
-
+namespace mazes
+{
 wavefront_object_create_state::wavefront_object_create_state(const runtime_app::context& ctx, runtime_stack* rs)
     : write_to_output_state(ctx, rs)
 {
@@ -161,3 +161,5 @@ std::any wavefront_object_create_state::create(const args& a, randomizer& rng) n
         return {};
     }
 }
+
+} // namespace mazes

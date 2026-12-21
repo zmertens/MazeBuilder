@@ -11,8 +11,8 @@
 #include <ranges>
 #include <type_traits>
 
-using namespace mazes;
-
+namespace mazes
+{
 class randomizer::randomizer_impl
 {
     std::mt19937 rng_device;
@@ -186,3 +186,5 @@ std::vector<float> randomizer::sample_float_n(const float low, const float high,
 {
     return this->m_impl->sample_n<float>(low, high, n);
 }
+
+} // namespace mazes

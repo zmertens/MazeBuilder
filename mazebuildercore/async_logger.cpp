@@ -13,8 +13,8 @@
 
 #include <fmt/format.h>
 
-using namespace mazes;
-
+namespace mazes
+{
 namespace
 {
     void default_sink(std::string_view message)
@@ -222,3 +222,5 @@ void async_logger::set_sink(sink_type sink)
 {
     pimpl_->set_sink(std::move(sink));
 }
+
+} // namespace mazes

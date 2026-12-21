@@ -22,8 +22,8 @@
 
 #include <fmt/format.h>
 
-using namespace mazes;
-
+namespace mazes
+{
 namespace
 {
     constexpr int cell_size_px = 12;
@@ -292,3 +292,5 @@ std::any pixels_create_state::create(const args& a, randomizer& rng) noexcept
         return {};
     }
 }
+
+} // namespace mazes

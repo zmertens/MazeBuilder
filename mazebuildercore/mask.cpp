@@ -141,8 +141,8 @@ namespace
     }
 }
 
-using namespace mazes;
-
+namespace mazes
+{
 mask::mask(const unsigned int rows, const unsigned int columns)
     : m_bits(rows, std::vector<bool>(columns, true))
 {
@@ -258,3 +258,5 @@ mask mask::from_source(const std::string_view source)
 
     throw std::runtime_error("Could not open mask file: " + std::string(source));
 }
+
+} // namespace mazes

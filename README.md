@@ -7,7 +7,7 @@ Maze Builder is a maze generation library with random number generation (seeds).
 Here is a help message from the included command-line interface (CLI) program `mazebuildercli`:
 
 ```shell
-mazebuildercli v8.13.0 - 'f6be5ba'
+mazebuildercli v8.13.x - 'abc1234'
 
 Converts mazes to terminal output and into simple data formats
 
@@ -165,46 +165,10 @@ This same runtime facade is used by the CLI and example applications.
 
 ## Lua integration
 
-The [maze state tree](examples/MazeStates/README.md) exposes a C-style API to
-LuaJIT through [`scripts/require_maze_module.lua`](scripts/require_maze_module.lua).
-It stores states keyed by Base64 maze and epoch, with game-defined action IDs.
-The Lua wrapper provides insertion, lookup, removal, ordered traversal, history
-and JSON save/load. Results are copied into Lua tables, and Lua's garbage
-collector releases the native tree; `tree:free()` can release it sooner.
-
-Build the `maze_builder_wrapper` target with `MAZE_BUILDER_EXAMPLES=ON`. The
-result is named `mazebuilder_<version>.dll` on Windows or
-`mazebuilder_<version>.so` on Linux. Use `states.load` with its actual path;
-the default lookup expects `maze.dll` or `maze.so`. Shared dependencies must
-also be available to the system loader.
-
-From the repository root, for example:
-
-```lua
-local states = require("scripts.require_maze_module")
-states.load([[build-msvc\bin\MazeStates\Debug\mazebuilder_8.13.213.dll]])
-
-local tree = states.new()
-local state = assert(tree:put_maze("--rows=8 --columns=8 --seed=42 --base64", os.time(), {1}))
-assert(tree:put(state.b64, state.epoch + 30, {4}))
-for _, entry in ipairs(tree:history(state.b64)) do
-    print(entry.epoch, entry.depth, #entry.actions)
-end
-local saved = tree:to_json(2)
-print(states.decode(state.b64))
-```
-
-Replace the version and build configuration in the path with those produced by
-your build. To launch the console menu from the repository root, pass the
-library path explicitly:
-
-```powershell
-luajit scripts\run_mazes.lua (Resolve-Path build-msvc\bin\MazeStates\Debug\mazebuilder_8.13.213.dll).Path
-```
-
-The REPL creates, lists, reads, updates and deletes in-memory maze states.
-The module also provides example difficulty and scoring functions based on
-state history.
+The maze state tree (`examples/MazeStates`) exposes a C-style API that LuaJIT
+loads through [`scripts/require_maze_module.lua`](scripts/require_maze_module.lua).
+See [docs/lua.md](docs/lua.md) for building the module, a usage example and the
+console REPL.
 
 ## Example applications
 

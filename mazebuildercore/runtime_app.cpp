@@ -33,8 +33,8 @@
 #include <variant>
 #include <vector>
 
-using namespace mazes;
-
+namespace mazes
+{
 runtime_app::runtime_app()
     : runtime_stack_ptr{
         std::make_unique<runtime_stack>(context{}
@@ -167,3 +167,5 @@ void runtime_app::dump_logs() noexcept
         async_logger::instance()->log(log);
     }
 }
+
+} // namespace mazes

@@ -21,8 +21,8 @@
 #include <string_view>
 #include <unordered_map>
 
-using namespace mazes;
-
+namespace mazes
+{
 namespace
 {
     void log_ignored(const std::string_view what, const std::string_view value, const std::exception& e) noexcept
@@ -343,3 +343,5 @@ void state_utils::check_before_resize(grid_operations* ops, const unsigned int r
 
     ops->resize({static_cast<std::uint8_t>(rows), static_cast<std::uint8_t>(cols), static_cast<std::uint8_t>(levels)});
 }
+
+} // namespace mazes

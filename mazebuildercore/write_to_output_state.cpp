@@ -21,8 +21,8 @@
 #include <filesystem>
 #include <string>
 
-using namespace mazes;
-
+namespace mazes
+{
 write_to_output_state::write_to_output_state(const runtime_app::context& ctx, runtime_stack* stack)
     : state(ctx, stack),
       args_mapper{ctx.get_args_manager()},
@@ -135,3 +135,5 @@ bool write_to_output_state::update(randomizer& rng, [[maybe_unused]] double delt
 
     return true;
 }
+
+} // namespace mazes

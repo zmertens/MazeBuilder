@@ -8,8 +8,8 @@
 #include <tuple>
 #include <vector>
 
-using namespace mazes;
-
+namespace mazes
+{
 /// @param x 2
 /// @param y 2
 /// @param z 1
@@ -281,3 +281,5 @@ void grid::resize(const row_col_level new_size) noexcept
     m_dimensions = new_size;
     m_pool.acquire(std::get<0>(new_size), std::get<1>(new_size), std::get<2>(new_size));
 }
+
+} // namespace mazes

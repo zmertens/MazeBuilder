@@ -4,8 +4,8 @@
 
 #include <string>
 
-using namespace mazes;
-
+namespace mazes
+{
 bt_maze_create_state::bt_maze_create_state(const runtime_app::context& ctx, runtime_stack* rs)
     : link_maze_and_create_state(ctx, rs)
 {
@@ -23,3 +23,5 @@ std::any bt_maze_create_state::create([[maybe_unused]] const args& a, randomizer
         return lab::binary_tree(ops, rng);
     });
 }
+
+} // namespace mazes

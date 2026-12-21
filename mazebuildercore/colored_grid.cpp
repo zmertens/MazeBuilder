@@ -10,8 +10,8 @@
 #include <cmath>
 #include <string>
 
-using namespace mazes;
-
+namespace mazes
+{
 /// @brief
 /// @param width 1
 /// @param length 1
@@ -45,17 +45,15 @@ void colored_grid::initialize_distance_coloring(const int start_index, const int
 
 std::uint32_t colored_grid::background_color_for(const std::shared_ptr<cell>& c) const noexcept
 {
-    using namespace std;
-
     if (!c)
     {
-        return m_grid->background_color_for(cref(c));
+        return m_grid->background_color_for(std::cref(c));
     }
 
     // Only path cells are colored; all others use the grid default.
     if (!m_distances || !m_distances->contains(m_grid->operations().index_of(c)))
     {
-        return m_grid->background_color_for(cref(c));
+        return m_grid->background_color_for(std::cref(c));
     }
 
     // 8-stop palette: deep blue (start) → red (goal)
@@ -77,7 +75,7 @@ std::uint32_t colored_grid::background_color_for(const std::shared_ptr<cell>& c)
     normalized = std::clamp(normalized, 0.0f, 1.0f);
 
     // Map the normalized distance to a color in the palette
-    const auto bucket = static_cast<std::size_t>(lround(normalized * static_cast<float>(COLOR_PALETTE.size() - 1)));
+    const auto bucket = static_cast<std::size_t>(std::lround(normalized * static_cast<float>(COLOR_PALETTE.size() - 1)));
     return COLOR_PALETTE[std::min(bucket, COLOR_PALETTE.size() - 1)];
 }
 
@@ -91,3 +89,5 @@ const grid_operations& colored_grid::operations() const noexcept
 {
     return m_grid->operations();
 }
+
+} // namespace mazes

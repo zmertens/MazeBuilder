@@ -7,8 +7,8 @@
 
 #include <string>
 
-using namespace mazes;
-
+namespace mazes
+{
 masked_maze_and_create_state::masked_maze_and_create_state(const runtime_app::context& ctx, runtime_stack* rs)
     : link_maze_and_create_state(ctx, rs)
 {
@@ -67,3 +67,5 @@ std::any masked_maze_and_create_state::create(const args& a, randomizer& rng) no
         return std::string{"Error: Could not load mask (file not found relative to the working directory, or empty)"};
     }
 }
+
+} // namespace mazes

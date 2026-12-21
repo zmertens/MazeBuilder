@@ -27,5 +27,5 @@ See the [Maze Builder docs](https://zmertens.github.io/mazebuilder.github.io/ind
 ## Releasing
 
 1. Bump `MAZE_BUILDER_VERSION` in the root `CMakeLists.txt` and merge to `master`.
-2. Push a matching tag, e.g. `git tag v8.13.0 && git push origin v8.13.0`.
+2. Push a matching tag, e.g. `git tag v<MAZE_BUILDER_VERSION> && git push origin v<MAZE_BUILDER_VERSION>`.
 3. CI verifies the tag matches the CMake version, reruns all jobs, packages with CPack, and publishes the GitHub release.

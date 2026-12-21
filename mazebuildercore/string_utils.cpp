@@ -18,8 +18,8 @@
 #include <MazeBuilder/grid_operations.h>
 #include <MazeBuilder/randomizer.h>
 
-using namespace mazes;
-
+namespace mazes
+{
 std::string string_utils::concat(const std::string& a, const std::string& b) noexcept
 {
     return fmt::format("{}{}", a, b);
@@ -265,3 +265,5 @@ std::string string_utils::make_mask_source(const std::string& pattern) noexcept
     }
     return result;
 }
+
+} // namespace mazes

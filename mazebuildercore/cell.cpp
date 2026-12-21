@@ -6,8 +6,8 @@
 #include <ranges>
 #include <string>
 
-using namespace mazes;
-
+namespace mazes
+{
 /// @brief
 /// @param area {1u, u1}
 cell::cell(std::pair<std::uint8_t, std::uint8_t> area)
@@ -159,3 +159,5 @@ void cell::set_area(std::pair<std::uint8_t, std::uint8_t> new_area) noexcept
 {
     this->m_area = new_area;
 }
+
+} // namespace mazes

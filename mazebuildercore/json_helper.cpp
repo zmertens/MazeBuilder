@@ -10,8 +10,8 @@
 #include <filesystem>
 #include <stdexcept>
 
-using namespace mazes;
-
+namespace mazes
+{
 class json_helper::json_helper_impl
 {
 public:
@@ -239,3 +239,5 @@ bool json_helper::load_array(const std::string& filename,
 {
     return json_helper_impl::load_array(std::cref(filename), std::ref(vm));
 }
+
+} // namespace mazes

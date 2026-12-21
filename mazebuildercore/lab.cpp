@@ -10,8 +10,8 @@
 #include <unordered_set>
 #include <vector>
 
-using namespace mazes;
-
+namespace mazes
+{
 /// @brief Create a bidirectional or unidirectional link between two cells
 /// @param c1 First cell to link
 /// @param c2 Second cell to link
@@ -301,3 +301,5 @@ bool lab::prims(const grid_operations& ops, const randomizer& rng, const cell_fi
     }
     return true;
 }
+
+} // namespace mazes

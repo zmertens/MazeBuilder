@@ -9,8 +9,8 @@
 #include <span>
 #include <unordered_set>
 
-using namespace mazes;
-
+namespace mazes
+{
 distances::distances(const std::int32_t root_index)
     : m_root_index(root_index)
 {
@@ -152,3 +152,5 @@ std::shared_ptr<distances> distances::path_to(grid_interface* g, const std::int3
 
     return path;
 }
+
+} // namespace mazes

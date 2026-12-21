@@ -24,8 +24,8 @@
 
 #include <fmt/format.h>
 
-using namespace mazes;
-
+namespace mazes
+{
 namespace
 {
     struct key_pattern
@@ -449,3 +449,5 @@ bool parsing_state::update(randomizer& rng, [[maybe_unused]] double delta_time) 
 
     return true;
 }
+
+} // namespace mazes
