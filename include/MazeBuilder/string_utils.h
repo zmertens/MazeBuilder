@@ -74,13 +74,15 @@ namespace mazes
         /// @return A string representing the generated mask.
         static std::string make_mask_source(const std::string& pattern) noexcept;
 
-        /// @brief Tile a rectangular pattern repetitions times across and down, adding an outer X border.
+        /// @brief Tile a rectangular pattern repetitions times across and down, optionally adding an outer X border.
         /// @param pattern Nonempty rows separated by newlines (LF or CRLF); a final newline is optional.
         /// @param repetitions Positive number of copies in each dimension.
-        /// @return The bordered mask with LF row separators and no trailing newline.
+        /// @param ensure_border Whether to add an outer X border (default true).
+        /// @return The mask with LF row separators and no trailing newline.
         /// @throws std::invalid_argument If the pattern is empty, ragged, or contains empty rows, or repetitions is zero.
         /// @throws std::length_error If the resulting string would be too large.
-        [[nodiscard]] static std::string ensure_mask_source(std::string_view pattern, unsigned int repetitions);
+        [[nodiscard]] static std::string ensure_mask_source(
+            std::string_view pattern, unsigned int repetitions, bool ensure_border = true);
 
         /// @brief Splits a range into slices based on a separator and stores the results in a destination container.
         /// @tparam It Type of the iterator for the input range.

@@ -24,9 +24,6 @@ if(MAZE_BUILDER_EXAMPLES)
     else()
         message(INFO ": Building examples for the Desktop!")
 
-        # Find threads normally for desktop builds
-        find_package(Threads REQUIRED)
-
         include(FetchGitRepo)
 
         # Add Box2D dependency
@@ -49,7 +46,7 @@ if(MAZE_BUILDER_EXAMPLES)
         FetchGitRepo(SFML ${SFML_REPO_URL} ${SFML_VERSION})
 
         add_subdirectory(Amazing)
-        add_subdirectory(C_INTERFACE)
+        add_subdirectory(MazeStates)
     endif(EMSCRIPTEN)
 
     add_subdirectory(CLI)

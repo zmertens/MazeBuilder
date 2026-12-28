@@ -1,13 +1,13 @@
 # Maze Builder
 
-Maze Builder is a maze generation library with random number generation (seeds). It is used for converting mazes into visualizable 2D or 3D objects (see output formats in [CLI Quick Start](#cli-quick-start)). The objects can be imported into game engines, image and text processors, and art.
+Maze Builder is a maze generation library with a built-in random number generator and algorithm selection. The library provides graphical 2D and 3D maze output formats as well as utilities for base64 encoding, JSON handling, and threading. The output objects are lightweight (kilobytes), and can be imported into game engines, image and text processors, and art.
 
 ## CLI Quick Start
 
-Here is a help message from the included command-line interface (CLI) program `mazebuildercli`:
+The help message has all the info for argument passing and output formats. Below is a sample message from the command-line interface (CLI) program `mazebuildercli`:
 
 ```shell
-mazebuildercli v8.13.0 - 'f6be5ba'
+mazebuildercli v8.13.x - 'abc1234'
 
 Converts mazes to terminal output and into simple data formats
 
@@ -54,13 +54,17 @@ The library is organized around a few core concepts:
 - **`runtime_app`**: the main application facade that parses input and produces output
 
 Output routing is based on `--output`; file extensions select the formatting automatically.
+Use a bare format such as `-o text` or `-o obj` to print the contents to stdout.
 With `--base64`, the selected output is encoded after formatting. For example,
 `-o out.png -b` writes the Base64-encoded PNG bytes to `out.base64`, while
-`-o out.txt -b` writes encoded maze text to `out.base64`. The original file is
-not written. For stdout, use `-o png -b` (also `jpg`, `jpeg`, or `bmp`) to
-encode image bytes, or use `-o text -b` or `-o obj -b` to encode text or OBJ.
-Image format keywords are case-insensitive; without `-b`, use a filename such
-as `out.png` to write an image.
+`-o out.txt -b` writes encoded maze text to `out.base64`. The original text or PNG file is
+not written - only the Base64-encoded output. For putting Base64-encoded output in the terminal,
+use `-o png -b` (also `jpg`, `jpeg`, or `bmp`) to encode image bytes, or use `-o text -b` or `-o obj -b` to encode text or OBJ.
+For multiple levels, image output contains all levels in one image, tiled
+left to right in rows of up to the maze's column count. Single-level image
+dimensions and filenames are unchanged.
+OBJ output stacks the maze levels along the positive Y axis, with each level
+one wall-height above the previous one.
 
 ### Masked maze details
 
@@ -128,10 +132,10 @@ Array-style JSON files can be used to store multiple configurations.
 
 ```json
 [
-  { "rows": 10, "columns": 10, "algo": "dfs", "output": "maze1.txt" },
-  { "rows": 20, "columns": 11, "algo": "sidewinder", "output": "maze2.jpg", "seed": 1 },
-  { "rows": 30, "columns": 12, "algo": "prims", "output": "maze3.png", "distances": true },
-  { "rows": 40, "columns": 13, "algo": "binary_tree", "output": "maze4.obj" }
+    { "rows": 10, "columns": 10, "algo": "dfs", "output": "maze1.txt" },
+    { "rows": 20, "columns": 11, "algo": "sidewinder", "output": "maze2.jpg", "seed": 42 },
+    { "rows": 30, "columns": 12, "algo": "prims", "output": "maze3.png", "distances": true },
+    { "rows": 40, "columns": 13, "algo": "binary_tree", "output": "maze4.obj" }
 ]
 ```
 
@@ -155,12 +159,19 @@ std::string_view maze(std::string_view arguments) noexcept
 
 This same runtime facade is used by the CLI and example applications.
 
+## Lua integration
+
+The maze state tree (`examples/MazeStates`) exposes a C-style API that LuaJIT
+loads through [`scripts/require_maze_module.lua`](scripts/require_maze_module.lua).
+See [docs/lua.md](docs/lua.md) for building the module, a usage example and the
+console REPL.
+
 ## Example applications
 
 | Executable | Location | Purpose |
 |---|---|---|
 | `amazing` | `examples/Amazing` | 2D maze visualization |
-| `test_c_interface` | `examples/C_INTERFACE` | wrapper for a C interface |
+| `test_maze_state_tree` | `examples/MazeStates` | checks the C interface (maze state tree) used by Lua |
 | `mazebuildercli` | `examples/CLI` | Command-line maze generation |
 
 ## Build and test
@@ -179,6 +190,12 @@ This same runtime facade is used by the CLI and example applications.
 | `MAZE_BUILDER_WARNINGS_AS_ERRORS` | `OFF` | Treat GCC/Clang (`-Wall -Wextra -Wpedantic`) and MSVC (`/W4`) warnings as errors |
 | `MAZE_BUILDER_SANITIZE` | `OFF` | Build with AddressSanitizer and UndefinedBehaviorSanitizer (GCC/Clang) |
 | `MAZE_BUILDER_BUILD_SHARED` | `OFF` | Link the default MazeBuilder target to the shared library instead of the static library |
+
+`MAZE_BUILDER_WITH_THREADS` is an internal CMake setting, automatically forced
+`OFF` for Emscripten and `ON` for other platforms. Native builds define the
+`MAZE_BUILDER_WITH_THREADS` compiler macro and link the thread dependency through
+the core target. Emscripten builds leave the macro undefined and deliver logger
+messages synchronously, without compiling a logging worker thread.
 
 ### Build commands
 
@@ -234,7 +251,7 @@ Scripts are documented in `scripts/README.md`, and mainly fall into these groups
 - **Local web serving**: `secure_http_server.py`
 - **Make an icon**: `make_icon.rb`
 - **Test the CLI**: `test_cli.js`
-- **Test Lua bindings**: `basic_maze_output.lua` , `require_module.lua`
+- **LuaJIT bindings and console REPL**: `require_maze_module.lua`, `run_mazes.lua`
 
 `make_icon.rb` is especially useful as a compact reference implementation: it mirrors concepts such as cells, grids, distances, masked grids, and several maze algorithms.
 

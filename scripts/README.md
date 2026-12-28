@@ -27,11 +27,11 @@ Setup a virtual env:
 
 ### Features
 
-✅ **Multiple inversion methods**: Simple, RGB channel-selective, HSV, luminance-only  
-✅ **Preserves transparency**: Alpha channels are maintained  
-✅ **Command-line interface**: Easy to use with various options  
-✅ **Programmatic API**: Can be imported and used in other Python scripts  
-✅ **Error handling**: Clear error messages for common issues  
+✅ **Multiple inversion methods**: Simple, RGB channel-selective, HSV, luminance-only
+✅ **Preserves transparency**: Alpha channels are maintained
+✅ **Command-line interface**: Easy to use with various options
+✅ **Programmatic API**: Can be imported and used in other Python scripts
+✅ **Error handling**: Clear error messages for common issues
 
 ### Method Recommendations
 
@@ -46,11 +46,11 @@ Converts PNG images to BMP format while preserving image dimensions and properly
 
 ### Features
 
-✅ **Preserves dimensions**: Output BMP has identical width and height  
-✅ **Handles transparency**: Converts transparent areas to specified background color  
-✅ **Batch processing**: Convert multiple PNG files at once  
-✅ **Format validation**: Ensures input is valid PNG and output is proper BMP  
-✅ **Detailed reporting**: Shows file sizes, dimensions, and conversion status  
+✅ **Preserves dimensions**: Output BMP has identical width and height
+✅ **Handles transparency**: Converts transparent areas to specified background color
+✅ **Batch processing**: Convert multiple PNG files at once
+✅ **Format validation**: Ensures input is valid PNG and output is proper BMP
+✅ **Detailed reporting**: Shows file sizes, dimensions, and conversion status
 
 ### File Size Differences
 - **PNG**: Compressed, smaller file size
@@ -72,8 +72,19 @@ Provides a secure local HTTP server for testing.
 
 This script is copied automatically in Web builds to the CLI binary directory.
 
-Run it with: `node test_cli.js <mazebuilder args>`
+Run it with: `node test_cli.js <mazebuilder-args>`
 
-## `basic_maze_output.lua` and `require_module.lua`
+## `require_maze_module.lua` and `run_mazes.lua`
 
-A usage of Maze Builder with Lua scripts
+`require_maze_module.lua` contains LuaJIT FFI bindings for the maze state tree in
+`../examples/MazeStates`. `run_mazes.lua` launches a console menu for creating,
+listing, reading, updating and deleting in-memory states. From the repository
+root, pass the path to the built wrapper:
+
+```powershell
+luajit scripts\run_mazes.lua (Resolve-Path build-msvc\bin\MazeStates\Debug\mazebuilder_8.13.213.dll).Path
+```
+
+Use the path and version produced by your build. The module defaults to
+`maze.dll` or `maze.so` when no path is supplied; its directory can be set with
+`MAZE_MODULE_DIR`. Running the module itself performs a self-check.
